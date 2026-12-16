@@ -1960,10 +1960,88 @@
         }
       );
       shopLink.setAttribute('aria-label', 'Shop item that activates this icon set');
+      pubSetB.disabled = activeSet.status === 'archived';
       setBar.appendChild(setPicker);
       setBar.appendChild(shopLink);
       setBar.appendChild(pubSetB);
       setPanel.appendChild(setBar);
+
+      const detailsRow = el('div', 'vcs-btn-row');
+      const setName = makeInput('Icon Set Name', activeSet.name);
+      const setDescription = makeInput('Description', activeSet.description || '');
+      const saveSetB = el('button', 'btn sm', 'Save Set Details');
+      saveSetB.type = 'button';
+      saveSetB.disabled = activeSet.status === 'archived';
+      saveSetB.addEventListener('click', async () => {
+        if (!setName.input.value.trim()) { flash('err', 'Icon set name is required.'); return; }
+        try {
+          await api('/rest/v1/studio_icon_sets?id=eq.' + encodeURIComponent(activeSet.id), {
+            method: 'PATCH',
+            headers: { Prefer: 'return=minimal' },
+            body: { name: setName.input.value.trim(), description: setDescription.input.value.trim(), updated_at: new Date().toISOString() }
+          });
+          await logActivity('update', 'icon_set', activeSet.id, 'Updated icon set "' + setName.input.value.trim() + '"');
+          await loadAllStudioData();
+          flash('ok', 'Icon set details saved.');
+        } catch (e) { flash('err', 'Could not save icon set: ' + e.message); }
+      });
+      detailsRow.appendChild(setName.wrap);
+      detailsRow.appendChild(setDescription.wrap);
+      detailsRow.appendChild(saveSetB);
+
+      const duplicateSetB = el('button', 'btn sm', 'Duplicate Icon Set');
+      duplicateSetB.type = 'button';
+      duplicateSetB.disabled = st.busy;
+      duplicateSetB.addEventListener('click', async () => {
+        const newId = makeId('iset', activeSet.name + '-copy');
+        const sourceItems = st.iconSetItems.filter(item => item.set_id === activeSet.id);
+        try {
+          await api('/rest/v1/studio_icon_sets', {
+            method: 'POST',
+            headers: { Prefer: 'return=minimal' },
+            body: { id: newId, name: activeSet.name + ' (Copy)', description: activeSet.description || '', status: 'draft', shop_item_id: null }
+          });
+          if (sourceItems.length) {
+            await api('/rest/v1/studio_icon_set_items', {
+              method: 'POST',
+              headers: { Prefer: 'return=minimal' },
+              body: sourceItems.map(item => ({ set_id: newId, slot_key: item.slot_key, asset_id: item.asset_id }))
+            });
+          }
+          await logActivity('duplicate', 'icon_set', newId, 'Duplicated icon set "' + activeSet.name + '"');
+          st.selectedIconSetId = newId;
+          await loadAllStudioData();
+          flash('ok', 'Duplicated icon set and copied ' + sourceItems.length + ' icon mapping(s) as a draft.');
+        } catch (e) {
+          try { await api('/rest/v1/studio_icon_sets?id=eq.' + encodeURIComponent(newId), { method: 'DELETE' }); } catch (cleanupError) {}
+          flash('err', 'Icon set duplication failed: ' + e.message);
+        }
+      });
+      detailsRow.appendChild(duplicateSetB);
+
+      const archiveSetB = el('button', 'btn sm', activeSet.status === 'archived' ? 'Restore as Draft' : 'Archive Set');
+      archiveSetB.type = 'button';
+      archiveSetB.addEventListener('click', async () => {
+        const archived = activeSet.status === 'archived';
+        const ok = await studioConfirm(archived ? 'Restore Icon Set' : 'Archive Icon Set',
+          archived ? 'Restore this icon set as a draft? It will not become active until published.' : 'Archive this icon set? Existing player inventory is preserved.',
+          archived ? 'Restore as Draft' : 'Archive', false);
+        if (!ok) return;
+        try {
+          const nextStatus = archived ? 'draft' : 'archived';
+          await api('/rest/v1/studio_icon_sets?id=eq.' + encodeURIComponent(activeSet.id), {
+            method: 'PATCH',
+            headers: { Prefer: 'return=minimal' },
+            body: { status: nextStatus, updated_at: new Date().toISOString() }
+          });
+          await logActivity(archived ? 'restore' : 'archive', 'icon_set', activeSet.id, (archived ? 'Restored' : 'Archived') + ' icon set "' + activeSet.name + '"');
+          await loadAllStudioData();
+          await VaultAssets.refresh();
+          flash('ok', archived ? 'Icon set restored as a draft.' : 'Icon set archived.');
+        } catch (e) { flash('err', 'Could not change icon set status: ' + e.message); }
+      });
+      detailsRow.appendChild(archiveSetB);
+      setPanel.appendChild(detailsRow);
 
       const mapWrap = el('div', 'vcs-icon-map');
       mapWrap.appendChild(el('h4', 'vcs-sub-h', 'Slot Mappings for: ' + activeSet.name));
