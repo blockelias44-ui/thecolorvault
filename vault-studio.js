@@ -269,9 +269,21 @@
       const mainBg = resolveAsset('bg:main_app');
       applyBackgroundToElement(document.body, mainBg);
 
-      const boardEl = document.getElementById('vault');
-      const boardBg = resolveAsset('bg:game_board');
-      if (boardEl) applyBackgroundToElement(boardEl, boardBg);
+      const backgroundTargets = {
+        'bg:daily_puzzle': 'main.col',
+        'bg:game_board': '#vault',
+        'bg:statistics': '#dStat',
+        'bg:archive': '#dCal',
+        'bg:profile': '#dProf',
+        'bg:vault_shop': '#dShop'
+      };
+      Object.keys(backgroundTargets).forEach(target => {
+        const surface = document.querySelector(backgroundTargets[target]);
+        if (surface) applyBackgroundToElement(surface, resolveAsset(target));
+      });
+
+      // The following Studio targets are intentionally not applied until their
+      // corresponding live screens exist in the game: main_menu, loading, special_event.
 
       // 2. Apply active custom Studio theme if equipped by player
       const activeThemeSlug = document.documentElement.dataset.theme;
