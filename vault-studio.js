@@ -176,10 +176,8 @@
       if (themeObj.board_style && themeObj.board_style.radius) {
         targetEl.style.setProperty('--radius', themeObj.board_style.radius);
       }
-      if (themeObj.bg_asset_id) {
-        const bgAsset = resolveAsset(themeObj.bg_asset_id);
-        if (bgAsset) applyBackgroundToElement(targetEl, bgAsset);
-      }
+      const themeBackground = themeObj.bg_asset_id ? resolveAsset(themeObj.bg_asset_id) : null;
+      applyBackgroundToElement(targetEl, themeBackground);
     }
 
     function activeIconSet() {
@@ -301,6 +299,7 @@
         applyThemeVariables(document.documentElement, customTheme);
       } else {
         THEME_CSS_VARS.forEach(v => document.documentElement.style.removeProperty(v));
+        applyBackgroundToElement(document.documentElement, null);
       }
 
       // 3. Apply published navigation icons and game-symbol artwork.
