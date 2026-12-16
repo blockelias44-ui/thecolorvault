@@ -3260,7 +3260,7 @@
       dailyEnabled.addEventListener('change', () => { dailyWins.disabled = !dailyEnabled.checked; syncUnlock(); });
       dailyWins.addEventListener('input', syncUnlock);
       itemEnabled.addEventListener('change', () => { requiredItem.disabled = !itemEnabled.checked; syncUnlock(); });
-      requiredItem.select.addEventListener('change', syncUnlock);
+      requiredItem.addEventListener('change', syncUnlock);
       syncUnlock();
       const unlockControls = el('div', 'vcs-shop-unlock-controls');
       const dailyRow = el('label', 'vcs-shop-check-row');
