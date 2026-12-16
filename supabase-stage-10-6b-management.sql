@@ -258,7 +258,22 @@ begin
 
   if v_unlock ? 'min_daily_wins' then
     if jsonb_typeof(v_unlock->'min_daily_wins') <> 'number'
-       or (v_unlock->>'min_daily_wins') !~ '^[0-9]+
+       or translate(v_unlock->>'min_daily_wins', '0123456789', '') <> '' then
+      return jsonb_build_object('ok', false, 'code', 'invalid_unlock_condition');
+    end if;
+
+    -- Reject oversized values before casting to PostgreSQL integer.
+    if length(v_unlock->>'min_daily_wins') > 10 then
+      return jsonb_build_object('ok', false, 'code', 'invalid_unlock_condition');
+    end if;
+
+    if (v_unlock->>'min_daily_wins')::numeric > 2147483647 then
+      return jsonb_build_object('ok', false, 'code', 'invalid_unlock_condition');
+    end if;
+
+    v_required_wins := (v_unlock->>'min_daily_wins')::integer;
+
+    select count(*)::integer
       into v_daily_wins
       from public.player_progress
      where user_id = v
