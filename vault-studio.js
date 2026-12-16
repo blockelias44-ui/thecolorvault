@@ -183,10 +183,18 @@
     }
 
     function activeIconSet() {
-      // Icon artwork is a player cosmetic: no equipped symbol item means built-in defaults.
-      const activeSetId = document.documentElement.dataset.iconset;
-      if (!activeSetId) return null;
-      return data.icon_sets.find(s => s.id === activeSetId || s.shop_item_id === activeSetId) || null;
+      // An explicitly equipped Symbols shop item takes precedence. If none is equipped,
+      // use the icon set associated with the player's active theme, when present.
+      const equippedSetId = document.documentElement.dataset.iconset;
+      if (equippedSetId) {
+        const equippedSet = data.icon_sets.find(s => s.id === equippedSetId || s.shop_item_id === equippedSetId);
+        if (equippedSet) return equippedSet;
+      }
+      const activeTheme = resolveTheme(document.documentElement.dataset.theme);
+      if (activeTheme && activeTheme.icon_set_id) {
+        return data.icon_sets.find(s => s.id === activeTheme.icon_set_id) || null;
+      }
+      return null;
     }
 
     function assetForIconSlot(slotKey) {
