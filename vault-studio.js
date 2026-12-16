@@ -1758,6 +1758,7 @@
         const row = el('div', 'vcs-list-row');
         const left = el('div');
         left.appendChild(el('strong', null, act.summary));
+        left.appendChild(el('span', 'vcs-meta', String(act.action || 'action').toUpperCase() + ' · ' + String(act.entity_type || 'record') + ' · ' + String(act.entity_id || '')));
         left.appendChild(el('span', 'vcs-meta', formatDateShort(act.created_at)));
         row.appendChild(left);
         recentAct.appendChild(row);
