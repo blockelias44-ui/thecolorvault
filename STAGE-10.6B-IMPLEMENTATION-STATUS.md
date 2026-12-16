@@ -48,11 +48,10 @@
 - Added shortcuts for creating shop listings and managing icon sets.
 - Added activity entries for key icon-set, collection and blocked-deletion actions.
 
-### Schema compatibility correction
-- Final review found the Stage 10 shop schema stores listing metadata in `preview_configuration`; it does not define a top-level `unlock_condition` column.
-- Updated the Studio editor to read and save `unlock_condition` inside `preview_configuration`.
-- Updated the proposed `purchase_item()` RPC to read the same JSON property.
-- Extended static validation to reject future references to a nonexistent top-level unlock-condition column.
+### Schema compatibility verification
+- Rechecked the actual Stage 10.5 migration file in the branch. It explicitly adds `shop_items.unlock_condition` and `shop_items.archived`.
+- Kept the Studio editor and purchase RPC aligned with those real columns.
+- Extended static validation to assert that Stage 10.5 defines both columns and that Stage 10.6B reads/writes them directly.
 
 ## Proposed SQL migration
 
