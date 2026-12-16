@@ -1228,6 +1228,25 @@
     }
   }
 
+  function themeLiveReferences(themeId) {
+    const refs = [];
+    const theme = st.themes.find(item => item.id === themeId);
+    st.collections.forEach(collection => {
+      if (collection.status === 'published' && st.collectionItems.some(item => item.collection_id === collection.id && item.item_type === 'theme' && item.ref_id === themeId)) {
+        refs.push('Published collection: ' + collection.name);
+      }
+    });
+    const linkedItems = st.shopItems.filter(item => item.theme_id === themeId || (theme && theme.shop_item_id === item.id));
+    linkedItems.forEach(item => {
+      const usage = st.shopUsage.find(row => row.item_id === item.id);
+      const hasOwners = st.shopUsageAvailable && usage && Number(usage.owner_count) > 0;
+      if (!st.shopUsageAvailable || hasOwners || (item.available && !item.archived)) {
+        refs.push('Shop listing or existing owners: ' + item.name);
+      }
+    });
+    return refs;
+  }
+
   function iconSetLiveReferences(setId) {
     const refs = [];
     st.themes.forEach(theme => {
@@ -1496,6 +1515,13 @@
   async function saveThemeDraft(nextStatus) {
     const d = st.themeDraft;
     if (!d) return;
+    if (d.id && d.status === 'published' && nextStatus !== 'published') {
+      const refs = themeLiveReferences(d.id);
+      if (refs.length) {
+        flash('err', 'This theme is still used by live content: ' + refs.join('; ') + '. Unlink or unpublish those items first.');
+        return;
+      }
+    }
     if (!String(d.name || '').trim()) {
       flash('err', 'Theme name is required.');
       return;
