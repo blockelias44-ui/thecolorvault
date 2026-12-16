@@ -1364,7 +1364,14 @@ const VaultCloud = (function () {
   const persist = () => { if (storage) { if (archive) L.saveArchive(store, state); else L.saveDay(store, state); if (cloud) cloud.queue(archive ? 'archive' : 'daily', L.toRecord(state)); } };
   const announce = t => { live.textContent = ''; setTimeout(() => { live.textContent = t; }, 30); };
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function dotEl(color, cls) { const w = el('span', cls + ' c-' + color); w.appendChild(el('i', 'dot')); return w; }
+  function dotEl(color, cls) {
+    const w = el('span', cls + ' c-' + color);
+    w.appendChild(el('i', 'dot'));
+    if (window.VaultAssets && typeof window.VaultAssets.applySymbolToElement === 'function') {
+      window.VaultAssets.applySymbolToElement(w, color);
+    }
+    return w;
+  }
   const open = ms => { const p = L.getDaily(L.dateIdOf(ms)), s = (storage && L.restoreDay(store, p)) || L.newState(p, ms); if (storage && s.status !== 'playing') L.recordResult(store, s); return s; };
 
   /* Builds everything that depends on today's puzzle (positions, palette, rules, header). */
@@ -1380,7 +1387,7 @@ const VaultCloud = (function () {
     p.palette.forEach((c, k) => {
       const b = el('button', 'swatch c-' + c + (p.allowed.indexOf(c) === -1 ? ' out' : '')); b.type = 'button'; b.dataset.color = c;
       b.setAttribute('aria-keyshortcuts', String(k + 1));
-      const g = el('span', 'g'); g.appendChild(el('i', 'dot')); b.appendChild(g); b.appendChild(el('span', 'nm', NAME[c]));
+      const g = el('span', 'g'); g.appendChild(el('i', 'dot')); b.appendChild(g); if (window.VaultAssets && typeof window.VaultAssets.applySymbolToElement === 'function') window.VaultAssets.applySymbolToElement(b, c); b.appendChild(el('span', 'nm', NAME[c]));
       if (p.allowed.indexOf(c) === -1) b.setAttribute('aria-label', NAME[c] + ', excluded today');
       b.addEventListener('click', () => pick(c)); swWrap.appendChild(b); swatches.push(b);
     });
@@ -1410,7 +1417,13 @@ const VaultCloud = (function () {
       b.className = 'pos' + (color ? ' c-' + color : ' empty') + (sel ? ' selected' : '');
       b.style.setProperty('--i', i); b.disabled = v.finished; b.setAttribute('aria-pressed', String(sel));
       b.setAttribute('aria-label', 'Position ' + (i + 1) + ', ' + (color ? NAME[color] : 'empty') + (sel ? ', selected' : ''));
-      b.textContent = ''; if (color) b.appendChild(el('i', 'dot' + (o.filled === i ? ' fill' : '')));
+      b.textContent = '';
+      if (color) {
+        b.appendChild(el('i', 'dot' + (o.filled === i ? ' fill' : '')));
+        if (window.VaultAssets && typeof window.VaultAssets.applySymbolToElement === 'function') {
+          window.VaultAssets.applySymbolToElement(b, color);
+        }
+      }
     });
     swatches.forEach(s => { s.disabled = v.finished || p.allowed.indexOf(s.dataset.color) === -1; });
     solEl.className = 'label sol' + (v.finished ? ' on' : '');
@@ -1584,7 +1597,7 @@ const VaultCloud = (function () {
     const colors = (sel, set, label) => {
       const g = el('div', 'pick'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', label);
       p.palette.forEach(c => { const b = el('button', 'pk c-' + c); b.type = 'button'; b.disabled = p.allowed.indexOf(c) === -1; b.setAttribute('aria-pressed', String(sel === c)); b.setAttribute('aria-label', NAME[c]);
-        b.appendChild(el('i', 'dot')); b.appendChild(el('span', 'nm', NAME[c])); b.addEventListener('click', () => { set(c); renderDiag(); }); g.appendChild(b); });
+        b.appendChild(el('i', 'dot')); if (window.VaultAssets && typeof window.VaultAssets.applySymbolToElement === 'function') window.VaultAssets.applySymbolToElement(b, c); b.appendChild(el('span', 'nm', NAME[c])); b.addEventListener('click', () => { set(c); renderDiag(); }); g.appendChild(b); });
       return g;
     };
     const positions = () => {
@@ -2113,7 +2126,7 @@ const VaultCloud = (function () {
       p.appendChild(gridOf('c3', [sc('Completed', 24), sc('Streak', 7), sc('Perfect', 5)])); w.appendChild(p); return w;
     }
     const v = el('div', 'vault'); v.style.setProperty('--n', 4);
-    ['crimson', 'azure', 'emerald', 'amber'].forEach((c, i) => { const b = el('div', 'pos c-' + c + (big && i === 1 ? ' selected' : '')); b.appendChild(el('i', 'dot')); v.appendChild(b); }); w.appendChild(v);
+    ['crimson', 'azure', 'emerald', 'amber'].forEach((c, i) => { const b = el('div', 'pos c-' + c + (big && i === 1 ? ' selected' : '')); b.appendChild(el('i', 'dot')); if (window.VaultAssets && typeof window.VaultAssets.applySymbolToElement === 'function') window.VaultAssets.applySymbolToElement(b, c); v.appendChild(b); }); w.appendChild(v);
     if (big) {
       const r = el('div', 'pvrow'); ['violet', 'ivory', 'crimson', 'azure'].forEach(c => r.appendChild(dotEl(c, 'hd')));
       const f = el('span', 'fb'), a = el('span'), b = el('span'), o = el('i', 'o'); a.appendChild(el('i')); a.appendChild(document.createTextNode('2')); b.appendChild(o); b.appendChild(document.createTextNode('1')); f.appendChild(a); f.appendChild(b); r.appendChild(f); w.appendChild(r);

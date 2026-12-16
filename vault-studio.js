@@ -182,24 +182,84 @@
       }
     }
 
-    function applyPublishedIconOverrides() {
+    function activeIconSet() {
       const activeSetId = document.documentElement.dataset.iconset || (data.icon_sets[0] && data.icon_sets[0].id);
-      const setObj = activeSetId ? data.icon_sets.find(s => s.id === activeSetId) : null;
+      return activeSetId ? data.icon_sets.find(s => s.id === activeSetId) : null;
+    }
+
+    function assetForIconSlot(slotKey) {
+      const setObj = activeIconSet();
+      const mappedId = setObj && setObj.items ? setObj.items[slotKey] : null;
+      return (mappedId && resolveAsset(mappedId)) ||
+        resolveAsset('icon:' + slotKey) ||
+        resolveAsset(slotKey);
+    }
+
+    function applySymbolToElement(wrapper, color) {
+      if (!wrapper || !color) return;
+      const dot = wrapper.matches && wrapper.matches('.dot') ? wrapper : wrapper.querySelector('.dot');
+      if (!dot) return;
+      const asset = assetForIconSlot('sym_' + color);
+      if (asset && asset.public_url) {
+        dot.style.backgroundColor = 'transparent';
+        dot.style.backgroundImage = 'url("' + asset.public_url.replace(/"/g, '%22') + '")';
+        dot.style.backgroundSize = 'contain';
+        dot.style.backgroundPosition = 'center';
+        dot.style.backgroundRepeat = 'no-repeat';
+        dot.style.borderRadius = '0';
+        dot.style.clipPath = 'none';
+        dot.style.transform = 'none';
+        dot.style.boxShadow = 'none';
+        dot.dataset.vaultCustomSymbol = 'true';
+      } else if (dot.dataset.vaultCustomSymbol) {
+        ['background-color','background-image','background-size','background-position','background-repeat','border-radius','clip-path','transform','box-shadow'].forEach(p => dot.style.removeProperty(p));
+        delete dot.dataset.vaultCustomSymbol;
+      }
+    }
+
+    function applyPublishedSymbolOverrides() {
+      ['crimson','amber','emerald','azure','violet','ivory','teal'].forEach(color => {
+        document.querySelectorAll('.c-' + color + ' .dot').forEach(dot => applySymbolToElement(dot, color));
+      });
+    }
+
+    function applyPublishedIconOverrides() {
       const navSlots = {
         nav_account: '#navAcct',
         nav_calendar: '#navCal',
-        nav_shop: '#navShop'
+        nav_shop: '#navShop',
+        nav_stats: '#navStat',
+        nav_how: '#navHow',
+        nav_settings: '#navSet'
       };
       Object.keys(navSlots).forEach(slotKey => {
         const btn = document.querySelector(navSlots[slotKey]);
         if (!btn) return;
-        const assetId = setObj && setObj.items ? setObj.items[slotKey] : null;
-        const asset = assetId ? resolveAsset(assetId) : resolveAsset('icon:' + slotKey);
+        let img = btn.querySelector('[data-vault-custom-icon]');
+        const asset = assetForIconSlot(slotKey);
         if (asset && asset.public_url) {
-          if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
-          btn.innerHTML = '<img src="' + asset.public_url.replace(/"/g, '%22') + '" alt="" width="15" height="15" style="vertical-align:-2px;object-fit:contain" aria-hidden="true">';
-        } else if (btn.dataset.origHtml) {
-          btn.innerHTML = btn.dataset.origHtml;
+          if (!img) {
+            img = document.createElement('img');
+            img.setAttribute('data-vault-custom-icon', '');
+            img.alt = '';
+            img.setAttribute('aria-hidden', 'true');
+            img.width = 15;
+            img.height = 15;
+            img.style.cssText = 'width:15px;height:15px;object-fit:contain;vertical-align:middle;margin-inline-end:6px;display:inline-block';
+            const originalSvg = btn.querySelector('svg');
+            if (originalSvg) originalSvg.style.display = 'none';
+            btn.insertBefore(img, btn.firstChild);
+          }
+          if (img.src !== asset.public_url) img.src = asset.public_url;
+          img.onerror = () => {
+            img.remove();
+            const originalSvg = btn.querySelector('svg');
+            if (originalSvg) originalSvg.style.removeProperty('display');
+          };
+        } else {
+          if (img) img.remove();
+          const originalSvg = btn.querySelector('svg');
+          if (originalSvg) originalSvg.style.removeProperty('display');
         }
       });
     }
@@ -209,9 +269,21 @@
       const mainBg = resolveAsset('bg:main_app');
       applyBackgroundToElement(document.body, mainBg);
 
-      const boardEl = document.getElementById('vault');
-      const boardBg = resolveAsset('bg:game_board');
-      if (boardEl) applyBackgroundToElement(boardEl, boardBg);
+      const backgroundTargets = {
+        'bg:daily_puzzle': 'main.col',
+        'bg:game_board': '#vault',
+        'bg:statistics': '#dStat',
+        'bg:archive': '#dCal',
+        'bg:profile': '#dProf',
+        'bg:vault_shop': '#dShop'
+      };
+      Object.keys(backgroundTargets).forEach(target => {
+        const surface = document.querySelector(backgroundTargets[target]);
+        if (surface) applyBackgroundToElement(surface, resolveAsset(target));
+      });
+
+      // The following Studio targets are intentionally not applied until their
+      // corresponding live screens exist in the game: main_menu, loading, special_event.
 
       // 2. Apply active custom Studio theme if equipped by player
       const activeThemeSlug = document.documentElement.dataset.theme;
@@ -222,8 +294,9 @@
         THEME_CSS_VARS.forEach(v => document.documentElement.style.removeProperty(v));
       }
 
-      // 3. Apply any published icon overrides
+      // 3. Apply published navigation icons and game-symbol artwork.
       applyPublishedIconOverrides();
+      applyPublishedSymbolOverrides();
     }
 
     return {
@@ -235,6 +308,7 @@
       resolveTheme,
       applyBackgroundToElement,
       applyThemeVariables,
+      applySymbolToElement,
       applyPublishedOverrides,
       onUpdate: fn => listeners.push(fn)
     };
