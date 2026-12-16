@@ -6,12 +6,14 @@ const htmlPath = 'index (2) (1).html';
 const html = readFileSync(htmlPath, 'utf8');
 const studioJs = readFileSync('vault-studio.js', 'utf8');
 const migration = readFileSync('supabase-stage-10-6b-management.sql', 'utf8');
+const stage105 = readFileSync('supabase-stage-10-5 (1).sql', 'utf8');
 
-// Unlock conditions must live in the existing JSON configuration column, not a new column.
-assert.ok(studioJs.includes('unlock_condition: unlockJson'), 'Shop editor must persist unlock rules in preview_configuration');
-assert.ok(!/\b(?:cur|it)\\.unlock_condition\b/.test(studioJs), 'Shop editor must not read a nonexistent top-level unlock_condition column');
-assert.ok(migration.includes("it.preview_configuration->'unlock_condition'"), 'Purchase RPC must read unlock rules from preview_configuration');
-assert.ok(!migration.includes('it.unlock_condition'), 'Purchase RPC must not reference a nonexistent unlock_condition column');
+// Stage 10.5 explicitly adds these shop_items columns; keep UI and RPC aligned with that schema.
+assert.ok(stage105.includes('add column if not exists unlock_condition jsonb'), 'Stage 10.5 must define shop_items.unlock_condition');
+assert.ok(stage105.includes('add column if not exists archived boolean'), 'Stage 10.5 must define shop_items.archived');
+assert.ok(studioJs.includes('cur.unlock_condition'), 'Shop editor must read the Stage 10.5 unlock_condition column');
+assert.ok(studioJs.includes('unlock_condition: unlockJson'), 'Shop editor must save the Stage 10.5 unlock_condition column');
+assert.ok(migration.includes("coalesce(it.unlock_condition, '{}'::jsonb)"), 'Purchase RPC must read the Stage 10.5 unlock_condition column');
 
 new vm.Script(studioJs, { filename: 'vault-studio.js' });
 
