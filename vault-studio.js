@@ -878,16 +878,18 @@
 
   async function replaceAssetFile(assetId, file, changeNote) {
     const asset = st.assets.find(a => a.id === assetId);
-    if (!asset || !file) return;
+    if (!asset || !file || st.busy) return;
     st.busy = true;
     renderStudio();
+    let bucket = null, storagePath = null, objectCreated = false, versionCreated = false, assetUpdated = false, nextVer = null;
     try {
       const clean = await validateAndPrepareFile(file, st.settings);
       const sess = deps.getSession ? deps.getSession() : null;
       const uid = sess && sess.user ? sess.user.id : null;
-      const nextVer = (asset.current_version || 1) + 1;
-      const bucket = asset.status === 'published' ? 'vault-assets-public' : 'vault-assets-private';
-      const storagePath = asset.domain + '/' + asset.id + '/v' + nextVer + '.' + clean.ext;
+      nextVer = (asset.current_version || 1) + 1;
+      bucket = asset.status === 'published' ? 'vault-assets-public' : 'vault-assets-private';
+      storagePath = asset.domain + '/' + asset.id + '/v' + nextVer + '.' + clean.ext;
+      objectCreated = true;
       const pubUrl = await storageUpload(bucket, storagePath, clean.blob, clean.mime);
 
       await api('/rest/v1/studio_asset_versions', {
@@ -906,6 +908,7 @@
           created_by: uid
         }
       });
+      versionCreated = true;
 
       await api('/rest/v1/studio_assets?id=eq.' + encodeURIComponent(asset.id), {
         method: 'PATCH',
@@ -922,6 +925,7 @@
           updated_at: new Date().toISOString()
         }
       });
+      assetUpdated = true;
 
       await logActivity('replace', 'asset', asset.id, 'Replaced "' + asset.name + '" with v' + nextVer);
       st.busy = false;
@@ -929,6 +933,16 @@
       if (asset.status === 'published') await VaultAssets.refresh();
       flash('ok', 'Replaced "' + asset.name + '" (now version ' + nextVer + '). Previous versions preserved.');
     } catch (e) {
+      // If the asset pointer was not switched, remove the staged version and object.
+      // Once the pointer is updated, retain the new file even if a later refresh fails.
+      if (!assetUpdated) {
+        if (versionCreated) {
+          try { await api('/rest/v1/studio_asset_versions?asset_id=eq.' + encodeURIComponent(asset.id) + '&version_number=eq.' + nextVer, { method: 'DELETE' }); } catch (cleanupError) {}
+        }
+        if (objectCreated && bucket && storagePath) {
+          try { await storageDelete(bucket, storagePath); } catch (cleanupError) {}
+        }
+      }
       st.busy = false;
       flash('err', 'Replacement failed: ' + e.message);
     }
@@ -936,13 +950,14 @@
 
   async function restoreAssetVersion(assetId, versionObj) {
     const asset = st.assets.find(a => a.id === assetId);
-    if (!asset || !versionObj) return;
+    if (!asset || !versionObj || st.busy) return;
     st.busy = true;
     renderStudio();
+    let targetBucket = null, newPath = null, objectCreated = false, versionCreated = false, assetUpdated = false, nextVer = null;
     try {
       const sess = deps.getSession ? deps.getSession() : null;
       const uid = sess && sess.user ? sess.user.id : null;
-      const nextVer = (asset.current_version || 1) + 1;
+      nextVer = (asset.current_version || 1) + 1;
 
       const signed = await storageSignedUrl(versionObj.storage_bucket, versionObj.storage_path);
       if (!signed) throw new Error('Could not access historical file.');
@@ -950,8 +965,9 @@
       if (!resp.ok) throw new Error('Could not download historical version.');
       const blob = await resp.blob();
 
-      const targetBucket = asset.status === 'published' ? 'vault-assets-public' : 'vault-assets-private';
-      const newPath = asset.domain + '/' + asset.id + '/v' + nextVer + '.' + versionObj.file_type;
+      targetBucket = asset.status === 'published' ? 'vault-assets-public' : 'vault-assets-private';
+      newPath = asset.domain + '/' + asset.id + '/v' + nextVer + '.' + versionObj.file_type;
+      objectCreated = true;
       const pubUrl = await storageUpload(targetBucket, newPath, blob, versionObj.mime_type);
 
       await api('/rest/v1/studio_asset_versions', {
@@ -965,11 +981,12 @@
           public_url: pubUrl,
           file_type: versionObj.file_type,
           mime_type: versionObj.mime_type,
-          file_size: versionObj.file_size,
+          file_size: blob.size,
           change_note: 'Restored from v' + versionObj.version_number,
           created_by: uid
         }
       });
+      versionCreated = true;
 
       await api('/rest/v1/studio_assets?id=eq.' + encodeURIComponent(asset.id), {
         method: 'PATCH',
@@ -977,7 +994,7 @@
         body: {
           file_type: versionObj.file_type,
           mime_type: versionObj.mime_type,
-          file_size: versionObj.file_size,
+          file_size: blob.size,
           storage_bucket: targetBucket,
           storage_path: newPath,
           public_url: pubUrl,
@@ -986,6 +1003,7 @@
           updated_at: new Date().toISOString()
         }
       });
+      assetUpdated = true;
 
       await logActivity('restore_version', 'asset', asset.id, 'Restored "' + asset.name + '" v' + versionObj.version_number + ' as v' + nextVer);
       st.busy = false;
@@ -993,6 +1011,14 @@
       if (asset.status === 'published') await VaultAssets.refresh();
       flash('ok', 'Restored v' + versionObj.version_number + ' as new current version v' + nextVer + '.');
     } catch (e) {
+      if (!assetUpdated) {
+        if (versionCreated) {
+          try { await api('/rest/v1/studio_asset_versions?asset_id=eq.' + encodeURIComponent(asset.id) + '&version_number=eq.' + nextVer, { method: 'DELETE' }); } catch (cleanupError) {}
+        }
+        if (objectCreated && targetBucket && newPath) {
+          try { await storageDelete(targetBucket, newPath); } catch (cleanupError) {}
+        }
+      }
       st.busy = false;
       flash('err', 'Restore failed: ' + e.message);
     }
