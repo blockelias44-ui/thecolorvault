@@ -2074,6 +2074,8 @@
           attachment: bgAtt.value,
           overlay_opacity: Math.min(0.98, Math.max(0.4, parseFloat(bgOp.input.value) || 0.86))
         });
+      } else if (domSel.value !== 'background') {
+        patch.assignment_target = null;
       }
       updateAssetMeta(asset.id, patch);
     });
