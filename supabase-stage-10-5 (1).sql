@@ -421,6 +421,7 @@ as $$
       select jsonb_agg(jsonb_build_object(
         'id', s.id,
         'name', s.name,
+        'shop_item_id', s.shop_item_id,
         'items', coalesce((
           select jsonb_object_agg(i.slot_key, i.asset_id)
           from public.studio_icon_set_items i
