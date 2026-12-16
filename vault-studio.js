@@ -2868,6 +2868,7 @@
       ed.appendChild(fromIn.wrap);
       ed.appendChild(untilIn.wrap);
       ed.appendChild(wrapLabel('Unlock Condition (JSON)', unlockCondition));
+      ed.appendChild(el('p', 'vcs-meta', 'Supported server-enforced keys: {"min_daily_wins": 10} and/or {"required_item_id": "shop-item-id"}. Use {} for no condition. Unknown keys are rejected by the purchase RPC.'));
       const featureWrap = wrapLabel('Featured Listing', featured);
       featureWrap.style.display = 'flex';
       featureWrap.style.alignItems = 'center';
@@ -2896,7 +2897,16 @@
         try {
           unlockJson = JSON.parse(unlockCondition.value || '{}');
           if (!unlockJson || typeof unlockJson !== 'object' || Array.isArray(unlockJson)) throw new Error('Unlock condition must be a JSON object.');
-        } catch (e) { flash('err', 'Unlock condition is invalid JSON: ' + e.message); return; }
+          const allowedKeys = ['min_daily_wins', 'required_item_id'];
+          const unknownKeys = Object.keys(unlockJson).filter(key => !allowedKeys.includes(key));
+          if (unknownKeys.length) throw new Error('Unsupported key(s): ' + unknownKeys.join(', '));
+          if (Object.prototype.hasOwnProperty.call(unlockJson, 'min_daily_wins') && (!Number.isInteger(unlockJson.min_daily_wins) || unlockJson.min_daily_wins < 0)) throw new Error('min_daily_wins must be a non-negative whole number.');
+          if (Object.prototype.hasOwnProperty.call(unlockJson, 'required_item_id')) {
+            if (typeof unlockJson.required_item_id !== 'string' || !unlockJson.required_item_id.trim()) throw new Error('required_item_id must be a non-empty shop item ID.');
+            if (unlockJson.required_item_id === cur.id) throw new Error('A listing cannot require ownership of itself.');
+            if (!st.shopItems.some(item => item.id === unlockJson.required_item_id)) throw new Error('required_item_id must match an existing shop listing.');
+          }
+        } catch (e) { flash('err', 'Unlock condition is invalid: ' + e.message); return; }
 
         const linkedTheme = st.themes.find(t => t.id === themeSel.value);
         const nextConfig = Object.assign({}, config, {
