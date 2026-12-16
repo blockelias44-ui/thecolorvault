@@ -2717,6 +2717,33 @@
       pubB.disabled = cur.status === 'archived';
       pubB.addEventListener('click', async () => {
         const nextSt = cur.status === 'published' ? 'draft' : 'published';
+        if (nextSt === 'published') {
+          const linkedItems = st.collectionItems.filter(item => item.collection_id === cur.id);
+          const invalidMembers = linkedItems.filter(item => {
+            if (item.item_type === 'asset') {
+              const asset = st.assets.find(a => a.id === item.ref_id);
+              return !asset || asset.status !== 'published';
+            }
+            if (item.item_type === 'theme') {
+              const theme = st.themes.find(t => t.id === item.ref_id);
+              return !theme || theme.status !== 'published';
+            }
+            if (item.item_type === 'icon_set') {
+              const set = st.iconSets.find(s => s.id === item.ref_id);
+              return !set || set.status !== 'published';
+            }
+            if (item.item_type === 'shop_item') {
+              const shopItem = st.shopItems.find(s => s.id === item.ref_id);
+              return !shopItem || !shopItemIsLive(shopItem);
+            }
+            return true;
+          });
+          const cover = st.assets.find(a => a.id === cur.cover_asset_id);
+          if ((cur.cover_asset_id && (!cover || cover.status !== 'published')) || invalidMembers.length) {
+            flash('err', 'Publish the collection cover and all linked assets, themes, icon sets and shop listings before publishing this collection.');
+            return;
+          }
+        }
         try {
           await api('/rest/v1/studio_collections?id=eq.' + encodeURIComponent(cur.id), {
             method: 'PATCH',
