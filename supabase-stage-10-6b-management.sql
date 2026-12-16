@@ -39,6 +39,122 @@ create unique index if not exists studio_icon_sets_shop_item_unique
   on public.studio_icon_sets (shop_item_id)
   where shop_item_id is not null;
 
+-- Publish the icon-set shop_item_id mapping required by the live renderer.
+-- Also include only valid published collection members in the public registry bundle.
+create or replace function public.get_published_registry()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select jsonb_build_object(
+    'assets', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', a.id,
+        'name', a.name,
+        'domain', a.domain,
+        'category', a.category,
+        'file_type', a.file_type,
+        'public_url', a.public_url,
+        'assignment_target', a.assignment_target,
+        'behavior_config', a.behavior_config,
+        'tags', a.tags,
+        'current_version', a.current_version
+      ) order by a.updated_at desc)
+      from public.studio_assets a
+      where a.status = 'published'
+        and a.visibility in ('public', 'shop_only')
+    ), '[]'::jsonb),
+    'themes', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', t.id,
+        'name', t.name,
+        'slug', t.slug,
+        'description', t.description,
+        'palette', t.palette,
+        'typography', t.typography,
+        'surfaces', t.surfaces,
+        'board_style', t.board_style,
+        'bg_asset_id', t.bg_asset_id,
+        'icon_set_id', t.icon_set_id,
+        'decor_asset_id', t.decor_asset_id
+      ) order by t.created_at asc)
+      from public.studio_themes t
+      where t.status = 'published'
+    ), '[]'::jsonb),
+    'collections', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', c.id,
+        'name', c.name,
+        'slug', c.slug,
+        'description', c.description,
+        'cover_asset_id', case
+          when exists (
+            select 1 from public.studio_assets cover
+             where cover.id = c.cover_asset_id
+               and cover.status = 'published'
+               and cover.visibility in ('public', 'shop_only')
+          ) then c.cover_asset_id
+          else null
+        end,
+        'items', coalesce((
+          select jsonb_agg(jsonb_build_object(
+            'item_type', ci.item_type,
+            'ref_id', ci.ref_id,
+            'sort_order', ci.sort_order
+          ) order by ci.sort_order asc, ci.id asc)
+          from public.studio_collection_items ci
+          where ci.collection_id = c.id
+            and (
+              (ci.item_type = 'asset' and exists (
+                select 1 from public.studio_assets a
+                 where a.id = ci.ref_id
+                   and a.status = 'published'
+                   and a.visibility in ('public', 'shop_only')
+              ))
+              or (ci.item_type = 'theme' and exists (
+                select 1 from public.studio_themes t
+                 where t.id = ci.ref_id
+                   and t.status = 'published'
+              ))
+              or (ci.item_type = 'icon_set' and exists (
+                select 1 from public.studio_icon_sets s
+                 where s.id = ci.ref_id
+                   and s.status = 'published'
+              ))
+              or (ci.item_type = 'shop_item' and exists (
+                select 1 from public.shop_items si
+                 where si.id = ci.ref_id
+                   and si.available
+                   and not coalesce(si.archived, false)
+              ))
+            )
+        ), '[]'::jsonb)
+      ) order by c.sort_order asc, c.created_at desc)
+      from public.studio_collections c
+      where c.status = 'published'
+    ), '[]'::jsonb),
+    'icon_sets', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', s.id,
+        'name', s.name,
+        'shop_item_id', s.shop_item_id,
+        'items', coalesce((
+          select jsonb_object_agg(i.slot_key, i.asset_id)
+          from public.studio_icon_set_items i
+          where i.set_id = s.id
+        ), '{}'::jsonb)
+      ) order by s.created_at asc)
+      from public.studio_icon_sets s
+      where s.status = 'published'
+    ), '[]'::jsonb)
+  );
+$;
+
+revoke all on function public.get_published_registry() from public;
+grant execute on function public.get_published_registry() to anon, authenticated;
+
 -- Harden the existing Stage 10 purchase RPC so archived listings cannot be bought
 -- through a direct RPC call, even if an administrator accidentally leaves available=true.
 -- All existing wallet locking, price checks, ledger writes and inventory inserts are preserved.
