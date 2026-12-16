@@ -21,14 +21,12 @@ The migration's extension of the collection item type check is compatible with t
 
 ### Stage 10 Shop schema — matched against the Stage 10 definition and live client usage
 
-The existing Stage 10 schema uses:
-
-- `shop_items`: `id`, `name`, `price`, `slot`, `is_default`, `sort_order`, `available`, `available_from`, `available_until`.
+The Stage 10.5 migration extends `shop_items` with the management fields used by this stage, including `unlock_condition` and `archived`. The Stage 10 core shop schema also provides the purchase, wallet, inventory, and catalogue fields.
 - `player_wallets`: `user_id`, `balance`, `updated_at`.
 - `credit_transactions`: `id`, `user_id`, `amount`, `transaction_type`, `reason`, `related_puzzle_id`, `created_at`.
 - `player_inventory`: `user_id`, `item_id`, `slot`, plus inventory identity/equipment metadata.
 
-The Stage 10.6B RPCs use the matching column names. The original `purchase_item(text)` contract is retained: authentication, availability/date checks, wallet creation and row lock, owned/default checks, insufficient-credit response, purchase ledger insert, wallet debit, inventory insert and success response. The new catalogue-row lock additionally serializes purchase against guarded deletion.
+The Stage 10.6B UI and RPCs use the Stage 10.5 `unlock_condition` and `archived` columns directly; they are not stored in `preview_configuration`. The original `purchase_item(text)` contract is retained: authentication, availability/date checks, wallet creation and row lock, owned/default checks, insufficient-credit response, purchase ledger insert, wallet debit, inventory insert and success response. The new catalogue-row lock additionally serializes purchase against guarded deletion.
 
 ### Stage 9 daily progress — column usage confirmed in the game client
 
