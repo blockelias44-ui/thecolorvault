@@ -2905,7 +2905,18 @@
       const status = it.archived ? 'archived' : studioStatus;
       const b = el('button', 'vcs-list-btn' + (st.selectedShopId === it.id ? ' active' : ''));
       b.type = 'button';
-      b.appendChild(el('strong', null, it.name + ' (' + (it.price === 0 ? 'Free' : it.price + ' CR') + ')'));
+      b.style.textAlign = 'left';
+      const artworkAsset = st.assets.find(asset => asset.id === it.asset_id);
+      if (artworkAsset && artworkAsset.public_url) {
+        const thumb = document.createElement('img');
+        thumb.src = artworkAsset.public_url;
+        thumb.alt = '';
+        thumb.loading = 'lazy';
+        thumb.style.cssText = 'width:42px;height:42px;object-fit:contain;flex:0 0 42px';
+        b.appendChild(thumb);
+      }
+      const titleLine = el('strong', null, it.name + ' (' + (it.price === 0 ? 'Free' : it.price + ' CR') + ')');
+      b.appendChild(titleLine);
       b.appendChild(statusBadge(status));
       const usage = st.shopUsage.find(row => row.item_id === it.id);
       const usageLabel = st.shopUsageAvailable && usage
@@ -2913,7 +2924,7 @@
         : '';
       const windowState = shopItemWindowState(it);
       const availabilityLabel = it.archived ? 'Archived' : (shopItemIsLive(it) ? 'Available to players' : windowState === 'scheduled' ? 'Scheduled' : windowState === 'ended' ? 'Availability ended' : 'Unavailable to players');
-      const sub = el('span', 'vcs-meta', availabilityLabel + (meta.featured ? ' · Featured' : '') + (it.is_default ? ' · Default item' : '') + usageLabel);
+      const sub = el('span', 'vcs-meta', it.id + ' · ' + it.category + ' · ' + availabilityLabel + (meta.featured ? ' · Featured' : '') + (it.is_default ? ' · Default item' : '') + usageLabel);
       b.appendChild(sub);
       b.addEventListener('click', () => { st.selectedShopId = it.id; renderStudio(); });
       list.appendChild(b);
