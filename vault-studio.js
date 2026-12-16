@@ -591,17 +591,24 @@
     } catch (e) {}
   }
 
+  const signedUrlCache = new Map();
+
   async function storageSignedUrl(bucket, path) {
+    if (!bucket || !path) return null;
+    const encodedPath = path.split('/').map(encodeURIComponent).join('/');
     if (bucket === 'vault-assets-public') {
-      const encodedPath = path.split('/').map(encodeURIComponent).join('/');
       return baseUrl() + '/storage/v1/object/public/' + bucket + '/' + encodedPath;
     }
-    const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+    const cacheKey = bucket + ':' + path;
+    const cached = signedUrlCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) return cached.url;
     const res = await api('/storage/v1/object/sign/' + encodeURIComponent(bucket) + '/' + encodedPath, {
       method: 'POST',
       body: { expiresIn: 3600 }
     });
-    return res && res.signedURL ? baseUrl() + '/storage/v1' + res.signedURL : null;
+    const url = res && res.signedURL ? baseUrl() + '/storage/v1' + res.signedURL : null;
+    if (url) signedUrlCache.set(cacheKey, { url, expiresAt: Date.now() + 55 * 60 * 1000 });
+    return url;
   }
 
   async function logActivity(action, entityType, entityId, summary, details) {
@@ -1836,14 +1843,22 @@
 
         const thumb = el('div', 'vcs-thumb');
         thumb.style.flex = '0 0 ' + (st.assetView === 'list' ? '72px' : 'auto');
+        const img = document.createElement('img');
+        img.alt = a.name;
+        img.loading = 'lazy';
+        thumb.appendChild(img);
         if (a.public_url) {
-          const img = document.createElement('img');
           img.src = a.public_url;
-          img.alt = a.name;
-          img.loading = 'lazy';
-          thumb.appendChild(img);
         } else {
-          thumb.appendChild(el('span', 'vcs-meta', a.file_type.toUpperCase() + ' · PRIVATE DRAFT'));
+          img.style.opacity = '0.55';
+          storageSignedUrl(a.storage_bucket, a.storage_path).then(url => {
+            if (url && img.isConnected) {
+              img.src = url;
+              img.style.opacity = '1';
+            }
+          }).catch(() => {
+            if (img.isConnected) thumb.appendChild(el('span', 'vcs-meta', 'Private preview unavailable'));
+          });
         }
         card.appendChild(thumb);
 
@@ -1896,6 +1911,25 @@
     const insp = el('aside', 'vcs-inspector');
     insp.appendChild(el('h3', 'vcs-sec-h', 'Asset Inspector'));
     insp.appendChild(el('p', 'vcs-mono-id', asset.id + ' · v' + asset.current_version));
+    const details = el('div', 'vcs-sub-box');
+    [
+      ['File', String(asset.file_type || '').toUpperCase() + ' · ' + formatBytes(asset.file_size)],
+      ['Status', asset.status || 'unknown'],
+      ['Assignment', asset.assignment_target || 'Unassigned'],
+      ['Storage', asset.storage_bucket || 'Unknown bucket'],
+      ['Path', asset.storage_path || 'Unknown path'],
+      ['Created', formatDateShort(asset.created_at)],
+      ['Modified', formatDateShort(asset.updated_at)]
+    ].forEach(([label, value]) => {
+      const line = el('div', 'vcs-list-row');
+      line.appendChild(el('span', 'vcs-meta', label));
+      line.appendChild(el('span', 'vcs-meta', value));
+      details.appendChild(line);
+    });
+    const refs = assetReferences(asset.id);
+    details.appendChild(el('strong', null, 'Associations'));
+    details.appendChild(el('p', 'vcs-meta', refs.length ? refs.join(' · ') : 'No linked themes, icon mappings, collections or shop listings.'));
+    insp.appendChild(details);
 
     const pv = el('div', 'vcs-insp-preview');
     if (asset.public_url) {
