@@ -3138,6 +3138,11 @@
           flash('err', 'Publish the linked theme before making this shop listing available.');
           return;
         }
+        const linkedIconSet = st.iconSets.find(set => set.shop_item_id === cur.id);
+        if (willBeAvailable && linkedIconSet && linkedIconSet.status !== 'published') {
+          flash('err', 'Publish the linked icon set before making this Symbols shop listing available.');
+          return;
+        }
         const nextConfig = Object.assign({}, config, {
           featured: !!featured.checked,
           studio_status: statusSel.value
