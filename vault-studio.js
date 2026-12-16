@@ -2316,46 +2316,60 @@
   /* ---- SECTION 8: VAULT SHOP MANAGER ---- */
   function renderShopManager(body) {
     const info = el('section', 'vcs-panel');
-    info.appendChild(el('h3', 'vcs-sec-h', 'Vault Shop Integration'));
-    info.appendChild(el('p', 'vcs-desc', 'Manage cosmetic listings directly in `public.shop_items`. Existing Vault Credits balances, player inventories, and server-side purchase validation remain protected.'));
+    info.appendChild(el('h3', 'vcs-sec-h', 'Vault Shop Catalogue Management'));
+    info.appendChild(el('p', 'vcs-desc', 'Manage the existing Stage 10 catalogue. Listing publication, player availability and archival are separate controls. Purchases, Vault Credits and inventory remain server-authoritative.'));
     body.appendChild(info);
 
     const split = el('div', 'vcs-split');
     const list = el('div', 'vcs-panel');
     list.appendChild(el('h3', 'vcs-sec-h', 'Shop Catalogue (' + st.shopItems.length + ')'));
 
-    const newBtn = el('button', 'btn primary sm', '+ New Cosmetic Listing');
+    const newBtn = el('button', 'btn primary sm', '+ New Shop Listing');
     newBtn.type = 'button';
     newBtn.style.marginBottom = '12px';
     newBtn.addEventListener('click', async () => {
       const id = makeId('item', 'cosmetic');
-      await api('/rest/v1/shop_items', {
-        method: 'POST',
-        headers: { Prefer: 'return=minimal' },
-        body: {
-          id,
-          name: 'New Cosmetic Item',
-          description: 'Editorial cosmetic item.',
-          category: 'theme',
-          slot: 'theme',
-          price: 60,
-          preview_configuration: { attr: 'theme', value: 'vault' },
-          available: false,
-          archived: false,
-          sort_order: 50
-        }
-      });
-      st.selectedShopId = id;
-      await loadAllStudioData();
-      flash('ok', 'Created disabled draft shop listing.');
+      try {
+        await api('/rest/v1/shop_items', {
+          method: 'POST',
+          headers: { Prefer: 'return=minimal' },
+          body: {
+            id,
+            name: 'New Cosmetic Item',
+            description: '',
+            category: 'theme',
+            slot: 'theme',
+            price: 60,
+            preview_configuration: { attr: 'theme', value: 'vault', featured: false, studio_status: 'draft' },
+            is_default: false,
+            collection: 'core',
+            available: false,
+            available_from: null,
+            available_until: null,
+            archived: false,
+            sort_order: 50
+          }
+        });
+        st.selectedShopId = id;
+        await logActivity('create', 'shop_item', id, 'Created draft shop listing');
+        await loadAllStudioData();
+        flash('ok', 'Created a draft listing. Complete its details before publishing.');
+      } catch (e) {
+        flash('err', 'Could not create listing: ' + e.message);
+      }
     });
     list.appendChild(newBtn);
 
     st.shopItems.forEach(it => {
+      const meta = it.preview_configuration || {};
+      const studioStatus = meta.studio_status || (it.available ? 'published' : 'draft');
+      const status = it.archived ? 'archived' : studioStatus;
       const b = el('button', 'vcs-list-btn' + (st.selectedShopId === it.id ? ' active' : ''));
       b.type = 'button';
       b.appendChild(el('strong', null, it.name + ' (' + (it.price === 0 ? 'Free' : it.price + ' CR') + ')'));
-      b.appendChild(statusBadge(it.archived ? 'archived' : (it.available ? 'published' : 'draft')));
+      b.appendChild(statusBadge(status));
+      const sub = el('span', 'vcs-meta', (it.available ? 'Available to players' : 'Unavailable to players') + (meta.featured ? ' · Featured' : '') + (it.is_default ? ' · Default item' : ''));
+      b.appendChild(sub);
       b.addEventListener('click', () => { st.selectedShopId = it.id; renderStudio(); });
       list.appendChild(b);
     });
@@ -2365,58 +2379,107 @@
     if (cur) {
       const ed = el('div', 'vcs-panel');
       ed.appendChild(el('h3', 'vcs-sec-h', 'Edit Listing: ' + cur.name));
-      const nm = makeInput('Item Name', cur.name);
-      const ds = makeInput('Description', cur.description);
+      const config = Object.assign({}, cur.preview_configuration || {});
+      const studioStatus = config.studio_status || (cur.available ? 'published' : 'draft');
+      const nm = makeInput('Product Name', cur.name);
+      const ds = makeInput('Description', cur.description || '');
       const pr = makeInput('Vault Credit Price (0 = Free)', String(cur.price));
       pr.input.type = 'number';
       pr.input.min = '0';
+      pr.input.step = '1';
+      pr.input.disabled = !!cur.is_default;
 
-      const catSel = makeSelect([['theme','Themes'],['board','Boards'],['symbols','Icon / Symbol Sets'],['profile','Profile Customization']], cur.category, () => {});
-      const slotSel = makeSelect([['theme','theme'],['board','board'],['symbols','symbols'],['frame','frame'],['avatar','avatar'],['pbg','pbg'],['ach','ach']], cur.slot, () => {});
-      const themeSel = makeSelect([['', 'None']].concat(st.themes.map(t => [t.id, t.name + ' (' + t.slug + ')'])), cur.theme_id || '', () => {});
-      const assetSel = makeSelect([['', 'None']].concat(st.assets.map(a => [a.id, a.name])), cur.asset_id || '', () => {});
-      const availSel = makeSelect([['true','Enabled (Visible in Shop)'],['false','Disabled (Hidden from Players)']], String(!!cur.available), () => {});
+      const catSel = makeSelect([['theme','Themes'],['board','Boards'],['symbols','Symbols'],['profile','Profile Cosmetics']], cur.category, () => {});
+      const slotSel = makeSelect([['theme','Theme'],['board','Board'],['symbols','Symbols'],['frame','Frame'],['avatar','Avatar'],['pbg','Profile Background'],['ach','Achievement Style']], cur.slot, () => {});
+      const themeSel = makeSelect([['', 'No Linked Theme']].concat(st.themes.map(t => [t.id, t.name + ' (' + t.slug + ')'])), cur.theme_id || '', () => {});
+      const assetSel = makeSelect([['', 'No Linked Artwork']].concat(st.assets.map(a => [a.id, a.name + ' · ' + a.domain])), cur.asset_id || '', () => {});
+      const collectionIn = makeInput('Collection Key', cur.collection || 'core');
+      const statusSel = makeSelect([['draft','Draft / Unpublished'],['published','Published']], studioStatus, () => {});
+      const availSel = makeSelect([['true','Available to players'],['false','Published but unavailable']], String(!!cur.available), () => {});
+      const fromIn = makeInput('Available From (local date and time)', cur.available_from ? toLocalDateTimeInput(cur.available_from) : '');
+      fromIn.input.type = 'datetime-local';
+      const untilIn = makeInput('Available Until (local date and time)', cur.available_until ? toLocalDateTimeInput(cur.available_until) : '');
+      untilIn.input.type = 'datetime-local';
+      const featured = document.createElement('input');
+      featured.type = 'checkbox';
+      featured.checked = !!config.featured;
+      featured.setAttribute('aria-label', 'Feature this listing');
 
       ed.appendChild(nm.wrap);
       ed.appendChild(ds.wrap);
       ed.appendChild(pr.wrap);
-      ed.appendChild(wrapLabel('Category', catSel));
+      ed.appendChild(wrapLabel('Product Category', catSel));
       ed.appendChild(wrapLabel('Customization Slot', slotSel));
       ed.appendChild(wrapLabel('Linked Theme', themeSel));
-      ed.appendChild(wrapLabel('Linked Asset', assetSel));
-      ed.appendChild(wrapLabel('Availability', availSel));
+      ed.appendChild(wrapLabel('Linked Artwork Asset', assetSel));
+      ed.appendChild(collectionIn.wrap);
+      ed.appendChild(wrapLabel('Publication Status', statusSel));
+      ed.appendChild(wrapLabel('Player Availability', availSel));
+      ed.appendChild(fromIn.wrap);
+      ed.appendChild(untilIn.wrap);
+      const featureWrap = wrapLabel('Featured Listing', featured);
+      featureWrap.style.display = 'flex';
+      featureWrap.style.alignItems = 'center';
+      featureWrap.style.gap = '10px';
+      ed.appendChild(featureWrap);
+      if (cur.is_default) {
+        ed.appendChild(el('p', 'vcs-meta', 'This is a built-in default item. Its price is locked to preserve the existing free default catalogue.'));
+      }
 
       const act = el('div', 'vcs-btn-row');
-      const saveB = el('button', 'btn primary sm', 'Save Shop Listing');
+      const saveB = el('button', 'btn primary sm', 'Save Listing');
       saveB.type = 'button';
+      saveB.disabled = st.busy;
       saveB.addEventListener('click', async () => {
+        const name = nm.input.value.trim();
+        const priceValue = Number(pr.input.value);
+        if (!name) { flash('err', 'Product name is required.'); return; }
+        if (!Number.isInteger(priceValue) || priceValue < 0) { flash('err', 'Price must be a whole number of zero or greater.'); return; }
+        if (cur.is_default && priceValue !== Number(cur.price)) { flash('err', 'The price of a default item cannot be changed.'); return; }
+        const fromIso = fromIn.input.value ? localDateTimeToIso(fromIn.input.value) : null;
+        const untilIso = untilIn.input.value ? localDateTimeToIso(untilIn.input.value) : null;
+        if (fromIn.input.value && !fromIso) { flash('err', 'The start date is invalid.'); return; }
+        if (untilIn.input.value && !untilIso) { flash('err', 'The end date is invalid.'); return; }
+        if (fromIso && untilIso && new Date(fromIso) >= new Date(untilIso)) { flash('err', 'The end date must be later than the start date.'); return; }
+
         const linkedTheme = st.themes.find(t => t.id === themeSel.value);
-        const pvCfg = Object.assign({}, cur.preview_configuration || {});
-        if (linkedTheme) {
-          pvCfg.attr = 'theme';
-          pvCfg.value = linkedTheme.slug;
-        }
-        await api('/rest/v1/shop_items?id=eq.' + encodeURIComponent(cur.id), {
-          method: 'PATCH',
-          headers: { Prefer: 'return=minimal' },
-          body: {
-            name: nm.input.value.trim() || cur.name,
-            description: ds.input.value.trim(),
-            price: Math.max(0, parseInt(pr.input.value, 10) || 0),
-            category: catSel.value,
-            slot: slotSel.value,
-            theme_id: themeSel.value || null,
-            asset_id: assetSel.value || null,
-            available: availSel.value === 'true',
-            preview_configuration: pvCfg
-          }
+        const nextConfig = Object.assign({}, config, {
+          featured: !!featured.checked,
+          studio_status: statusSel.value
         });
-        await logActivity('update', 'shop_item', cur.id, 'Updated shop listing "' + nm.input.value.trim() + '"');
-        await loadAllStudioData();
-        flash('ok', 'Shop listing updated.');
+        if (linkedTheme) {
+          nextConfig.attr = 'theme';
+          nextConfig.value = linkedTheme.slug;
+        }
+        const available = statusSel.value === 'published' && availSel.value === 'true';
+        try {
+          await api('/rest/v1/shop_items?id=eq.' + encodeURIComponent(cur.id), {
+            method: 'PATCH',
+            headers: { Prefer: 'return=minimal' },
+            body: {
+              name,
+              description: ds.input.value.trim(),
+              price: cur.is_default ? cur.price : priceValue,
+              category: catSel.value,
+              slot: slotSel.value,
+              theme_id: themeSel.value || null,
+              asset_id: assetSel.value || null,
+              collection: collectionIn.input.value.trim() || 'core',
+              available,
+              available_from: fromIso,
+              available_until: untilIso,
+              preview_configuration: nextConfig
+            }
+          });
+          await logActivity('update', 'shop_item', cur.id, 'Updated shop listing "' + name + '"');
+          await loadAllStudioData();
+          flash('ok', 'Listing saved. ' + (statusSel.value === 'published' ? (available ? 'It is published and available.' : 'It is published but unavailable to players.') : 'It remains an unpublished draft.'));
+        } catch (e) {
+          flash('err', 'Could not save listing: ' + e.message);
+        }
       });
 
-      const pvShopB = el('button', 'btn sm', 'Preview in Preview Studio');
+      const pvShopB = el('button', 'btn sm', 'Preview Listing');
       pvShopB.type = 'button';
       pvShopB.addEventListener('click', () => {
         st.pvLocation = 'vault_shop';
@@ -2425,25 +2488,83 @@
         renderStudio();
       });
 
-      const arcB = el('button', 'btn sm', cur.archived ? 'Restore Listing' : 'Archive Listing');
-      arcB.type = 'button';
-      arcB.addEventListener('click', async () => {
-        await api('/rest/v1/shop_items?id=eq.' + encodeURIComponent(cur.id), {
-          method: 'PATCH',
-          headers: { Prefer: 'return=minimal' },
-          body: { archived: !cur.archived, available: false }
-        });
-        await loadAllStudioData();
-        flash('ok', cur.archived ? 'Listing restored.' : 'Listing archived.');
+      const archiveB = el('button', 'btn sm', cur.archived ? 'Restore as Draft' : 'Archive Listing');
+      archiveB.type = 'button';
+      archiveB.disabled = st.busy;
+      archiveB.addEventListener('click', async () => {
+        const ok = await studioConfirm(cur.archived ? 'Restore Shop Listing' : 'Archive Shop Listing',
+          cur.archived
+            ? 'Restore this listing as an unpublished draft and keep it unavailable to players until you explicitly publish and enable it?'
+            : 'Archive this listing? Existing player ownership and purchase history will be preserved.',
+          cur.archived ? 'Restore as Draft' : 'Archive', false);
+        if (!ok) return;
+        try {
+          const restoredConfig = Object.assign({}, config, { studio_status: 'draft' });
+          await api('/rest/v1/shop_items?id=eq.' + encodeURIComponent(cur.id), {
+            method: 'PATCH',
+            headers: { Prefer: 'return=minimal' },
+            body: cur.archived
+              ? { archived: false, available: false, preview_configuration: restoredConfig }
+              : { archived: true, available: false }
+          });
+          await logActivity(cur.archived ? 'restore' : 'archive', 'shop_item', cur.id, (cur.archived ? 'Restored' : 'Archived') + ' shop listing "' + cur.name + '"');
+          await loadAllStudioData();
+          flash('ok', cur.archived ? 'Listing restored as a draft and remains unavailable. Choose Published and Available when ready.' : 'Listing archived. Player ownership and purchase history are unchanged.');
+        } catch (e) {
+          flash('err', 'Could not change listing status: ' + e.message);
+        }
+      });
+
+      const deleteB = el('button', 'btn sm danger', 'Delete if Unused');
+      deleteB.type = 'button';
+      deleteB.disabled = !!cur.is_default || st.busy;
+      deleteB.addEventListener('click', async () => {
+        const ok = await studioConfirm('Permanently Delete Listing',
+          'The server will refuse deletion if this item has ever been owned, purchased, or referenced by a theme, icon set or collection. Otherwise it will delete only this unused catalogue record.',
+          'Check and Delete', true);
+        if (!ok) return;
+        try {
+          const result = await api('/rest/v1/rpc/studio_delete_shop_item', { method: 'POST', body: { p_item: cur.id } });
+          if (!result || !result.ok) {
+            const reason = result && result.code === 'owned' ? 'This item has player ownership or purchase history. Archive it instead.' :
+              result && result.code === 'referenced' ? 'This item is linked to a theme, icon set or collection. Remove those links or archive it.' :
+              result && result.code === 'default' ? 'Built-in default items cannot be deleted.' : 'The server did not approve deletion.';
+            flash('err', reason);
+            return;
+          }
+          await logActivity('delete', 'shop_item', cur.id, 'Deleted unused shop listing "' + cur.name + '"');
+          st.selectedShopId = null;
+          await loadAllStudioData();
+          flash('ok', 'Unused shop listing permanently deleted.');
+        } catch (e) {
+          flash('err', 'Deletion unavailable. Apply the reviewed Stage 10.6B SQL migration first. Details: ' + e.message);
+        }
       });
 
       act.appendChild(saveB);
       act.appendChild(pvShopB);
-      act.appendChild(arcB);
+      act.appendChild(archiveB);
+      act.appendChild(deleteB);
       ed.appendChild(act);
       split.appendChild(ed);
+    } else {
+      const empty = el('div', 'vcs-panel');
+      empty.appendChild(el('p', 'vcs-muted', 'No shop listings are available.'));
+      split.appendChild(empty);
     }
     body.appendChild(split);
+  }
+
+  function toLocalDateTimeInput(iso) {
+    const date = new Date(iso);
+    if (!Number.isFinite(date.getTime())) return '';
+    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 16);
+  }
+
+  function localDateTimeToIso(value) {
+    const date = new Date(value);
+    return Number.isFinite(date.getTime()) ? date.toISOString() : null;
   }
 
   /* ---- SECTION 9: PREVIEW STUDIO (All 7 Locations + Viewports + Themes/BGs/Icons/Collections/Shop) ---- */
