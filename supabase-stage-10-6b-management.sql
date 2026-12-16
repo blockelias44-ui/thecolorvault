@@ -200,9 +200,11 @@ begin
     raise exception 'not_authenticated' using errcode = '28000';
   end if;
 
+  -- Serialize purchases against administrator deletion of this catalogue row.
   select * into it
     from public.shop_items
-   where id = p_item;
+   where id = p_item
+   for update;
 
   if not found
      or not it.available
