@@ -183,16 +183,17 @@
     }
 
     function activeIconSet() {
-      const activeSetId = document.documentElement.dataset.iconset || (data.icon_sets[0] && data.icon_sets[0].id);
-      return activeSetId ? data.icon_sets.find(s => s.id === activeSetId) : null;
+      // Icon artwork is a player cosmetic: no equipped symbol item means built-in defaults.
+      const activeSetId = document.documentElement.dataset.iconset;
+      if (!activeSetId) return null;
+      return data.icon_sets.find(s => s.id === activeSetId || s.shop_item_id === activeSetId) || null;
     }
 
     function assetForIconSlot(slotKey) {
       const setObj = activeIconSet();
-      const mappedId = setObj && setObj.items ? setObj.items[slotKey] : null;
-      return (mappedId && resolveAsset(mappedId)) ||
-        resolveAsset('icon:' + slotKey) ||
-        resolveAsset(slotKey);
+      if (!setObj || !setObj.items) return null;
+      const mappedId = setObj.items[slotKey];
+      return mappedId ? resolveAsset(mappedId) : null;
     }
 
     function applySymbolToElement(wrapper, color) {
@@ -1774,7 +1775,25 @@
         await VaultAssets.refresh();
         flash('ok', 'Icon set "' + activeSet.name + '" is now ' + nextSt + '.');
       });
+      const shopLink = makeSelect(
+        [['', 'Not linked to a shop item']].concat(
+          st.shopItems.filter(item => item.slot === 'symbols').map(item => [item.id, 'Shop item: ' + item.name])
+        ),
+        activeSet.shop_item_id || '',
+        async val => {
+          await api('/rest/v1/studio_icon_sets?id=eq.' + encodeURIComponent(activeSet.id), {
+            method: 'PATCH',
+            headers: { Prefer: 'return=minimal' },
+            body: { shop_item_id: val || null, updated_at: new Date().toISOString() }
+          });
+          await loadAllStudioData();
+          await VaultAssets.refresh();
+          flash('ok', val ? 'Linked icon set to the selected shop item.' : 'Removed the shop link.');
+        }
+      );
+      shopLink.setAttribute('aria-label', 'Shop item that activates this icon set');
       setBar.appendChild(setPicker);
+      setBar.appendChild(shopLink);
       setBar.appendChild(pubSetB);
       setPanel.appendChild(setBar);
 
