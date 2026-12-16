@@ -1255,6 +1255,7 @@
     if (!asset) return;
     const refs = assetReferences(assetId);
     if (mode === 'delete' && refs.length) {
+      await logActivity('delete_blocked', 'asset', assetId, 'Blocked permanent deletion of referenced asset "' + asset.name + '"', { references: refs });
       flash('err', 'This asset is still referenced by ' + refs.join('; ') + '. Remove those links or archive the asset instead.');
       return;
     }
@@ -2343,6 +2344,7 @@
               body: { set_id: activeSet.id, slot_key: slotKey, asset_id: val }
             });
           }
+          await logActivity('update', 'icon_set', activeSet.id, 'Updated icon mapping for ' + slotLabel, { slot_key: slotKey, asset_id: val || null });
           await loadAllStudioData();
           await VaultAssets.refresh();
           flash('ok', 'Updated icon mapping for ' + slotLabel + '.');
@@ -2754,6 +2756,7 @@
             headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
             body: { collection_id: cur.id, item_type: st.colLinkType, ref_id: refPick.value, sort_order: (members.length + 1) * 10 }
           });
+          await logActivity('link', 'collection', cur.id, 'Linked ' + st.colLinkType + ' "' + refPick.value + '" to collection "' + cur.name + '"', { item_type: st.colLinkType, ref_id: refPick.value });
           await loadAllStudioData();
           flash('ok', 'Linked item to collection.');
         } catch (e) { flash('err', 'Could not link item. Apply the reviewed 10.6B migration if this is an icon set: ' + e.message); }
@@ -2796,6 +2799,7 @@
         rm.addEventListener('click', async () => {
           try {
             await api('/rest/v1/studio_collection_items?id=eq.' + m.id, { method: 'DELETE' });
+            await logActivity('unlink', 'collection', cur.id, 'Removed ' + m.item_type + ' "' + m.ref_id + '" from collection "' + cur.name + '"', { item_type: m.item_type, ref_id: m.ref_id });
             await loadAllStudioData();
             flash('ok', 'Removed item from collection.');
           } catch (e) { flash('err', 'Could not remove item: ' + e.message); }
@@ -2828,6 +2832,7 @@
           body: { sort_order: (index + 1) * 10 }
         })
       ));
+      await logActivity('reorder', 'collection', collectionId, 'Reordered items in collection "' + collectionId + '"');
       await loadAllStudioData();
       flash('ok', 'Collection order updated.');
     } catch (e) { flash('err', 'Could not reorder collection items: ' + e.message); }
@@ -3073,6 +3078,7 @@
         try {
           const result = await api('/rest/v1/rpc/studio_delete_shop_item', { method: 'POST', body: { p_item: cur.id } });
           if (!result || !result.ok) {
+            await logActivity('delete_blocked', 'shop_item', cur.id, 'Blocked deletion attempt for shop listing "' + cur.name + '"', { code: result && result.code ? result.code : 'unknown' });
             const reason = result && result.code === 'owned' ? 'This item has player ownership or purchase history. Archive it instead.' :
               result && result.code === 'referenced' ? 'This item is linked to a theme, icon set or collection. Remove those links or archive it.' :
               result && result.code === 'default' ? 'Built-in default items cannot be deleted.' : 'The server did not approve deletion.';
