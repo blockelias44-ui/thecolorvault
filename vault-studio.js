@@ -1826,16 +1826,25 @@
     insp.appendChild(wrapLabel('Domain', domSel));
     insp.appendChild(catIn.wrap);
 
-    let bgSize, bgRep, bgAtt, bgTarget, bgOp;
+    let bgSize, bgPosition, bgRep, bgAtt, bgTarget, bgOp;
     if (asset.domain === 'background') {
       const bc = asset.behavior_config || {};
       bgTarget = makeSelect([['', 'Unassigned']].concat(BG_CATEGORIES), asset.assignment_target || '', () => {});
       bgSize = makeSelect([['cover','Cover'],['contain','Contain'],['auto','Center / Auto']], bc.size || 'cover', () => {});
+      bgPosition = makeSelect([
+        ['center center','Center'],
+        ['top center','Top Center'],
+        ['bottom center','Bottom Center'],
+        ['left center','Left Center'],
+        ['right center','Right Center'],
+        ['center top','Center Top']
+      ], bc.position || 'center center', () => {});
       bgRep = makeSelect([['no-repeat','No Repeat'],['repeat','Repeat']], bc.repeat || 'no-repeat', () => {});
       bgAtt = makeSelect([['fixed','Fixed'],['scroll','Scrolling']], bc.attachment || 'fixed', () => {});
       bgOp = makeInput('Readability Overlay (0.50 - 0.96)', String(bc.overlay_opacity != null ? bc.overlay_opacity : 0.86));
       insp.appendChild(wrapLabel('Assigned Game Location', bgTarget));
       insp.appendChild(wrapLabel('Sizing Mode', bgSize));
+      insp.appendChild(wrapLabel('Position', bgPosition));
       insp.appendChild(wrapLabel('Repeat Mode', bgRep));
       insp.appendChild(wrapLabel('Scroll Behavior', bgAtt));
       insp.appendChild(bgOp.wrap);
@@ -1856,6 +1865,7 @@
         patch.assignment_target = bgTarget.value || null;
         patch.behavior_config = Object.assign({}, asset.behavior_config || {}, {
           size: bgSize.value,
+          position: bgPosition.value,
           repeat: bgRep.value,
           attachment: bgAtt.value,
           overlay_opacity: Math.min(0.98, Math.max(0.4, parseFloat(bgOp.input.value) || 0.86))
@@ -2679,6 +2689,7 @@
     if (cur) {
       const ed = el('div', 'vcs-panel');
       ed.appendChild(el('h3', 'vcs-sec-h', 'Edit Listing: ' + cur.name));
+      ed.appendChild(el('p', 'vcs-mono-id', 'LISTING ID · ' + cur.id));
       const config = Object.assign({}, cur.preview_configuration || {});
       const studioStatus = config.studio_status || (cur.available ? 'published' : 'draft');
       const nm = makeInput('Product Name', cur.name);
@@ -2700,6 +2711,10 @@
       fromIn.input.type = 'datetime-local';
       const untilIn = makeInput('Available Until (local date and time)', cur.available_until ? toLocalDateTimeInput(cur.available_until) : '');
       untilIn.input.type = 'datetime-local';
+      const unlockCondition = document.createElement('textarea');
+      unlockCondition.rows = 3;
+      unlockCondition.value = JSON.stringify(cur.unlock_condition || {}, null, 2);
+      unlockCondition.setAttribute('aria-label', 'Unlock condition JSON');
       const featured = document.createElement('input');
       featured.type = 'checkbox';
       featured.checked = !!config.featured;
@@ -2717,6 +2732,7 @@
       ed.appendChild(wrapLabel('Player Availability', availSel));
       ed.appendChild(fromIn.wrap);
       ed.appendChild(untilIn.wrap);
+      ed.appendChild(wrapLabel('Unlock Condition (JSON)', unlockCondition));
       const featureWrap = wrapLabel('Featured Listing', featured);
       featureWrap.style.display = 'flex';
       featureWrap.style.alignItems = 'center';
@@ -2741,6 +2757,11 @@
         if (fromIn.input.value && !fromIso) { flash('err', 'The start date is invalid.'); return; }
         if (untilIn.input.value && !untilIso) { flash('err', 'The end date is invalid.'); return; }
         if (fromIso && untilIso && new Date(fromIso) >= new Date(untilIso)) { flash('err', 'The end date must be later than the start date.'); return; }
+        let unlockJson;
+        try {
+          unlockJson = JSON.parse(unlockCondition.value || '{}');
+          if (!unlockJson || typeof unlockJson !== 'object' || Array.isArray(unlockJson)) throw new Error('Unlock condition must be a JSON object.');
+        } catch (e) { flash('err', 'Unlock condition is invalid JSON: ' + e.message); return; }
 
         const linkedTheme = st.themes.find(t => t.id === themeSel.value);
         const nextConfig = Object.assign({}, config, {
@@ -2768,6 +2789,7 @@
               available,
               available_from: fromIso,
               available_until: untilIso,
+              unlock_condition: unlockJson,
               preview_configuration: nextConfig
             }
           });
