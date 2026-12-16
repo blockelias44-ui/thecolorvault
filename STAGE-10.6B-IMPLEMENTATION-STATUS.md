@@ -109,4 +109,4 @@ Added [STAGE-10.6B-SCHEMA-AUDIT.md](./STAGE-10.6B-SCHEMA-AUDIT.md). Static revie
 
 ## Automated static validation
 
-Added a dependency-free Node.js smoke-test script at `scripts/validate-stage-10-6b.mjs` and a GitHub Actions workflow at `.github/workflows/stage-10-6b-validation.yml`. The workflow was registered and its first push run was created. Its latest observed state is recorded separately; do not treat a queued run as a pass. The checks are intentionally static and do not execute SQL or deploy the game.
+Added a dependency-free Node.js smoke-test script at `scripts/validate-stage-10-6b.mjs` and a GitHub Actions workflow at `.github/workflows/stage-10-6b-validation.yml`. The workflow was registered and its first push run completed successfully (run #1). The checks parsed `vault-studio.js` and the inline game scripts, and verified expected migration safeguards and balanced PostgreSQL dollar-quote delimiters. The checks are intentionally static and do not execute SQL or deploy the game.
