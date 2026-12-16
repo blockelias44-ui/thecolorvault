@@ -1425,6 +1425,24 @@
       flash('err', 'Theme name is required.');
       return;
     }
+    const normalizedSlug = slugify(d.slug || d.name);
+    if (st.themes.some(theme => theme.id !== d.id && theme.slug === normalizedSlug)) {
+      flash('err', 'That theme slug is already in use. Choose a unique slug.');
+      return;
+    }
+    const invalidPalette = Object.entries(d.palette || {}).find(([key, value]) => value && !/^#[0-9a-fA-F]{6}$/.test(String(value)));
+    if (invalidPalette) {
+      flash('err', 'Invalid colour value for "' + invalidPalette[0] + '". Use a six-digit hexadecimal colour.');
+      return;
+    }
+    if (d.bg_asset_id && !st.assets.some(asset => asset.id === d.bg_asset_id && asset.domain === 'background' && asset.status === 'published')) {
+      flash('err', 'The selected theme background is missing or unpublished.');
+      return;
+    }
+    if (d.icon_set_id && !st.iconSets.some(set => set.id === d.icon_set_id && set.status === 'published')) {
+      flash('err', 'The selected icon set is missing or unpublished.');
+      return;
+    }
     st.busy = true;
     renderStudio();
     try {
@@ -2397,8 +2415,13 @@
         updateLiveThemePreview();
       });
       hex.addEventListener('change', () => {
+        if (!/^#[0-9a-fA-F]{6}$/.test(hex.value)) {
+          hex.value = d.palette[key] || '#111315';
+          flash('err', 'Enter a valid six-digit hexadecimal colour.');
+          return;
+        }
         d.palette[key] = hex.value;
-        if (/^#[0-9a-fA-F]{6}$/.test(hex.value)) picker.value = hex.value;
+        picker.value = hex.value;
         updateLiveThemePreview();
       });
       row.appendChild(picker);
