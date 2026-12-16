@@ -86,3 +86,16 @@ It:
 - No merge to `main`.
 - No database migration execution.
 - No player balances, inventory or purchase history were modified.
+
+
+## Additional code-review fixes
+
+- Corrected the PostgreSQL dollar-quote delimiters in both duplicate-detection blocks and the published-registry function. The migration previously would not parse.
+- Corrected the migration header so it accurately states that the migration replaces `purchase_item()` while preserving the existing wallet, ledger and inventory flow.
+- The purchase RPC now locks the selected shop catalogue row, serializing a purchase against an administrator's guarded deletion of that same listing.
+- Storage deletion now checks the HTTP response, treats an already-missing object as cleaned up, and surfaces other failures instead of silently reporting success.
+- Asset unpublish/archive rollback now restores both the asset row and its version-history pointer if cleanup of the former public object fails.
+- Permanent asset deletion now removes historical objects before the current object, so a failed historical cleanup does not first remove the current file.
+- Re-ran JavaScript syntax parsing for `vault-studio.js` and all four inline scripts in the game HTML; all passed.
+
+These remain static/code-review checks only. The SQL has not been run against PostgreSQL or Supabase, and browser/integration testing is still outstanding.
