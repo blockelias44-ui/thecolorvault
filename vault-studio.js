@@ -991,6 +991,82 @@
     }
   }
 
+  async function moveAssetToPrivate(asset) {
+    if (!asset) throw new Error('Asset not found.');
+    const currentVersion = st.versions.find(v => v.asset_id === asset.id && Number(v.version_number) === Number(asset.current_version));
+    if (!currentVersion) {
+      if (asset.storage_bucket === 'vault-assets-private') return asset;
+      throw new Error('Current version record is missing; cannot safely unpublish this asset.');
+    }
+
+    let privatePath = currentVersion.storage_path;
+    let uploadedPrivateCopy = false;
+    if (currentVersion.storage_bucket !== 'vault-assets-private') {
+      const signed = await storageSignedUrl(currentVersion.storage_bucket, currentVersion.storage_path);
+      if (!signed) throw new Error('Could not access the current published file.');
+      const response = await fetch(signed);
+      if (!response.ok) throw new Error('Could not download the current published file.');
+      const blob = await response.blob();
+      privatePath = asset.domain + '/' + asset.id + '/v' + currentVersion.version_number + '.' + currentVersion.file_type;
+      await storageUpload('vault-assets-private', privatePath, blob, currentVersion.mime_type);
+      uploadedPrivateCopy = true;
+    }
+
+    try {
+      await api('/rest/v1/studio_assets?id=eq.' + encodeURIComponent(asset.id), {
+        method: 'PATCH',
+        headers: { Prefer: 'return=minimal' },
+        body: {
+          storage_bucket: 'vault-assets-private',
+          storage_path: privatePath,
+          public_url: null,
+          updated_at: new Date().toISOString()
+        }
+      });
+
+      if (currentVersion.storage_bucket !== 'vault-assets-private') {
+        await api('/rest/v1/studio_asset_versions?id=eq.' + encodeURIComponent(currentVersion.id), {
+          method: 'PATCH',
+          headers: { Prefer: 'return=minimal' },
+          body: { storage_bucket: 'vault-assets-private', storage_path: privatePath, public_url: null }
+        });
+      }
+
+      if (asset.storage_bucket === 'vault-assets-public' && asset.storage_path) {
+        await storageDelete('vault-assets-public', asset.storage_path);
+      }
+    } catch (e) {
+      if (uploadedPrivateCopy) await storageDelete('vault-assets-private', privatePath);
+      throw e;
+    }
+    return Object.assign({}, asset, { storage_bucket: 'vault-assets-private', storage_path: privatePath, public_url: null });
+  }
+
+  async function unpublishAsset(assetId) {
+    const asset = st.assets.find(a => a.id === assetId);
+    if (!asset) return;
+    const ok = await studioConfirm('Unpublish Asset', 'Remove this asset from the public registry and move its active file back into private storage? Its ID and version history will be preserved.', 'Unpublish', false);
+    if (!ok) return;
+    st.busy = true;
+    renderStudio();
+    try {
+      await moveAssetToPrivate(asset);
+      await api('/rest/v1/studio_assets?id=eq.' + encodeURIComponent(asset.id), {
+        method: 'PATCH',
+        headers: { Prefer: 'return=minimal' },
+        body: { status: 'draft', visibility: 'private', published_at: null, updated_at: new Date().toISOString() }
+      });
+      await logActivity('unpublish', 'asset', asset.id, 'Unpublished asset "' + asset.name + '" and moved its active file to private storage');
+      st.busy = false;
+      await loadAllStudioData();
+      await VaultAssets.refresh();
+      flash('ok', 'Asset unpublished and returned to private storage as a draft.');
+    } catch (e) {
+      st.busy = false;
+      flash('err', 'Could not unpublish asset safely: ' + e.message);
+    }
+  }
+
   async function publishAsset(assetId) {
     const asset = st.assets.find(a => a.id === assetId);
     if (!asset) return;
@@ -1126,12 +1202,13 @@
         await logActivity('delete', 'asset', assetId, 'Deleted asset "' + asset.name + '" and cleaned up storage');
         if (st.selectedAssetId === assetId) st.selectedAssetId = null;
       } else {
+        await moveAssetToPrivate(asset);
         await api('/rest/v1/studio_assets?id=eq.' + encodeURIComponent(assetId), {
           method: 'PATCH',
           headers: { Prefer: 'return=minimal' },
-          body: { status: 'archived', visibility: 'private', updated_at: new Date().toISOString() }
+          body: { status: 'archived', visibility: 'private', published_at: null, updated_at: new Date().toISOString() }
         });
-        await logActivity('archive', 'asset', assetId, 'Archived asset "' + asset.name + '"');
+        await logActivity('archive', 'asset', assetId, 'Archived asset "' + asset.name + '" and moved its active file to private storage');
       }
       st.busy = false;
       await loadAllStudioData();
@@ -1903,12 +1980,7 @@
     } else {
       const unpub = el('button', 'btn sm', 'Unpublish');
       unpub.type = 'button';
-      unpub.addEventListener('click', async () => {
-        const ok = await studioConfirm('Unpublish Asset', 'Remove this asset from the public registry? Its record and version history will be preserved.', 'Unpublish', false);
-        if (!ok) return;
-        await updateAssetMeta(asset.id, { status: 'draft', visibility: 'private', published_at: null });
-        await logActivity('unpublish', 'asset', asset.id, 'Unpublished asset "' + asset.name + '"');
-      });
+      unpub.addEventListener('click', () => unpublishAsset(asset.id));
       actRow.appendChild(unpub);
     }
     const dup = el('button', 'btn sm', 'Duplicate');
