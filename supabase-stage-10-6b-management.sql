@@ -487,8 +487,10 @@ grant execute on function public.studio_delete_shop_item(text) to authenticated;
 -- 4. An unused non-default listing can be deleted without touching wallets,
 --    credit_transactions, or player_inventory.
 
-       or length(v_unlock->>'min_daily_wins') > 10
-       or (v_unlock->>'min_daily_wins')::numeric > 2147483647 then
+       or case
+         when length(v_unlock->>'min_daily_wins') > 10 then true
+         else (v_unlock->>'min_daily_wins')::numeric > 2147483647
+       end then
       return jsonb_build_object('ok', false, 'code', 'invalid_unlock_condition');
     end if;
 
