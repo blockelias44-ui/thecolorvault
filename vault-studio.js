@@ -476,6 +476,8 @@
     collections: [],
     collectionItems: [],
     shopItems: [],
+    shopUsage: [],
+    shopUsageAvailable: false,
     activity: [],
     settings: {
       max_upload_bytes: 5242880,
@@ -657,6 +659,15 @@
       st.collectionItems = collectionItems || [];
       st.shopItems = shopItems || [];
       st.activity = activity || [];
+      // This administrator-only RPC is supplied by the separate 10.6B migration.
+      // Keep the Studio usable before that migration is approved and applied.
+      try {
+        st.shopUsage = await api('/rest/v1/rpc/studio_shop_item_usage', { method: 'POST', body: {} }) || [];
+        st.shopUsageAvailable = true;
+      } catch (usageError) {
+        st.shopUsage = [];
+        st.shopUsageAvailable = false;
+      }
       if (settingsRows && settingsRows[0]) {
         st.settings = Object.assign(st.settings, settingsRows[0]);
         if (!st.pvViewport) st.pvViewport = st.settings.preview_default_vp || 'desktop';
@@ -1479,9 +1490,13 @@
       ['Collections', st.collections.length],
       ['Live Shop Listings', liveShop],
       ['Unavailable Listings', unavailableShop],
-      ['Archived Listings', archivedShop],
-      ['Storage Used', formatBytes(totalBytes)]
+      ['Archived Listings', archivedShop]
     ];
+    if (st.shopUsageAvailable) {
+      const paidPurchases = st.shopUsage.reduce((sum, row) => sum + (Number(row.paid_purchase_count) || 0), 0);
+      kpis.push(['Paid Purchases', paidPurchases]);
+    }
+    kpis.push(['Storage Used', formatBytes(totalBytes)]);
 
     const grid = el('div', 'vcs-kpi-grid');
     kpis.forEach(([lbl, val]) => {
@@ -1535,7 +1550,7 @@
     if (!st.activity.length) {
       recentAct.appendChild(el('p', 'vcs-muted', 'No administrative actions recorded yet.'));
     } else {
-      st.activity.slice(0, 6).forEach(act => {
+      st.activity.slice(0, 10).forEach(act => {
         const row = el('div', 'vcs-list-row');
         const left = el('div');
         left.appendChild(el('strong', null, act.summary));
@@ -2368,7 +2383,11 @@
       b.type = 'button';
       b.appendChild(el('strong', null, it.name + ' (' + (it.price === 0 ? 'Free' : it.price + ' CR') + ')'));
       b.appendChild(statusBadge(status));
-      const sub = el('span', 'vcs-meta', (it.available ? 'Available to players' : 'Unavailable to players') + (meta.featured ? ' · Featured' : '') + (it.is_default ? ' · Default item' : ''));
+      const usage = st.shopUsage.find(row => row.item_id === it.id);
+      const usageLabel = st.shopUsageAvailable && usage
+        ? ' · ' + (Number(usage.owner_count) || 0) + ' owners · ' + (Number(usage.paid_purchase_count) || 0) + ' paid purchases'
+        : '';
+      const sub = el('span', 'vcs-meta', (it.available ? 'Available to players' : 'Unavailable to players') + (meta.featured ? ' · Featured' : '') + (it.is_default ? ' · Default item' : '') + usageLabel);
       b.appendChild(sub);
       b.addEventListener('click', () => { st.selectedShopId = it.id; renderStudio(); });
       list.appendChild(b);
