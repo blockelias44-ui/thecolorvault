@@ -3124,11 +3124,50 @@
     });
     list.appendChild(newBtn);
 
+    const toolbar = el('div', 'vcs-shop-toolbar');
+    const search = document.createElement('input');
+    search.type = 'search';
+    search.placeholder = 'Search listings by name or ID…';
+    search.setAttribute('aria-label', 'Search shop listings');
+    search.className = 'vcs-shop-search';
+    const categoryFilter = makeSelect([
+      ['', 'All categories'], ['theme','Themes'], ['board','Boards'],
+      ['symbols','Symbols'], ['profile','Profile cosmetics']
+    ], '', () => applyShopFilters());
+    const statusFilter = makeSelect([
+      ['', 'All statuses'], ['published','Published'], ['draft','Draft'],
+      ['unavailable','Unavailable'], ['archived','Archived']
+    ], '', () => applyShopFilters());
+    toolbar.append(search, categoryFilter, statusFilter);
+    list.appendChild(toolbar);
+
+    const shopCards = [];
+    function applyShopFilters() {
+      const q = search.value.trim().toLowerCase();
+      const cat = categoryFilter.value;
+      const status = statusFilter.value;
+      let visible = 0;
+      shopCards.forEach(card => {
+        const match = (!q || card.dataset.search.includes(q))
+          && (!cat || card.dataset.category === cat)
+          && (!status || card.dataset.status === status);
+        card.hidden = !match;
+        if (match) visible++;
+      });
+      emptyResults.hidden = visible > 0;
+      resultCount.textContent = visible + ' OF ' + shopCards.length + ' LISTINGS';
+    }
+    const resultCount = el('p', 'vcs-meta', st.shopItems.length + ' LISTINGS');
+    list.appendChild(resultCount);
+
     st.shopItems.forEach(it => {
       const meta = it.preview_configuration || {};
       const studioStatus = meta.studio_status || (it.available ? 'published' : 'draft');
       const status = it.archived ? 'archived' : studioStatus;
-      const b = el('button', 'vcs-list-btn' + (st.selectedShopId === it.id ? ' active' : ''));
+      const b = el('button', 'vcs-list-btn vcs-shop-item' + (st.selectedShopId === it.id ? ' active' : ''));
+      b.dataset.search = (String(it.name || '') + ' ' + String(it.id || '') + ' ' + String(it.category || '')).toLowerCase();
+      b.dataset.category = it.category || '';
+      b.dataset.status = status;
       b.type = 'button';
       b.style.textAlign = 'left';
       const artworkAsset = st.assets.find(asset => asset.id === it.asset_id);
@@ -3153,13 +3192,21 @@
       b.appendChild(sub);
       b.addEventListener('click', () => { st.selectedShopId = it.id; renderStudio(); });
       list.appendChild(b);
+      shopCards.push(b);
     });
+    const emptyResults = el('p', 'vcs-muted vcs-shop-empty', 'No listings match these filters.');
+    emptyResults.hidden = true;
+    list.appendChild(emptyResults);
+    search.addEventListener('input', applyShopFilters);
+    applyShopFilters();
     split.appendChild(list);
 
     const cur = st.shopItems.find(i => i.id === st.selectedShopId) || st.shopItems[0];
     if (cur) {
       const ed = el('div', 'vcs-panel');
-      ed.appendChild(el('h3', 'vcs-sec-h', 'Edit Listing: ' + cur.name));
+      ed.classList.add('vcs-shop-editor');
+      ed.appendChild(el('h3', 'vcs-sec-h', 'LISTING WORKSPACE'));
+      ed.appendChild(el('h2', 'vcs-shop-editor-title', cur.name));
       ed.appendChild(el('p', 'vcs-mono-id', 'LISTING ID · ' + cur.id));
       const config = Object.assign({}, cur.preview_configuration || {});
       const studioStatus = config.studio_status || (cur.available ? 'published' : 'draft');
@@ -3183,33 +3230,73 @@
       const untilIn = makeInput('Available Until (local date and time)', cur.available_until ? toLocalDateTimeInput(cur.available_until) : '');
       untilIn.input.type = 'datetime-local';
       const unlockCondition = document.createElement('textarea');
-      unlockCondition.rows = 3;
+      unlockCondition.rows = 2;
       unlockCondition.value = JSON.stringify(cur.unlock_condition || {}, null, 2);
       unlockCondition.setAttribute('aria-label', 'Unlock condition JSON');
+      unlockCondition.hidden = true;
+      const initialUnlock = cur.unlock_condition || {};
+      const dailyEnabled = document.createElement('input');
+      dailyEnabled.type = 'checkbox';
+      dailyEnabled.checked = Object.prototype.hasOwnProperty.call(initialUnlock, 'min_daily_wins');
+      const dailyWins = document.createElement('input');
+      dailyWins.type = 'number';
+      dailyWins.min = '0';
+      dailyWins.max = '2147483647';
+      dailyWins.step = '1';
+      dailyWins.value = dailyEnabled.checked ? String(initialUnlock.min_daily_wins) : '10';
+      dailyWins.disabled = !dailyEnabled.checked;
+      dailyWins.className = 'vcs-shop-small-input';
+      const itemEnabled = document.createElement('input');
+      itemEnabled.type = 'checkbox';
+      itemEnabled.checked = Object.prototype.hasOwnProperty.call(initialUnlock, 'required_item_id');
+      const requiredItem = makeSelect([['', 'Choose required item…']].concat(st.shopItems.filter(item => item.id !== cur.id).map(item => [item.id, item.name])), initialUnlock.required_item_id || '', () => {});
+      requiredItem.disabled = !itemEnabled.checked;
+      const syncUnlock = () => {
+        const value = {};
+        if (dailyEnabled.checked) value.min_daily_wins = Number(dailyWins.value);
+        if (itemEnabled.checked && requiredItem.value) value.required_item_id = requiredItem.value;
+        unlockCondition.value = JSON.stringify(value);
+      };
+      dailyEnabled.addEventListener('change', () => { dailyWins.disabled = !dailyEnabled.checked; syncUnlock(); });
+      dailyWins.addEventListener('input', syncUnlock);
+      itemEnabled.addEventListener('change', () => { requiredItem.disabled = !itemEnabled.checked; syncUnlock(); });
+      requiredItem.select.addEventListener('change', syncUnlock);
+      syncUnlock();
+      const unlockControls = el('div', 'vcs-shop-unlock-controls');
+      const dailyRow = el('label', 'vcs-shop-check-row');
+      dailyRow.append(dailyEnabled, el('span', null, 'Require a number of daily wins'), dailyWins);
+      const itemRow = el('label', 'vcs-shop-check-row');
+      itemRow.append(itemEnabled, el('span', null, 'Require ownership of another item'));
+      unlockControls.append(dailyRow, itemRow, requiredItem);
       const featured = document.createElement('input');
       featured.type = 'checkbox';
       featured.checked = !!config.featured;
       featured.setAttribute('aria-label', 'Feature this listing');
 
-      ed.appendChild(nm.wrap);
-      ed.appendChild(ds.wrap);
-      ed.appendChild(pr.wrap);
-      ed.appendChild(wrapLabel('Product Category', catSel));
-      ed.appendChild(wrapLabel('Customization Slot', slotSel));
-      ed.appendChild(wrapLabel('Linked Theme', themeSel));
-      ed.appendChild(wrapLabel('Linked Artwork Asset', assetSel));
-      ed.appendChild(collectionIn.wrap);
-      ed.appendChild(wrapLabel('Publication Status', statusSel));
-      ed.appendChild(wrapLabel('Player Availability', availSel));
-      ed.appendChild(fromIn.wrap);
-      ed.appendChild(untilIn.wrap);
-      ed.appendChild(wrapLabel('Unlock Condition (JSON)', unlockCondition));
-      ed.appendChild(el('p', 'vcs-meta', 'Supported server-enforced keys: {"min_daily_wins": 10} and/or {"required_item_id": "shop-item-id"}. Use {} for no condition. Unknown keys are rejected by the purchase RPC.'));
+      const identityGroup = el('section', 'vcs-shop-form-section');
+      identityGroup.appendChild(el('h4', 'vcs-shop-group-title', '01  PRODUCT DETAILS'));
+      identityGroup.append(nm.wrap, ds.wrap, pr.wrap);
+      const classificationGroup = el('section', 'vcs-shop-form-section');
+      classificationGroup.appendChild(el('h4', 'vcs-shop-group-title', '02  CLASSIFICATION & CONTENT'));
+      classificationGroup.append(wrapLabel('Product Category', catSel), wrapLabel('Customization Slot', slotSel),
+        wrapLabel('Linked Theme', themeSel), wrapLabel('Linked Artwork Asset', assetSel), collectionIn.wrap);
+      const releaseGroup = el('section', 'vcs-shop-form-section');
+      releaseGroup.appendChild(el('h4', 'vcs-shop-group-title', '03  PUBLICATION & AVAILABILITY'));
+      releaseGroup.append(wrapLabel('Publication Status', statusSel), wrapLabel('Player Availability', availSel),
+        fromIn.wrap, untilIn.wrap);
+      const unlockGroup = el('section', 'vcs-shop-form-section');
+      unlockGroup.appendChild(el('h4', 'vcs-shop-group-title', '04  UNLOCK REQUIREMENTS'));
+      unlockGroup.appendChild(el('p', 'vcs-desc', 'Optional requirements players must meet before purchasing this listing.'));
+      unlockGroup.appendChild(unlockControls);
+      ed.append(identityGroup, classificationGroup, releaseGroup, unlockGroup);
       const featureWrap = wrapLabel('Featured Listing', featured);
       featureWrap.style.display = 'flex';
       featureWrap.style.alignItems = 'center';
       featureWrap.style.gap = '10px';
-      ed.appendChild(featureWrap);
+      const merchandisingGroup = el('section', 'vcs-shop-form-section');
+      merchandisingGroup.appendChild(el('h4', 'vcs-shop-group-title', '05  MERCHANDISING'));
+      merchandisingGroup.appendChild(featureWrap);
+      ed.appendChild(merchandisingGroup);
       if (cur.is_default) {
         ed.appendChild(el('p', 'vcs-meta', 'This is a built-in default item. Its price is locked to preserve the existing free default catalogue.'));
       }
