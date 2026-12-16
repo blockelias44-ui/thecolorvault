@@ -3236,7 +3236,7 @@
           const allowedKeys = ['min_daily_wins', 'required_item_id'];
           const unknownKeys = Object.keys(unlockJson).filter(key => !allowedKeys.includes(key));
           if (unknownKeys.length) throw new Error('Unsupported key(s): ' + unknownKeys.join(', '));
-          if (Object.prototype.hasOwnProperty.call(unlockJson, 'min_daily_wins') && (!Number.isInteger(unlockJson.min_daily_wins) || unlockJson.min_daily_wins < 0)) throw new Error('min_daily_wins must be a non-negative whole number.');
+          if (Object.prototype.hasOwnProperty.call(unlockJson, 'min_daily_wins') && (!Number.isSafeInteger(unlockJson.min_daily_wins) || unlockJson.min_daily_wins < 0 || unlockJson.min_daily_wins > 2147483647)) throw new Error('min_daily_wins must be a non-negative whole number.');
           if (Object.prototype.hasOwnProperty.call(unlockJson, 'required_item_id')) {
             if (typeof unlockJson.required_item_id !== 'string' || !unlockJson.required_item_id.trim()) throw new Error('required_item_id must be a non-empty shop item ID.');
             if (unlockJson.required_item_id === cur.id) throw new Error('A listing cannot require ownership of itself.');
