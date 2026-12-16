@@ -27,11 +27,15 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare
   v uuid := auth.uid();
   it public.shop_items%rowtype;
   bal integer;
+  v_unlock jsonb;
+  v_daily_wins integer := 0;
+  v_required_wins integer := 0;
+  v_required_item text;
 begin
   if v is null then
     raise exception 'not_authenticated' using errcode = '28000';
@@ -47,6 +51,72 @@ begin
      or (it.available_from is not null and it.available_from > now())
      or (it.available_until is not null and it.available_until < now()) then
     return jsonb_build_object('ok', false, 'code', 'unavailable');
+  end if;
+
+  -- Only explicitly supported, server-enforced unlock conditions are accepted.
+  v_unlock := coalesce(it.unlock_condition, '{}'::jsonb);
+  if jsonb_typeof(v_unlock) <> 'object' then
+    return jsonb_build_object('ok', false, 'code', 'invalid_unlock_condition');
+  end if;
+
+  if exists (
+    select 1
+      from jsonb_object_keys(v_unlock) as keys(key)
+     where keys.key not in ('min_daily_wins', 'required_item_id')
+  ) then
+    return jsonb_build_object('ok', false, 'code', 'invalid_unlock_condition');
+  end if;
+
+  if v_unlock ? 'min_daily_wins' then
+    if jsonb_typeof(v_unlock->'min_daily_wins') <> 'number'
+       or (v_unlock->>'min_daily_wins') !~ '^[0-9]+$' then
+      return jsonb_build_object('ok', false, 'code', 'invalid_unlock_condition');
+    end if;
+
+    v_required_wins := (v_unlock->>'min_daily_wins')::integer;
+    select count(*)::integer
+      into v_daily_wins
+      from public.player_progress
+     where user_id = v
+       and kind = 'daily'
+       and status = 'won';
+
+    if v_daily_wins < v_required_wins then
+      return jsonb_build_object(
+        'ok', false,
+        'code', 'locked',
+        'condition', 'min_daily_wins',
+        'required', v_required_wins,
+        'actual', v_daily_wins
+      );
+    end if;
+  end if;
+
+  if v_unlock ? 'required_item_id' then
+    if jsonb_typeof(v_unlock->'required_item_id') <> 'string'
+       or btrim(v_unlock->>'required_item_id') = ''
+       or v_unlock->>'required_item_id' = p_item then
+      return jsonb_build_object('ok', false, 'code', 'invalid_unlock_condition');
+    end if;
+
+    v_required_item := v_unlock->>'required_item_id';
+    if not exists (select 1 from public.shop_items where id = v_required_item) then
+      return jsonb_build_object('ok', false, 'code', 'invalid_unlock_condition');
+    end if;
+
+    if not exists (
+      select 1
+        from public.player_inventory
+       where user_id = v
+         and item_id = v_required_item
+    ) then
+      return jsonb_build_object(
+        'ok', false,
+        'code', 'locked',
+        'condition', 'required_item_id',
+        'required_item_id', v_required_item
+      );
+    end if;
   end if;
 
   insert into public.player_wallets (user_id)
@@ -87,7 +157,7 @@ begin
 
   return jsonb_build_object('ok', true, 'balance', bal - it.price, 'item_id', it.id);
 end;
-$;
+$$;
 
 revoke all on function public.purchase_item(text) from public, anon;
 grant execute on function public.purchase_item(text) to authenticated;
