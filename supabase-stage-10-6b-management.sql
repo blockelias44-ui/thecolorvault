@@ -39,6 +39,28 @@ create unique index if not exists studio_icon_sets_shop_item_unique
   on public.studio_icon_sets (shop_item_id)
   where shop_item_id is not null;
 
+-- The current game renderer resolves one published background per assignment target.
+-- Abort for manual review if the existing catalogue contains conflicting live assignments.
+do $
+begin
+  if exists (
+    select 1
+      from public.studio_assets
+     where status = 'published'
+       and assignment_target is not null
+     group by assignment_target
+    having count(*) > 1
+  ) then
+    raise exception 'Duplicate published asset assignment targets exist. Resolve them in Creative Studio before applying this migration.';
+  end if;
+end;
+$;
+
+create unique index if not exists studio_assets_one_published_assignment
+  on public.studio_assets (assignment_target)
+  where status = 'published'
+    and assignment_target is not null;
+
 -- Publish the icon-set shop_item_id mapping required by the live renderer.
 -- Also include only valid published collection members in the public registry bundle.
 create or replace function public.get_published_registry()
