@@ -2074,8 +2074,18 @@ const VaultCloud = (function () {
   const catOf = it => (CATS.find(c => c[0] === it.category) || ['', ''])[1];
   const equippedIn = slot => { const id = Object.keys(shop.inv).find(k => shop.inv[k].equipped && shop.inv[k].slot === slot); return id ? itemOf(id) : null; };
   const isEquipped = it => it.is_default ? !equippedIn(it.slot) : !!(shop.inv[it.id] && shop.inv[it.id].equipped);
-  function eqValues() { const m = {}; SLOTS.forEach(s => { const it = equippedIn(s); if (it) m[s] = it.preview_configuration.value; }); return m; }
-  function setAttrs(node, m) { SLOTS.forEach(s => { if (m[s]) node.dataset[s] = m[s]; else delete node.dataset[s]; }); }
+  function eqValues() {
+    const m = {};
+    SLOTS.forEach(s => { const it = equippedIn(s); if (it) m[s] = it.preview_configuration.value; });
+    // The equipped symbol shop item activates only the icon set linked to that item.
+    const symbolItem = equippedIn('symbols');
+    if (symbolItem) m.iconset = symbolItem.id;
+    return m;
+  }
+  function setAttrs(node, m) {
+    SLOTS.forEach(s => { if (m[s]) node.dataset[s] = m[s]; else delete node.dataset[s]; });
+    if (m.iconset) node.dataset.iconset = m.iconset; else delete node.dataset.iconset;
+  }
   function applyCosmetics() {   // applies equipped items to the whole interface and remembers them for this account on this device
     const m = eqValues(), u = sUser(); setAttrs(root, m); if (window.VaultAssets) window.VaultAssets.applyPublishedOverrides();
     try { if (storage) { if (u) storage.setItem(CKEY, JSON.stringify({ uid:u.id, eq:m })); else storage.removeItem(CKEY); } } catch (e) {}
@@ -2117,7 +2127,13 @@ const VaultCloud = (function () {
     if (!CUSTOM_AV[key]) return avEl(name, size);
     const s = el('span', 'av'); s.innerHTML = '<svg viewBox="0 0 40 40" width="' + size + '" height="' + size + '" fill="currentColor" stroke="currentColor" aria-hidden="true">' + CUSTOM_AV[key] + '</svg>'; return s;
   }
-  function pvAttrs(it) { const m = eqValues(); if (it.is_default) delete m[it.slot]; else m[it.slot] = it.preview_configuration.value; return m; }
+  function pvAttrs(it) {
+    const m = eqValues();
+    if (it.is_default) delete m[it.slot]; else m[it.slot] = it.preview_configuration.value;
+    if (it.slot === 'symbols' && !it.is_default) m.iconset = it.id;
+    else if (it.slot === 'symbols' && it.is_default) delete m.iconset;
+    return m;
+  }
   function preview(it, big) {
     const w = el('div', 'pv' + (big ? ' lg' : '')); w.setAttribute('role', 'img'); w.setAttribute('aria-label', 'Preview of ' + it.name); const pva = pvAttrs(it); setAttrs(w, pva); if (window.VaultAssets && pva.theme) { const ct = window.VaultAssets.resolveTheme(pva.theme); if (ct) window.VaultAssets.applyThemeVariables(w, ct); }
     if (it.category === 'profile') {
