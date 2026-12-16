@@ -2388,14 +2388,46 @@
             flash('err', 'That shop listing is already linked to icon set "' + conflictingSet.name + '". Each symbols listing can activate only one icon set.');
             return;
           }
-          if (activeSet.shop_item_id && val !== activeSet.shop_item_id) {
-            const oldUsage = st.shopUsage.find(row => row.item_id === activeSet.shop_item_id);
-            if (!st.shopUsageAvailable || (oldUsage && Number(oldUsage.owner_count) > 0)) {
-              shopLink.value = activeSet.shop_item_id;
-              flash('err', 'This icon set is linked to a shop listing with existing or unverified ownership. Do not remove the link until the ownership count is verified as zero.');
+
+          const oldShopItem = activeSet.shop_item_id
+            ? st.shopItems.find(item => item.id === activeSet.shop_item_id)
+            : null;
+          const newShopItem = val ? st.shopItems.find(item => item.id === val) : null;
+
+          if (val && !newShopItem) {
+            shopLink.value = activeSet.shop_item_id || '';
+            flash('err', 'The selected shop listing could not be verified. Refresh the Studio and try again.');
+            return;
+          }
+
+          if (val && val !== activeSet.shop_item_id) {
+            if (!st.shopUsageAvailable) {
+              shopLink.value = activeSet.shop_item_id || '';
+              flash('err', 'Ownership statistics are unavailable. Apply the reviewed management migration before changing shop links.');
+              return;
+            }
+            const newUsage = st.shopUsage.find(row => row.item_id === val);
+            if (newUsage && Number(newUsage.owner_count) > 0) {
+              shopLink.value = activeSet.shop_item_id || '';
+              flash('err', 'That shop listing already has owners. Do not change the cosmetic it activates for existing players.');
+              return;
+            }
+            if (shopItemIsLive(newShopItem) && activeSet.status !== 'published') {
+              shopLink.value = activeSet.shop_item_id || '';
+              flash('err', 'Publish this icon set before linking it to an available shop listing, or make the listing unavailable first.');
               return;
             }
           }
+
+          if (oldShopItem && val !== activeSet.shop_item_id) {
+            const oldUsage = st.shopUsage.find(row => row.item_id === activeSet.shop_item_id);
+            if (!st.shopUsageAvailable || (oldUsage && Number(oldUsage.owner_count) > 0) || shopItemIsLive(oldShopItem)) {
+              shopLink.value = activeSet.shop_item_id || '';
+              flash('err', 'Make the existing listing unavailable and verify that it has no owners before removing or changing this link.');
+              return;
+            }
+          }
+
           try {
             await api('/rest/v1/studio_icon_sets?id=eq.' + encodeURIComponent(activeSet.id), {
               method: 'PATCH',
