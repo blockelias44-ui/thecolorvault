@@ -1534,6 +1534,19 @@
     return String(iso).slice(0, 16).replace('T', ' ') + ' UTC';
   }
 
+  function shopItemWindowState(item) {
+    const now = Date.now();
+    const from = item && item.available_from ? Date.parse(item.available_from) : null;
+    const until = item && item.available_until ? Date.parse(item.available_until) : null;
+    if (from != null && Number.isFinite(from) && from > now) return 'scheduled';
+    if (until != null && Number.isFinite(until) && until < now) return 'ended';
+    return 'active';
+  }
+
+  function shopItemIsLive(item) {
+    return !!(item && item.available && !item.archived && shopItemWindowState(item) === 'active');
+  }
+
   function statusBadge(status) {
     const s = String(status || 'draft').toUpperCase();
     return el('span', 'vcs-badge vcs-st-' + status, s);
@@ -1678,8 +1691,8 @@
     const illus = st.assets.filter(a => a.domain === 'illustration' || a.domain === 'texture').length;
     const totalBytes = st.assets.reduce((acc, a) => acc + (Number(a.file_size) || 0), 0);
 
-    const liveShop = st.shopItems.filter(item => !item.archived && item.available).length;
-    const unavailableShop = st.shopItems.filter(item => !item.archived && !item.available).length;
+    const liveShop = st.shopItems.filter(shopItemIsLive).length;
+    const unavailableShop = st.shopItems.filter(item => !item.archived && !shopItemIsLive(item)).length;
     const archivedShop = st.shopItems.filter(item => !!item.archived).length;
     const kpis = [
       ['Total Assets', total],
@@ -2898,7 +2911,9 @@
       const usageLabel = st.shopUsageAvailable && usage
         ? ' · ' + (Number(usage.owner_count) || 0) + ' owners · ' + (Number(usage.paid_purchase_count) || 0) + ' paid purchases'
         : '';
-      const sub = el('span', 'vcs-meta', (it.available ? 'Available to players' : 'Unavailable to players') + (meta.featured ? ' · Featured' : '') + (it.is_default ? ' · Default item' : '') + usageLabel);
+      const windowState = shopItemWindowState(it);
+      const availabilityLabel = it.archived ? 'Archived' : (shopItemIsLive(it) ? 'Available to players' : windowState === 'scheduled' ? 'Scheduled' : windowState === 'ended' ? 'Availability ended' : 'Unavailable to players');
+      const sub = el('span', 'vcs-meta', availabilityLabel + (meta.featured ? ' · Featured' : '') + (it.is_default ? ' · Default item' : '') + usageLabel);
       b.appendChild(sub);
       b.addEventListener('click', () => { st.selectedShopId = it.id; renderStudio(); });
       list.appendChild(b);
@@ -3314,7 +3329,7 @@
         }
         const priceRow = el('div', 'vcs-btn-row');
         priceRow.appendChild(el('span', 'price', Number(shopIt.price) === 0 ? 'FREE' : Number(shopIt.price) + ' CREDITS'));
-        priceRow.appendChild(el('span', 'vcs-meta', shopIt.available && !shopIt.archived ? 'Available' : 'Not available to players'));
+        priceRow.appendChild(el('span', 'vcs-meta', shopItemIsLive(shopIt) ? 'Available' : shopItemWindowState(shopIt) === 'scheduled' ? 'Scheduled' : 'Not available to players'));
         product.appendChild(priceRow);
       } else {
         product.appendChild(el('p', 'vcs-muted', 'Select a shop listing to preview it.'));
