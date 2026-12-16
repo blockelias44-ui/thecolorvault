@@ -15,7 +15,7 @@ assert.ok(studioJs.includes('cur.unlock_condition'), 'Shop editor must read the 
 assert.ok(studioJs.includes('unlock_condition: unlockJson'), 'Shop editor must save the Stage 10.5 unlock_condition column');
 assert.ok(migration.includes("coalesce(it.unlock_condition, '{}'::jsonb)"), 'Purchase RPC must read the Stage 10.5 unlock_condition column');
 assert.ok(studioJs.includes('unlockJson.min_daily_wins > 2147483647'), 'Studio must reject unlock win counts outside PostgreSQL integer range');
-assert.ok(migration.includes("length(v_unlock->>'min_daily_wins') > 10") && migration.includes('::numeric > 2147483647'), 'Purchase RPC must reject oversized win counts before integer casting');
+assert.ok(migration.includes("length(v_unlock->>'min_daily_wins') > 10") && migration.includes('else (v_unlock->>\'min_daily_wins\')::numeric > 2147483647'), 'Purchase RPC must reject oversized win counts before integer casting');
 assert.ok(studioJs.includes('function isRegistryVisibleAsset(asset)'), 'Studio must validate public registry asset visibility');
 assert.ok(studioJs.includes("asset.domain !== 'icon' || !isRegistryVisibleAsset(asset)"), 'Icon-set publication must reject private mapped assets');
 assert.ok(studioJs.includes("if ((cur.cover_asset_id && !isRegistryVisibleAsset(cover)) || invalidMembers.length)"), 'Collection publication must reject private covers and members');
