@@ -991,11 +991,20 @@
     }
   }
 
-  async function moveAssetToPrivate(asset) {
+  async function moveAssetToPrivate(asset, nextStatus) {
     if (!asset) throw new Error('Asset not found.');
     const currentVersion = st.versions.find(v => v.asset_id === asset.id && Number(v.version_number) === Number(asset.current_version));
     if (!currentVersion) {
-      if (asset.storage_bucket === 'vault-assets-private') return asset;
+      if (asset.storage_bucket === 'vault-assets-private') {
+        if (nextStatus) {
+          await api('/rest/v1/studio_assets?id=eq.' + encodeURIComponent(asset.id), {
+            method: 'PATCH',
+            headers: { Prefer: 'return=minimal' },
+            body: { status: nextStatus, visibility: 'private', published_at: null, updated_at: new Date().toISOString() }
+          });
+        }
+        return asset;
+      }
       throw new Error('Current version record is missing; cannot safely unpublish this asset.');
     }
 
@@ -1012,16 +1021,23 @@
       uploadedPrivateCopy = true;
     }
 
+    const assetPatch = {
+      storage_bucket: 'vault-assets-private',
+      storage_path: privatePath,
+      public_url: null,
+      updated_at: new Date().toISOString()
+    };
+    if (nextStatus) Object.assign(assetPatch, {
+      status: nextStatus,
+      visibility: 'private',
+      published_at: null
+    });
+
     try {
       await api('/rest/v1/studio_assets?id=eq.' + encodeURIComponent(asset.id), {
         method: 'PATCH',
         headers: { Prefer: 'return=minimal' },
-        body: {
-          storage_bucket: 'vault-assets-private',
-          storage_path: privatePath,
-          public_url: null,
-          updated_at: new Date().toISOString()
-        }
+        body: assetPatch
       });
 
       if (currentVersion.storage_bucket !== 'vault-assets-private') {
@@ -1036,10 +1052,33 @@
         await storageDelete('vault-assets-public', asset.storage_path);
       }
     } catch (e) {
+      // If the version-history update failed, put the asset pointer back before cleaning
+      // the private copy so the published record does not point at a missing object.
+      try {
+        await api('/rest/v1/studio_assets?id=eq.' + encodeURIComponent(asset.id), {
+          method: 'PATCH',
+          headers: { Prefer: 'return=minimal' },
+          body: {
+            storage_bucket: asset.storage_bucket,
+            storage_path: asset.storage_path,
+            public_url: asset.public_url,
+            status: asset.status,
+            visibility: asset.visibility,
+            published_at: asset.published_at
+          }
+        });
+      } catch (rollbackError) {}
       if (uploadedPrivateCopy) await storageDelete('vault-assets-private', privatePath);
       throw e;
     }
-    return Object.assign({}, asset, { storage_bucket: 'vault-assets-private', storage_path: privatePath, public_url: null });
+    return Object.assign({}, asset, {
+      storage_bucket: 'vault-assets-private',
+      storage_path: privatePath,
+      public_url: null,
+      status: nextStatus || asset.status,
+      visibility: 'private',
+      published_at: null
+    });
   }
 
   async function unpublishAsset(assetId) {
@@ -1050,12 +1089,7 @@
     st.busy = true;
     renderStudio();
     try {
-      await moveAssetToPrivate(asset);
-      await api('/rest/v1/studio_assets?id=eq.' + encodeURIComponent(asset.id), {
-        method: 'PATCH',
-        headers: { Prefer: 'return=minimal' },
-        body: { status: 'draft', visibility: 'private', published_at: null, updated_at: new Date().toISOString() }
-      });
+      await moveAssetToPrivate(asset, 'draft');
       await logActivity('unpublish', 'asset', asset.id, 'Unpublished asset "' + asset.name + '" and moved its active file to private storage');
       st.busy = false;
       await loadAllStudioData();
@@ -1202,12 +1236,7 @@
         await logActivity('delete', 'asset', assetId, 'Deleted asset "' + asset.name + '" and cleaned up storage');
         if (st.selectedAssetId === assetId) st.selectedAssetId = null;
       } else {
-        await moveAssetToPrivate(asset);
-        await api('/rest/v1/studio_assets?id=eq.' + encodeURIComponent(assetId), {
-          method: 'PATCH',
-          headers: { Prefer: 'return=minimal' },
-          body: { status: 'archived', visibility: 'private', published_at: null, updated_at: new Date().toISOString() }
-        });
+        await moveAssetToPrivate(asset, 'archived');
         await logActivity('archive', 'asset', assetId, 'Archived asset "' + asset.name + '" and moved its active file to private storage');
       }
       st.busy = false;
