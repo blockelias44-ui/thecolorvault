@@ -215,7 +215,7 @@ begin
   end if;
 
   -- Only explicitly supported, server-enforced unlock conditions are accepted.
-  v_unlock := coalesce(it.unlock_condition, '{}'::jsonb);
+  v_unlock := coalesce(it.preview_configuration->'unlock_condition', '{}'::jsonb);
   if jsonb_typeof(v_unlock) <> 'object' then
     return jsonb_build_object('ok', false, 'code', 'invalid_unlock_condition');
   end if;
