@@ -99,9 +99,32 @@ as $$
         'typography', t.typography,
         'surfaces', t.surfaces,
         'board_style', t.board_style,
-        'bg_asset_id', t.bg_asset_id,
-        'icon_set_id', t.icon_set_id,
-        'decor_asset_id', t.decor_asset_id
+        'bg_asset_id', case
+          when exists (
+            select 1 from public.studio_assets bg
+             where bg.id = t.bg_asset_id
+               and bg.status = 'published'
+               and bg.visibility in ('public', 'shop_only')
+          ) then t.bg_asset_id
+          else null
+        end,
+        'icon_set_id', case
+          when exists (
+            select 1 from public.studio_icon_sets icons
+             where icons.id = t.icon_set_id
+               and icons.status = 'published'
+          ) then t.icon_set_id
+          else null
+        end,
+        'decor_asset_id', case
+          when exists (
+            select 1 from public.studio_assets decor
+             where decor.id = t.decor_asset_id
+               and decor.status = 'published'
+               and decor.visibility in ('public', 'shop_only')
+          ) then t.decor_asset_id
+          else null
+        end
       ) order by t.created_at asc)
       from public.studio_themes t
       where t.status = 'published'
@@ -166,7 +189,10 @@ as $$
         'items', coalesce((
           select jsonb_object_agg(i.slot_key, i.asset_id)
           from public.studio_icon_set_items i
+          join public.studio_assets a on a.id = i.asset_id
           where i.set_id = s.id
+            and a.status = 'published'
+            and a.visibility in ('public', 'shop_only')
         ), '{}'::jsonb)
       ) order by s.created_at asc)
       from public.studio_icon_sets s
