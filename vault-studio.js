@@ -1146,6 +1146,10 @@
   async function publishAsset(assetId) {
     const asset = st.assets.find(a => a.id === assetId);
     if (!asset) return;
+    if (asset.assignment_target && st.assets.some(other => other.id !== asset.id && other.status === 'published' && other.assignment_target === asset.assignment_target)) {
+      flash('err', 'Another published asset already owns the target "' + asset.assignment_target + '". Unassign or unpublish it first.');
+      return;
+    }
     if (st.settings.require_description && !String(asset.description || '').trim()) {
       flash('err', 'Studio Settings require a description before publishing.');
       return;
@@ -1193,6 +1197,11 @@
   }
 
   async function updateAssetMeta(assetId, patch) {
+    const currentAsset = st.assets.find(a => a.id === assetId);
+    if (currentAsset && currentAsset.status === 'published' && patch.assignment_target && st.assets.some(other => other.id !== assetId && other.status === 'published' && other.assignment_target === patch.assignment_target)) {
+      flash('err', 'Another published asset already owns the target "' + patch.assignment_target + '".');
+      return;
+    }
     st.busy = true;
     renderStudio();
     try {
