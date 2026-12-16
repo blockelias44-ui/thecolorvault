@@ -14,6 +14,13 @@ assert.ok(stage105.includes('add column if not exists archived boolean'), 'Stage
 assert.ok(studioJs.includes('cur.unlock_condition'), 'Shop editor must read the Stage 10.5 unlock_condition column');
 assert.ok(studioJs.includes('unlock_condition: unlockJson'), 'Shop editor must save the Stage 10.5 unlock_condition column');
 assert.ok(migration.includes("coalesce(it.unlock_condition, '{}'::jsonb)"), 'Purchase RPC must read the Stage 10.5 unlock_condition column');
+assert.ok(studioJs.includes('function isRegistryVisibleAsset(asset)'), 'Studio must validate public registry asset visibility');
+assert.ok(studioJs.includes("asset.domain !== 'icon' || !isRegistryVisibleAsset(asset)"), 'Icon-set publication must reject private mapped assets');
+assert.ok(studioJs.includes("if ((cur.cover_asset_id && !isRegistryVisibleAsset(cover)) || invalidMembers.length)"), 'Collection publication must reject private covers and members');
+assert.ok(studioJs.includes("willBeAvailable && linkedAsset && !isRegistryVisibleAsset(linkedAsset)"), 'Available shop listings must reject private linked artwork');
+assert.ok(migration.includes("'bg_asset_id', case"), 'Published registry must omit private theme background references');
+assert.ok(migration.includes("a.visibility in ('public', 'shop_only')"), 'Published registry must filter private icon mappings');
+
 
 new vm.Script(studioJs, { filename: 'vault-studio.js' });
 
