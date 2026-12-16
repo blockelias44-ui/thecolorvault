@@ -2184,14 +2184,22 @@
         ),
         activeSet.shop_item_id || '',
         async val => {
-          await api('/rest/v1/studio_icon_sets?id=eq.' + encodeURIComponent(activeSet.id), {
-            method: 'PATCH',
-            headers: { Prefer: 'return=minimal' },
-            body: { shop_item_id: val || null, updated_at: new Date().toISOString() }
-          });
-          await loadAllStudioData();
-          await VaultAssets.refresh();
-          flash('ok', val ? 'Linked icon set to the selected shop item.' : 'Removed the shop link.');
+          const conflictingSet = val && st.iconSets.find(set => set.id !== activeSet.id && set.shop_item_id === val);
+          if (conflictingSet) {
+            shopLink.value = activeSet.shop_item_id || '';
+            flash('err', 'That shop listing is already linked to icon set "' + conflictingSet.name + '". Each symbols listing can activate only one icon set.');
+            return;
+          }
+          try {
+            await api('/rest/v1/studio_icon_sets?id=eq.' + encodeURIComponent(activeSet.id), {
+              method: 'PATCH',
+              headers: { Prefer: 'return=minimal' },
+              body: { shop_item_id: val || null, updated_at: new Date().toISOString() }
+            });
+            await loadAllStudioData();
+            await VaultAssets.refresh();
+            flash('ok', val ? 'Linked icon set to the selected shop item.' : 'Removed the shop link.');
+          } catch (e) { flash('err', 'Could not update icon set shop link: ' + e.message); }
         }
       );
       shopLink.setAttribute('aria-label', 'Shop item that activates this icon set');
