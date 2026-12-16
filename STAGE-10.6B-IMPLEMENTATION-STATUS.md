@@ -100,3 +100,8 @@ It:
 - Re-ran JavaScript syntax parsing for `vault-studio.js` and all four inline scripts in the game HTML; all passed.
 
 These remain static/code-review checks only. The SQL has not been run against PostgreSQL or Supabase, and browser/integration testing is still outstanding.
+
+
+## Database compatibility audit
+
+Added [STAGE-10.6B-SCHEMA-AUDIT.md](./STAGE-10.6B-SCHEMA-AUDIT.md). Static review found no confirmed Stage 10.5 Studio or Stage 10 Shop column/signature mismatch. The daily-progress filters match the actual game serializer and sync row shape. The Stage 9 SQL definition is not tracked in the repository, and no PostgreSQL/Supabase execution, RLS test, or browser test has been performed. The migration remains review-only and must not be run against production yet.
