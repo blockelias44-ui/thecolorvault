@@ -1215,6 +1215,8 @@
 
   function assetReferences(assetId) {
     const refs = [];
+    const asset = st.assets.find(a => a.id === assetId);
+    if (asset && asset.assignment_target) refs.push('Live game assignment: ' + asset.assignment_target);
     st.themes.forEach(t => {
       if (t.bg_asset_id === assetId || t.decor_asset_id === assetId) refs.push('Theme: ' + t.name);
     });
