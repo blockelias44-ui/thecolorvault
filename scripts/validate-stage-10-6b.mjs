@@ -7,6 +7,12 @@ const html = readFileSync(htmlPath, 'utf8');
 const studioJs = readFileSync('vault-studio.js', 'utf8');
 const migration = readFileSync('supabase-stage-10-6b-management.sql', 'utf8');
 
+// Unlock conditions must live in the existing JSON configuration column, not a new column.
+assert.ok(studioJs.includes('unlock_condition: unlockJson'), 'Shop editor must persist unlock rules in preview_configuration');
+assert.ok(!/\\b(?:cur|it)\\.unlock_condition\\b/.test(studioJs), 'Shop editor must not read a nonexistent top-level unlock_condition column');
+assert.ok(migration.includes("it.preview_configuration->'unlock_condition'"), 'Purchase RPC must read unlock rules from preview_configuration');
+assert.ok(!migration.includes('it.unlock_condition'), 'Purchase RPC must not reference a nonexistent unlock_condition column');
+
 new vm.Script(studioJs, { filename: 'vault-studio.js' });
 
 const scriptTags = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
