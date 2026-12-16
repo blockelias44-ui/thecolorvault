@@ -19,6 +19,26 @@ alter table public.studio_collection_items
   add constraint studio_collection_items_item_type_check
   check (item_type in ('asset', 'theme', 'shop_item', 'icon_set'));
 
+-- A symbols shop listing may activate only one published icon set.
+-- Abort for manual review rather than silently choosing between existing duplicates.
+do $
+begin
+  if exists (
+    select 1
+      from public.studio_icon_sets
+     where shop_item_id is not null
+     group by shop_item_id
+    having count(*) > 1
+  ) then
+    raise exception 'Duplicate icon-set shop_item_id links exist. Resolve them in Creative Studio before applying this migration.';
+  end if;
+end;
+$;
+
+create unique index if not exists studio_icon_sets_shop_item_unique
+  on public.studio_icon_sets (shop_item_id)
+  where shop_item_id is not null;
+
 -- Harden the existing Stage 10 purchase RPC so archived listings cannot be bought
 -- through a direct RPC call, even if an administrator accidentally leaves available=true.
 -- All existing wallet locking, price checks, ledger writes and inventory inserts are preserved.
