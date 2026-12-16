@@ -1228,6 +1228,22 @@
     }
   }
 
+  function iconSetLiveReferences(setId) {
+    const refs = [];
+    st.themes.forEach(theme => {
+      if (theme.status === 'published' && theme.icon_set_id === setId) refs.push('Published theme: ' + theme.name);
+    });
+    st.collections.forEach(collection => {
+      if (collection.status === 'published' && st.collectionItems.some(item => item.collection_id === collection.id && item.item_type === 'icon_set' && item.ref_id === setId)) {
+        refs.push('Published collection: ' + collection.name);
+      }
+    });
+    const set = st.iconSets.find(item => item.id === setId);
+    const linkedShopItem = set && set.shop_item_id ? st.shopItems.find(item => item.id === set.shop_item_id) : null;
+    if (linkedShopItem && linkedShopItem.available && !linkedShopItem.archived) refs.push('Available Symbols shop listing: ' + linkedShopItem.name);
+    return refs;
+  }
+
   function liveAssetReferences(assetId) {
     const refs = [];
     const asset = st.assets.find(a => a.id === assetId);
@@ -2262,14 +2278,34 @@
       pubSetB.type = 'button';
       pubSetB.addEventListener('click', async () => {
         const nextSt = activeSet.status === 'published' ? 'draft' : 'published';
-        await api('/rest/v1/studio_icon_sets?id=eq.' + encodeURIComponent(activeSet.id), {
-          method: 'PATCH',
-          headers: { Prefer: 'return=minimal' },
-          body: { status: nextSt, updated_at: new Date().toISOString() }
-        });
-        await loadAllStudioData();
-        await VaultAssets.refresh();
-        flash('ok', 'Icon set "' + activeSet.name + '" is now ' + nextSt + '.');
+        if (nextSt === 'published') {
+          const mappings = st.iconSetItems.filter(item => item.set_id === activeSet.id);
+          const invalid = mappings.filter(item => {
+            const asset = st.assets.find(a => a.id === item.asset_id);
+            return !asset || asset.domain !== 'icon' || asset.status !== 'published';
+          });
+          if (invalid.length) {
+            flash('err', 'Publish all mapped icon assets before publishing this set. Unmapped slots will use built-in defaults.');
+            return;
+          }
+        } else {
+          const refs = iconSetLiveReferences(activeSet.id);
+          if (refs.length) {
+            flash('err', 'This icon set is used by live content: ' + refs.join('; ') + '. Unlink or unpublish those items first.');
+            return;
+          }
+        }
+        try {
+          await api('/rest/v1/studio_icon_sets?id=eq.' + encodeURIComponent(activeSet.id), {
+            method: 'PATCH',
+            headers: { Prefer: 'return=minimal' },
+            body: { status: nextSt, updated_at: new Date().toISOString() }
+          });
+          await logActivity(nextSt === 'published' ? 'publish' : 'unpublish', 'icon_set', activeSet.id, 'Set icon set "' + activeSet.name + '" to ' + nextSt);
+          await loadAllStudioData();
+          await VaultAssets.refresh();
+          flash('ok', 'Icon set "' + activeSet.name + '" is now ' + nextSt + '.');
+        } catch (e) { flash('err', 'Could not change icon set status: ' + e.message); }
       });
       const shopLink = makeSelect(
         [['', 'Not linked to a shop item']].concat(
@@ -2359,6 +2395,13 @@
       archiveSetB.type = 'button';
       archiveSetB.addEventListener('click', async () => {
         const archived = activeSet.status === 'archived';
+        if (!archived) {
+          const refs = iconSetLiveReferences(activeSet.id);
+          if (refs.length) {
+            flash('err', 'This icon set is used by live content: ' + refs.join('; ') + '. Unlink or unpublish those items first.');
+            return;
+          }
+        }
         const ok = await studioConfirm(archived ? 'Restore Icon Set' : 'Archive Icon Set',
           archived ? 'Restore this icon set as a draft? It will not become active until published.' : 'Archive this icon set? Existing player inventory is preserved.',
           archived ? 'Restore as Draft' : 'Archive', false);
