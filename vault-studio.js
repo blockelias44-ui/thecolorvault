@@ -504,6 +504,7 @@
     colLinkType: 'asset',
     selectedShopId: null,
     versionAssetId: null,
+    compareVersionId: null,
     // Preview Studio isolated state
     pvLocation: 'game_board',
     pvViewport: 'desktop',
@@ -790,8 +791,8 @@
           if (fill) fill.style.width = percent + '%';
           if (label) label.textContent = 'Uploading ' + file.name + ' · ' + percent + '%';
         };
-        await storageUpload(bucket, storagePath, clean.blob, clean.mime, progressCallback);
         storageObjectCreated = true;
+        await storageUpload(bucket, storagePath, clean.blob, clean.mime, progressCallback);
         if (st.uploadCancelled) throw new Error('Upload cancelled by administrator.');
 
         const row = {
@@ -3078,7 +3079,7 @@
     const astSel = makeSelect(
       st.assets.map(a => [a.id, a.name + ' (' + a.id + ' · v' + a.current_version + ')']),
       st.versionAssetId || (st.assets[0] ? st.assets[0].id : ''),
-      v => { st.versionAssetId = v; renderStudio(); }
+      v => { st.versionAssetId = v; st.compareVersionId = null; renderStudio(); }
     );
     bar.appendChild(astSel);
     body.appendChild(bar);
@@ -3093,7 +3094,43 @@
     const vers = st.versions.filter(v => v.asset_id === asset.id).sort((a, b) => b.version_number - a.version_number);
     const panel = el('section', 'vcs-panel');
     panel.appendChild(el('h3', 'vcs-sec-h', 'Version History for "' + asset.name + '"'));
-    panel.appendChild(el('p', 'vcs-desc', 'Restoring an older version creates a new current version so history is never destroyed.'));
+    panel.appendChild(el('p', 'vcs-desc', 'Restoring an older version creates a new current version so history is never destroyed. Compare opens an isolated side-by-side preview; it does not change the live asset.'));
+
+    const compareVersion = vers.find(v => String(v.id) === String(st.compareVersionId));
+    if (compareVersion) {
+      const compareWrap = el('div', 'vcs-two-col');
+      compareWrap.style.margin = '14px 0';
+      const currentCard = el('div', 'vcs-sub-box');
+      const previousCard = el('div', 'vcs-sub-box');
+      currentCard.appendChild(el('strong', null, 'Current · v' + asset.current_version));
+      previousCard.appendChild(el('strong', null, 'Selected · v' + compareVersion.version_number));
+      const addVersionImage = async (target, bucket, path, alt) => {
+        const placeholder = el('p', 'vcs-meta', 'Loading private preview…');
+        target.appendChild(placeholder);
+        try {
+          const url = await storageSignedUrl(bucket, path);
+          if (!url) throw new Error('Preview unavailable.');
+          const img = document.createElement('img');
+          img.src = url;
+          img.alt = alt;
+          img.loading = 'lazy';
+          img.style.cssText = 'display:block;width:100%;max-height:240px;object-fit:contain;margin-top:10px';
+          placeholder.remove();
+          target.appendChild(img);
+        } catch (e) {
+          placeholder.textContent = 'Preview unavailable: ' + e.message;
+        }
+      };
+      addVersionImage(currentCard, asset.storage_bucket, asset.storage_path, asset.name + ' current version');
+      addVersionImage(previousCard, compareVersion.storage_bucket, compareVersion.storage_path, asset.name + ' version ' + compareVersion.version_number);
+      compareWrap.appendChild(currentCard);
+      compareWrap.appendChild(previousCard);
+      panel.appendChild(compareWrap);
+      const clearCompare = el('button', 'btn sm', 'Close Comparison');
+      clearCompare.type = 'button';
+      clearCompare.addEventListener('click', () => { st.compareVersionId = null; renderStudio(); });
+      panel.appendChild(clearCompare);
+    }
 
     if (!vers.length) {
       panel.appendChild(el('p', 'vcs-muted', 'No historical versions recorded for this asset.'));
@@ -3103,19 +3140,26 @@
         const row = el('div', 'vcs-list-row');
         const info = el('div');
         info.appendChild(el('strong', null, 'Version ' + v.version_number + (isCurrent ? ' (Current)' : '')));
-        info.appendChild(el('span', 'vcs-meta', v.file_type.toUpperCase() + ' · ' + formatBytes(v.file_size) + ' · ' + formatDateShort(v.created_at) + (v.change_note ? ' · ' + v.change_note : '')));
+        info.appendChild(el('span', 'vcs-meta', v.file_type.toUpperCase() + ' · ' + formatBytes(v.file_size) + ' · ' + formatDateShort(v.created_at) + (v.created_by ? ' · Administrator recorded' : '') + (v.change_note ? ' · ' + v.change_note : '')));
         row.appendChild(info);
 
         const btns = el('div', 'vcs-btn-row');
         const pvB = el('button', 'btn sm', 'Preview');
         pvB.type = 'button';
         pvB.addEventListener('click', async () => {
-          const url = await storageSignedUrl(v.storage_bucket, v.storage_path);
-          if (url) window.open(url, '_blank', 'noopener');
+          try {
+            const url = await storageSignedUrl(v.storage_bucket, v.storage_path);
+            if (url) window.open(url, '_blank', 'noopener');
+            else flash('err', 'This version preview is unavailable.');
+          } catch (e) { flash('err', 'Could not preview version: ' + e.message); }
         });
         btns.appendChild(pvB);
 
         if (!isCurrent) {
+          const compareB = el('button', 'btn sm', 'Compare');
+          compareB.type = 'button';
+          compareB.addEventListener('click', () => { st.compareVersionId = v.id; renderStudio(); });
+          btns.appendChild(compareB);
           const rstB = el('button', 'btn primary sm', 'Restore This Version');
           rstB.type = 'button';
           rstB.disabled = st.busy;
