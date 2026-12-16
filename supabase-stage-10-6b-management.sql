@@ -4,10 +4,11 @@
 -- REVIEW ONLY. Do not execute this file until the current Supabase project has been
 -- backed up and the Stage 10.5 schema has been verified.
 --
--- This migration does not alter player wallets, credit balances, purchase rows,
--- inventory rows, shop prices, or the existing purchase_item() function.
--- It adds narrowly scoped administrator RPCs for safe catalogue deletion and
--- truthful ownership / paid-purchase counts.
+-- This migration does not directly modify player wallets, credit balances,
+-- purchase rows, inventory rows, or shop prices. It replaces purchase_item()
+-- to add server-side availability and unlock-condition checks while preserving
+-- the existing wallet / ledger / inventory flow. It also adds administrator
+-- RPCs for safe catalogue deletion and truthful ownership / paid-purchase counts.
 -- =====================================================================================
 
 -- Extend the existing collection relationship type constraint to include icon sets.
@@ -21,7 +22,7 @@ alter table public.studio_collection_items
 
 -- A symbols shop listing may activate only one published icon set.
 -- Abort for manual review rather than silently choosing between existing duplicates.
-do $
+do $$
 begin
   if exists (
     select 1
@@ -33,7 +34,7 @@ begin
     raise exception 'Duplicate icon-set shop_item_id links exist. Resolve them in Creative Studio before applying this migration.';
   end if;
 end;
-$;
+$$;
 
 create unique index if not exists studio_icon_sets_shop_item_unique
   on public.studio_icon_sets (shop_item_id)
@@ -41,7 +42,7 @@ create unique index if not exists studio_icon_sets_shop_item_unique
 
 -- The current game renderer resolves one published background per assignment target.
 -- Abort for manual review if the existing catalogue contains conflicting live assignments.
-do $
+do $$
 begin
   if exists (
     select 1
@@ -54,7 +55,7 @@ begin
     raise exception 'Duplicate published asset assignment targets exist. Resolve them in Creative Studio before applying this migration.';
   end if;
 end;
-$;
+$$;
 
 create unique index if not exists studio_assets_one_published_assignment
   on public.studio_assets (assignment_target)
@@ -69,7 +70,7 @@ language sql
 stable
 security definer
 set search_path = public
-as $
+as $$
   select jsonb_build_object(
     'assets', coalesce((
       select jsonb_agg(jsonb_build_object(
@@ -172,7 +173,7 @@ as $
       where s.status = 'published'
     ), '[]'::jsonb)
   );
-$;
+$$;
 
 revoke all on function public.get_published_registry() from public;
 grant execute on function public.get_published_registry() to anon, authenticated;
