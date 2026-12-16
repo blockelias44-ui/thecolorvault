@@ -1,0 +1,3 @@
+[build]
+  command = "mkdir -p dist && cp 'index (2) (1).html' dist/index.html && cp vault-studio.js dist/"
+  publish = "dist"
