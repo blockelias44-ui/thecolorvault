@@ -2772,7 +2772,8 @@
           nextConfig.attr = 'theme';
           nextConfig.value = linkedTheme.slug;
         }
-        const available = statusSel.value === 'published' && availSel.value === 'true';
+        // Archived listings must remain unavailable even if their edit form is open.
+        const available = !cur.archived && statusSel.value === 'published' && availSel.value === 'true';
         try {
           await api('/rest/v1/shop_items?id=eq.' + encodeURIComponent(cur.id), {
             method: 'PATCH',
