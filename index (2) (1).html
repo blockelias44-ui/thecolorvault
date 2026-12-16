@@ -2162,6 +2162,8 @@ const VaultCloud = (function () {
       if (r && r.ok) { shop.msg = it.name + ' has been added to your inventory.'; announce(shop.msg); }
       else if (r && r.code === 'insufficient') shop.msg = 'You need ' + r.needed + ' more credits. Available: ' + r.balance + '.';
       else if (r && r.code === 'owned') shop.msg = 'You already own this item.';
+      else if (r && r.code === 'locked') shop.msg = 'This item is locked. Complete its listed unlock requirement before purchasing.';
+      else if (r && r.code === 'invalid_unlock_condition') shop.msg = 'This listing has an invalid unlock configuration. Please contact the Vault administrator.';
       else shop.msg = 'This item is not available right now.';
     } catch (e) { shop.warn = true; shop.msg = e.message || 'The purchase could not be completed.'; }
     shop.buying = false; try { await shopLoad(true); } catch (e) {} paintAll();
