@@ -122,3 +122,7 @@ Added a dependency-free Node.js smoke-test script at `scripts/validate-stage-10-
 - Static validation asserts these checks. This protects the live game from published content that points to private storage assets.
 - Published collection shop-item members also respect availability start/end timestamps, matching the Studio's live-availability check.
 
+
+
+### Unlock-condition numeric safety
+- The Studio editor and purchase RPC now reject daily-win requirements above PostgreSQL's signed integer limit. The SQL uses a length-guarded CASE expression before numeric conversion, preventing malformed oversized values from causing an integer-cast failure during a purchase attempt.
