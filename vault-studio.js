@@ -3176,7 +3176,7 @@
       untilIn.input.type = 'datetime-local';
       const unlockCondition = document.createElement('textarea');
       unlockCondition.rows = 3;
-      unlockCondition.value = JSON.stringify(config.unlock_condition || {}, null, 2);
+      unlockCondition.value = JSON.stringify(cur.unlock_condition || {}, null, 2);
       unlockCondition.setAttribute('aria-label', 'Unlock condition JSON');
       const featured = document.createElement('input');
       featured.type = 'checkbox';
@@ -3254,8 +3254,7 @@
         }
         const nextConfig = Object.assign({}, config, {
           featured: !!featured.checked,
-          studio_status: statusSel.value,
-          unlock_condition: unlockJson
+          studio_status: statusSel.value
         });
         if (linkedTheme) {
           nextConfig.attr = 'theme';
@@ -3279,6 +3278,7 @@
               available,
               available_from: fromIso,
               available_until: untilIso,
+              unlock_condition: unlockJson,
               preview_configuration: nextConfig
             }
           });
