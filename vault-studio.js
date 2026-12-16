@@ -2862,8 +2862,77 @@
         banner.style.marginBottom = '16px';
         banner.appendChild(el('span', 'label', 'PREVIEWING COLLECTION'));
         banner.appendChild(el('strong', null, colObj.name + (colObj.description ? ' — ' + colObj.description : '')));
+        const coverAsset = st.assets.find(a => a.id === colObj.cover_asset_id);
+        if (coverAsset && coverAsset.public_url) {
+          const coverImg = document.createElement('img');
+          coverImg.src = coverAsset.public_url;
+          coverImg.alt = colObj.name + ' cover artwork';
+          coverImg.loading = 'lazy';
+          coverImg.style.cssText = 'display:block;width:100%;max-height:150px;object-fit:cover;margin-top:10px';
+          banner.appendChild(coverImg);
+        }
+        const colMembers = st.collectionItems.filter(item => item.collection_id === colObj.id).sort((a,b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
+        banner.appendChild(el('p', 'vcs-meta', colMembers.length + ' associated item(s)'));
+        colMembers.forEach(item => {
+          let label = item.ref_id, linkedAsset = null;
+          if (item.item_type === 'asset') {
+            linkedAsset = st.assets.find(a => a.id === item.ref_id);
+            label = linkedAsset ? linkedAsset.name : 'Missing asset: ' + item.ref_id;
+          } else if (item.item_type === 'theme') {
+            const linkedTheme = st.themes.find(t => t.id === item.ref_id);
+            label = linkedTheme ? 'Theme: ' + linkedTheme.name : 'Missing theme: ' + item.ref_id;
+          } else if (item.item_type === 'icon_set') {
+            const linkedSet = st.iconSets.find(s => s.id === item.ref_id);
+            label = linkedSet ? 'Icon set: ' + linkedSet.name : 'Missing icon set: ' + item.ref_id;
+          } else if (item.item_type === 'shop_item') {
+            const linkedShop = st.shopItems.find(s => s.id === item.ref_id);
+            label = linkedShop ? 'Shop: ' + linkedShop.name : 'Missing shop listing: ' + item.ref_id;
+          }
+          const memberRow = el('div', 'vcs-list-row');
+          memberRow.appendChild(el('span', null, label));
+          if (linkedAsset && linkedAsset.public_url) {
+            const thumb = document.createElement('img');
+            thumb.src = linkedAsset.public_url;
+            thumb.alt = linkedAsset.name;
+            thumb.loading = 'lazy';
+            thumb.style.cssText = 'width:38px;height:38px;object-fit:contain';
+            memberRow.appendChild(thumb);
+          } else if (linkedAsset) {
+            memberRow.appendChild(el('span', 'vcs-meta', linkedAsset.status === 'published' ? 'Artwork URL unavailable' : 'Not published'));
+          }
+          banner.appendChild(memberRow);
+        });
         inner.appendChild(banner);
       }
+    }
+
+    const selectedThemeForPreview = st.themes.find(t => t.id === st.pvThemeId);
+    const selectedIconSetId = st.pvIconSetId || (selectedThemeForPreview && selectedThemeForPreview.icon_set_id) || '';
+    const selectedIconSet = st.iconSets.find(set => set.id === selectedIconSetId);
+    if (selectedIconSet) {
+      const iconPanel = el('div', 'vcs-panel');
+      iconPanel.style.marginBottom = '16px';
+      iconPanel.appendChild(el('span', 'label', 'ICON SET PREVIEW · ' + selectedIconSet.name.toUpperCase()));
+      ICON_SLOTS.forEach(([slotKey, slotLabel]) => {
+        const mapping = st.iconSetItems.find(item => item.set_id === selectedIconSet.id && item.slot_key === slotKey);
+        const iconAsset = mapping ? st.assets.find(a => a.id === mapping.asset_id) : null;
+        const iconRow = el('div', 'vcs-list-row');
+        iconRow.appendChild(el('span', null, slotLabel));
+        if (!mapping) {
+          iconRow.appendChild(el('span', 'vcs-meta', 'Built-in default (intentionally unmapped)'));
+        } else if (!iconAsset || iconAsset.status !== 'published' || !iconAsset.public_url) {
+          iconRow.appendChild(el('span', 'vcs-meta', 'Mapped asset missing or unpublished'));
+        } else {
+          const iconImg = document.createElement('img');
+          iconImg.src = iconAsset.public_url;
+          iconImg.alt = iconAsset.name;
+          iconImg.loading = 'lazy';
+          iconImg.style.cssText = 'width:34px;height:34px;object-fit:contain';
+          iconRow.appendChild(iconImg);
+        }
+        iconPanel.appendChild(iconRow);
+      });
+      inner.appendChild(iconPanel);
     }
 
     const viewBox = el('div');
