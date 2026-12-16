@@ -370,7 +370,9 @@
   }
 
   async function validateAndPrepareFile(file, settings) {
-    const maxBytes = (settings && settings.max_upload_bytes) || 5 * 1024 * 1024;
+    const configuredMaxBytes = Number(settings && settings.max_upload_bytes) || 5 * 1024 * 1024;
+    // The Studio setting can never exceed the actual 10 MB Supabase bucket limit.
+    const maxBytes = Math.max(1024 * 1024, Math.min(10 * 1024 * 1024, configuredMaxBytes));
     const allowed = (settings && settings.allowed_formats) || ['svg', 'png', 'jpg', 'jpeg', 'webp'];
     if (!file) throw new Error('No file selected.');
     if (file.size <= 0) throw new Error('File is empty.');
