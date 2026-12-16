@@ -48,6 +48,12 @@
 - Added shortcuts for creating shop listings and managing icon sets.
 - Added activity entries for key icon-set, collection and blocked-deletion actions.
 
+### Schema compatibility correction
+- Final review found the Stage 10 shop schema stores listing metadata in `preview_configuration`; it does not define a top-level `unlock_condition` column.
+- Updated the Studio editor to read and save `unlock_condition` inside `preview_configuration`.
+- Updated the proposed `purchase_item()` RPC to read the same JSON property.
+- Extended static validation to reject future references to a nonexistent top-level unlock-condition column.
+
 ## Proposed SQL migration
 
 File: `supabase-stage-10-6b-management.sql`
