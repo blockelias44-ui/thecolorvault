@@ -20,6 +20,7 @@ assert.ok(studioJs.includes("if ((cur.cover_asset_id && !isRegistryVisibleAsset(
 assert.ok(studioJs.includes("willBeAvailable && linkedAsset && !isRegistryVisibleAsset(linkedAsset)"), 'Available shop listings must reject private linked artwork');
 assert.ok(migration.includes("'bg_asset_id', case"), 'Published registry must omit private theme background references');
 assert.ok(migration.includes("a.visibility in ('public', 'shop_only')"), 'Published registry must filter private icon mappings');
+assert.ok(migration.includes('si.available_from <= now()') && migration.includes('si.available_until >= now()'), 'Published collections must respect shop listing availability windows');
 
 
 new vm.Script(studioJs, { filename: 'vault-studio.js' });
