@@ -1259,7 +1259,13 @@
     });
     const set = st.iconSets.find(item => item.id === setId);
     const linkedShopItem = set && set.shop_item_id ? st.shopItems.find(item => item.id === set.shop_item_id) : null;
-    if (linkedShopItem && linkedShopItem.available && !linkedShopItem.archived) refs.push('Available Symbols shop listing: ' + linkedShopItem.name);
+    if (linkedShopItem) {
+      const usage = st.shopUsage.find(row => row.item_id === linkedShopItem.id);
+      const hasOwners = st.shopUsageAvailable && usage && Number(usage.owner_count) > 0;
+      if (!st.shopUsageAvailable || hasOwners || (linkedShopItem.available && !linkedShopItem.archived)) {
+        refs.push('Symbols shop listing or existing owners: ' + linkedShopItem.name);
+      }
+    }
     return refs;
   }
 
