@@ -10,6 +10,15 @@
 -- truthful ownership / paid-purchase counts.
 -- =====================================================================================
 
+-- Extend the existing collection relationship type constraint to include icon sets.
+-- Existing asset, theme and shop_item relationships are preserved.
+alter table public.studio_collection_items
+  drop constraint if exists studio_collection_items_item_type_check;
+
+alter table public.studio_collection_items
+  add constraint studio_collection_items_item_type_check
+  check (item_type in ('asset', 'theme', 'shop_item', 'icon_set'));
+
 create or replace function public.studio_shop_item_usage()
 returns table (
   item_id text,
