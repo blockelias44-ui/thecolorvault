@@ -2258,22 +2258,24 @@
     const row = el('div', 'vcs-btn-row');
     const nm = document.createElement('input');
     nm.type = 'text';
-    nm.placeholder = 'Collection name (e.g., Midnight Collection, Imperial Collection)';
+    nm.placeholder = 'Collection name (e.g., Winter Wonderland)';
     const btn = el('button', 'btn primary sm', 'Create Collection');
     btn.type = 'button';
     btn.addEventListener('click', async () => {
       const val = nm.value.trim();
-      if (!val) return;
+      if (!val) { flash('err', 'Collection name is required.'); return; }
       const id = makeId('col', val);
-      await api('/rest/v1/studio_collections', {
-        method: 'POST',
-        headers: { Prefer: 'return=minimal' },
-        body: { id, name: val, slug: slugify(val), status: 'draft' }
-      });
-      await logActivity('create', 'collection', id, 'Created collection "' + val + '"');
-      st.selectedCollectionId = id;
-      await loadAllStudioData();
-      flash('ok', 'Collection "' + val + '" created.');
+      try {
+        await api('/rest/v1/studio_collections', {
+          method: 'POST',
+          headers: { Prefer: 'return=minimal' },
+          body: { id, name: val, slug: slugify(val) + '-' + Math.random().toString(36).slice(2, 5), description: '', status: 'draft', sort_order: st.collections.length * 10 }
+        });
+        await logActivity('create', 'collection', id, 'Created collection "' + val + '"');
+        st.selectedCollectionId = id;
+        await loadAllStudioData();
+        flash('ok', 'Collection "' + val + '" created as a draft.');
+      } catch (e) { flash('err', 'Could not create collection: ' + e.message); }
     });
     row.appendChild(nm);
     row.appendChild(btn);
@@ -2288,6 +2290,8 @@
       r.type = 'button';
       r.appendChild(el('strong', null, c.name));
       r.appendChild(statusBadge(c.status));
+      const count = st.collectionItems.filter(item => item.collection_id === c.id).length;
+      r.appendChild(el('span', 'vcs-meta', count + ' associated item(s)'));
       r.addEventListener('click', () => { st.selectedCollectionId = c.id; renderStudio(); });
       listPanel.appendChild(r);
     });
@@ -2298,86 +2302,149 @@
       const ed = el('div', 'vcs-panel');
       ed.appendChild(el('h3', 'vcs-sec-h', 'Edit Collection: ' + cur.name));
       const nmIn = makeInput('Collection Name', cur.name);
+      const slugIn = makeInput('Unique Slug', cur.slug || slugify(cur.name));
       const dsIn = makeInput('Description', cur.description || '');
-      const covSel = makeSelect([['', 'No Cover Artwork']].concat(st.assets.map(a => [a.id, a.name])), cur.cover_asset_id || '', () => {});
+      const covSel = makeSelect([['', 'No Cover Artwork']].concat(st.assets.map(a => [a.id, a.name + ' · ' + a.domain])), cur.cover_asset_id || '', () => {});
       ed.appendChild(nmIn.wrap);
+      ed.appendChild(slugIn.wrap);
       ed.appendChild(dsIn.wrap);
       ed.appendChild(wrapLabel('Cover Artwork', covSel));
+      const cover = st.assets.find(a => a.id === cur.cover_asset_id);
+      if (cover && cover.public_url) {
+        const coverImg = document.createElement('img');
+        coverImg.src = cover.public_url;
+        coverImg.alt = cur.name + ' cover';
+        coverImg.loading = 'lazy';
+        coverImg.style.cssText = 'width:100%;max-height:160px;object-fit:cover;border:1px solid var(--border);margin:8px 0';
+        ed.appendChild(coverImg);
+      }
 
       const act = el('div', 'vcs-btn-row');
       const saveB = el('button', 'btn sm', 'Save Collection');
       saveB.type = 'button';
       saveB.addEventListener('click', async () => {
-        await api('/rest/v1/studio_collections?id=eq.' + encodeURIComponent(cur.id), {
-          method: 'PATCH',
-          headers: { Prefer: 'return=minimal' },
-          body: { name: nmIn.input.value.trim() || cur.name, description: dsIn.input.value.trim(), cover_asset_id: covSel.value || null, updated_at: new Date().toISOString() }
-        });
-        await loadAllStudioData();
-        flash('ok', 'Collection updated.');
+        const name = nmIn.input.value.trim();
+        const slug = slugify(slugIn.input.value || name);
+        if (!name) { flash('err', 'Collection name is required.'); return; }
+        if (st.collections.some(c => c.id !== cur.id && c.slug === slug)) { flash('err', 'That collection slug is already in use.'); return; }
+        try {
+          await api('/rest/v1/studio_collections?id=eq.' + encodeURIComponent(cur.id), {
+            method: 'PATCH',
+            headers: { Prefer: 'return=minimal' },
+            body: { name, slug, description: dsIn.input.value.trim(), cover_asset_id: covSel.value || null, updated_at: new Date().toISOString() }
+          });
+          await logActivity('update', 'collection', cur.id, 'Updated collection "' + name + '"');
+          await loadAllStudioData();
+          flash('ok', 'Collection updated.');
+        } catch (e) { flash('err', 'Could not save collection: ' + e.message); }
       });
       const pubB = el('button', 'btn primary sm', cur.status === 'published' ? 'Unpublish' : 'Publish Collection');
       pubB.type = 'button';
+      pubB.disabled = cur.status === 'archived';
       pubB.addEventListener('click', async () => {
         const nextSt = cur.status === 'published' ? 'draft' : 'published';
-        await api('/rest/v1/studio_collections?id=eq.' + encodeURIComponent(cur.id), {
-          method: 'PATCH',
-          headers: { Prefer: 'return=minimal' },
-          body: { status: nextSt, published_at: nextSt === 'published' ? new Date().toISOString() : null }
-        });
-        await loadAllStudioData();
-        await VaultAssets.refresh();
-        flash('ok', nextSt === 'published' ? 'Collection published.' : 'Collection unpublished.');
+        try {
+          await api('/rest/v1/studio_collections?id=eq.' + encodeURIComponent(cur.id), {
+            method: 'PATCH',
+            headers: { Prefer: 'return=minimal' },
+            body: { status: nextSt, published_at: nextSt === 'published' ? new Date().toISOString() : null, updated_at: new Date().toISOString() }
+          });
+          await logActivity(nextSt === 'published' ? 'publish' : 'unpublish', 'collection', cur.id, 'Set collection "' + cur.name + '" to ' + nextSt);
+          await loadAllStudioData();
+          await VaultAssets.refresh();
+          flash('ok', nextSt === 'published' ? 'Collection published.' : 'Collection unpublished.');
+        } catch (e) { flash('err', 'Could not change collection publication: ' + e.message); }
       });
       const arcB = el('button', 'btn sm', cur.status === 'archived' ? 'Restore to Draft' : 'Archive');
       arcB.type = 'button';
       arcB.addEventListener('click', async () => {
-        const nextSt = cur.status === 'archived' ? 'draft' : 'archived';
-        await api('/rest/v1/studio_collections?id=eq.' + encodeURIComponent(cur.id), {
-          method: 'PATCH',
-          headers: { Prefer: 'return=minimal' },
-          body: { status: nextSt }
-        });
-        await loadAllStudioData();
-        flash('ok', 'Collection status set to ' + nextSt + '.');
+        const archived = cur.status === 'archived';
+        const ok = await studioConfirm(archived ? 'Restore Collection' : 'Archive Collection',
+          archived ? 'Restore this collection as an unpublished draft?' : 'Archive this collection? Its contents and associations will be preserved.',
+          archived ? 'Restore as Draft' : 'Archive', false);
+        if (!ok) return;
+        try {
+          const nextSt = archived ? 'draft' : 'archived';
+          await api('/rest/v1/studio_collections?id=eq.' + encodeURIComponent(cur.id), {
+            method: 'PATCH',
+            headers: { Prefer: 'return=minimal' },
+            body: { status: nextSt, updated_at: new Date().toISOString() }
+          });
+          await logActivity(archived ? 'restore' : 'archive', 'collection', cur.id, (archived ? 'Restored' : 'Archived') + ' collection "' + cur.name + '"');
+          await loadAllStudioData();
+          await VaultAssets.refresh();
+          flash('ok', archived ? 'Collection restored as a draft.' : 'Collection archived; its contents remain intact.');
+        } catch (e) { flash('err', 'Could not change collection status: ' + e.message); }
+      });
+      const duplicateB = el('button', 'btn sm', 'Duplicate Collection');
+      duplicateB.type = 'button';
+      duplicateB.addEventListener('click', async () => {
+        const newId = makeId('col', cur.name + '-copy');
+        const members = st.collectionItems.filter(item => item.collection_id === cur.id);
+        try {
+          await api('/rest/v1/studio_collections', {
+            method: 'POST',
+            headers: { Prefer: 'return=minimal' },
+            body: { id: newId, name: cur.name + ' (Copy)', slug: slugify(cur.name + '-copy') + '-' + Math.random().toString(36).slice(2, 5), description: cur.description || '', cover_asset_id: cur.cover_asset_id || null, status: 'draft', sort_order: cur.sort_order || 0 }
+          });
+          if (members.length) {
+            await api('/rest/v1/studio_collection_items', {
+              method: 'POST',
+              headers: { Prefer: 'return=minimal' },
+              body: members.map((item, index) => ({ collection_id: newId, item_type: item.item_type, ref_id: item.ref_id, sort_order: (index + 1) * 10 }))
+            });
+          }
+          await logActivity('duplicate', 'collection', newId, 'Duplicated collection "' + cur.name + '"');
+          st.selectedCollectionId = newId;
+          await loadAllStudioData();
+          flash('ok', 'Duplicated collection and copied ' + members.length + ' association(s) as a draft.');
+        } catch (e) {
+          try { await api('/rest/v1/studio_collections?id=eq.' + encodeURIComponent(newId), { method: 'DELETE' }); } catch (cleanupError) {}
+          flash('err', 'Collection duplication failed: ' + e.message);
+        }
       });
       act.appendChild(saveB);
       act.appendChild(pubB);
       act.appendChild(arcB);
+      act.appendChild(duplicateB);
       ed.appendChild(act);
 
-      // Link assets, themes, or shop items without duplicating files
-      ed.appendChild(el('h4', 'vcs-sub-h', 'Associated Assets, Themes & Shop Items'));
+      ed.appendChild(el('h4', 'vcs-sub-h', 'Associated Assets, Themes, Icon Sets & Shop Listings'));
       const addRow = el('div', 'vcs-btn-row');
-      const typeSel = makeSelect([['asset','Asset'],['theme','Theme'],['shop_item','Shop Item']], st.colLinkType, v => {
+      const typeSel = makeSelect([['asset','Asset'],['theme','Theme'],['icon_set','Icon Set'],['shop_item','Shop Item']], st.colLinkType, v => {
         st.colLinkType = v;
         renderStudio();
       });
       const candidates = st.colLinkType === 'theme'
         ? st.themes.map(t => [t.id, 'Theme: ' + t.name])
-        : st.colLinkType === 'shop_item'
-          ? st.shopItems.map(s => [s.id, 'Shop: ' + s.name])
-          : st.assets.map(a => [a.id, a.name + ' (' + a.domain + ')']);
-      const refPick = makeSelect(candidates.length ? candidates : [['', 'None available']], candidates[0] ? candidates[0][0] : '', () => {});
+        : st.colLinkType === 'icon_set'
+          ? st.iconSets.map(s => [s.id, 'Icon Set: ' + s.name])
+          : st.colLinkType === 'shop_item'
+            ? st.shopItems.map(s => [s.id, 'Shop: ' + s.name])
+            : st.assets.map(a => [a.id, a.name + ' (' + a.domain + ')']);
+      const refPick = makeSelect(candidates.length ? candidates : [['', 'None available']], candidates.length ? candidates[0][0] : '', () => {});
       const addB = el('button', 'btn sm', 'Add to Collection');
       addB.type = 'button';
       addB.addEventListener('click', async () => {
         if (!refPick.value) return;
-        await api('/rest/v1/studio_collection_items?on_conflict=collection_id,item_type,ref_id', {
-          method: 'POST',
-          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-          body: { collection_id: cur.id, item_type: st.colLinkType, ref_id: refPick.value }
-        });
-        await loadAllStudioData();
-        flash('ok', 'Linked item to collection.');
+        const members = st.collectionItems.filter(item => item.collection_id === cur.id);
+        try {
+          await api('/rest/v1/studio_collection_items?on_conflict=collection_id,item_type,ref_id', {
+            method: 'POST',
+            headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+            body: { collection_id: cur.id, item_type: st.colLinkType, ref_id: refPick.value, sort_order: (members.length + 1) * 10 }
+          });
+          await loadAllStudioData();
+          flash('ok', 'Linked item to collection.');
+        } catch (e) { flash('err', 'Could not link item. Apply the reviewed 10.6B migration if this is an icon set: ' + e.message); }
       });
       addRow.appendChild(typeSel);
       addRow.appendChild(refPick);
       addRow.appendChild(addB);
       ed.appendChild(addRow);
 
-      const members = st.collectionItems.filter(m => m.collection_id === cur.id);
-      members.forEach(m => {
+      const members = st.collectionItems.filter(m => m.collection_id === cur.id).sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
+      members.forEach((m, index) => {
         let label = m.ref_id;
         if (m.item_type === 'asset') {
           const a = st.assets.find(x => x.id === m.ref_id);
@@ -2385,25 +2452,65 @@
         } else if (m.item_type === 'theme') {
           const t = st.themes.find(x => x.id === m.ref_id);
           label = 'Theme: ' + (t ? t.name : m.ref_id);
+        } else if (m.item_type === 'icon_set') {
+          const set = st.iconSets.find(x => x.id === m.ref_id);
+          label = 'Icon Set: ' + (set ? set.name : m.ref_id);
         } else if (m.item_type === 'shop_item') {
           const s = st.shopItems.find(x => x.id === m.ref_id);
           label = 'Shop: ' + (s ? s.name : m.ref_id);
         }
         const lr = el('div', 'vcs-list-row');
         lr.appendChild(el('span', null, label));
+        const moveUp = el('button', 'btn sm', '↑');
+        moveUp.type = 'button';
+        moveUp.disabled = index === 0;
+        moveUp.setAttribute('aria-label', 'Move item up');
+        moveUp.addEventListener('click', async () => reorderCollectionItems(cur.id, members, index, index - 1));
+        const moveDown = el('button', 'btn sm', '↓');
+        moveDown.type = 'button';
+        moveDown.disabled = index === members.length - 1;
+        moveDown.setAttribute('aria-label', 'Move item down');
+        moveDown.addEventListener('click', async () => reorderCollectionItems(cur.id, members, index, index + 1));
         const rm = el('button', 'btn sm danger', 'Remove');
         rm.type = 'button';
         rm.addEventListener('click', async () => {
-          await api('/rest/v1/studio_collection_items?id=eq.' + m.id, { method: 'DELETE' });
-          await loadAllStudioData();
+          try {
+            await api('/rest/v1/studio_collection_items?id=eq.' + m.id, { method: 'DELETE' });
+            await loadAllStudioData();
+            flash('ok', 'Removed item from collection.');
+          } catch (e) { flash('err', 'Could not remove item: ' + e.message); }
         });
+        lr.appendChild(moveUp);
+        lr.appendChild(moveDown);
         lr.appendChild(rm);
         ed.appendChild(lr);
       });
 
       split.appendChild(ed);
+    } else {
+      const empty = el('div', 'vcs-panel');
+      empty.appendChild(el('p', 'vcs-muted', 'No collections created yet.'));
+      split.appendChild(empty);
     }
     body.appendChild(split);
+  }
+
+  async function reorderCollectionItems(collectionId, members, fromIndex, toIndex) {
+    if (toIndex < 0 || toIndex >= members.length || fromIndex === toIndex) return;
+    const reordered = members.slice();
+    const moved = reordered.splice(fromIndex, 1)[0];
+    reordered.splice(toIndex, 0, moved);
+    try {
+      await Promise.all(reordered.map((item, index) =>
+        api('/rest/v1/studio_collection_items?id=eq.' + item.id, {
+          method: 'PATCH',
+          headers: { Prefer: 'return=minimal' },
+          body: { sort_order: (index + 1) * 10 }
+        })
+      ));
+      await loadAllStudioData();
+      flash('ok', 'Collection order updated.');
+    } catch (e) { flash('err', 'Could not reorder collection items: ' + e.message); }
   }
 
   /* ---- SECTION 8: VAULT SHOP MANAGER ---- */
