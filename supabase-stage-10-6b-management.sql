@@ -174,6 +174,8 @@ as $$
                  where si.id = ci.ref_id
                    and si.available
                    and not coalesce(si.archived, false)
+                   and (si.available_from is null or si.available_from <= now())
+                   and (si.available_until is null or si.available_until >= now())
               ))
             )
         ), '[]'::jsonb)
