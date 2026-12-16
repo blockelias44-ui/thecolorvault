@@ -1126,6 +1126,12 @@
   async function unpublishAsset(assetId) {
     const asset = st.assets.find(a => a.id === assetId);
     if (!asset) return;
+    const liveRefs = liveAssetReferences(assetId);
+    if (liveRefs.length) {
+      await logActivity('unpublish_blocked', 'asset', assetId, 'Blocked unpublishing of asset "' + asset.name + '" because live content depends on it', { references: liveRefs });
+      flash('err', 'This asset is used by live content: ' + liveRefs.join('; ') + '. Unpublish or unassign those items first.');
+      return;
+    }
     const ok = await studioConfirm('Unpublish Asset', 'Remove this asset from the public registry and move its active file back into private storage? Its ID and version history will be preserved.', 'Unpublish', false);
     if (!ok) return;
     st.busy = true;
@@ -1222,6 +1228,32 @@
     }
   }
 
+  function liveAssetReferences(assetId) {
+    const refs = [];
+    const asset = st.assets.find(a => a.id === assetId);
+    if (asset && asset.status === 'published' && asset.assignment_target) refs.push('Live game assignment: ' + asset.assignment_target);
+    st.themes.forEach(theme => {
+      if (theme.status === 'published' && (theme.bg_asset_id === assetId || theme.decor_asset_id === assetId)) refs.push('Published theme: ' + theme.name);
+    });
+    st.iconSetItems.forEach(item => {
+      if (item.asset_id === assetId) {
+        const set = st.iconSets.find(s => s.id === item.set_id);
+        if (set && set.status === 'published') refs.push('Published icon set: ' + set.name);
+      }
+    });
+    st.shopItems.forEach(item => {
+      if (item.asset_id === assetId && shopItemIsLive(item)) refs.push('Live shop listing: ' + item.name);
+    });
+    st.collections.forEach(collection => {
+      if (collection.status !== 'published') return;
+      if (collection.cover_asset_id === assetId) refs.push('Published collection cover: ' + collection.name);
+      if (st.collectionItems.some(item => item.collection_id === collection.id && item.item_type === 'asset' && item.ref_id === assetId)) {
+        refs.push('Published collection: ' + collection.name);
+      }
+    });
+    return refs;
+  }
+
   function assetReferences(assetId) {
     const refs = [];
     const asset = st.assets.find(a => a.id === assetId);
@@ -1254,6 +1286,12 @@
     const asset = st.assets.find(a => a.id === assetId);
     if (!asset) return;
     const refs = assetReferences(assetId);
+    const liveRefs = liveAssetReferences(assetId);
+    if (mode === 'archive' && liveRefs.length) {
+      await logActivity('archive_blocked', 'asset', assetId, 'Blocked archiving of asset "' + asset.name + '" because live content depends on it', { references: liveRefs });
+      flash('err', 'This asset is used by live content: ' + liveRefs.join('; ') + '. Unpublish or unassign those items first.');
+      return;
+    }
     if (mode === 'delete' && refs.length) {
       await logActivity('delete_blocked', 'asset', assetId, 'Blocked permanent deletion of referenced asset "' + asset.name + '"', { references: refs });
       flash('err', 'This asset is still referenced by ' + refs.join('; ') + '. Remove those links or archive the asset instead.');
@@ -3020,6 +3058,16 @@
         } catch (e) { flash('err', 'Unlock condition is invalid: ' + e.message); return; }
 
         const linkedTheme = st.themes.find(t => t.id === themeSel.value);
+        const linkedAsset = st.assets.find(a => a.id === assetSel.value);
+        const willBeAvailable = !cur.archived && statusSel.value === 'published' && availSel.value === 'true';
+        if (willBeAvailable && linkedAsset && linkedAsset.status !== 'published') {
+          flash('err', 'Publish the linked artwork asset before making this shop listing available.');
+          return;
+        }
+        if (willBeAvailable && themeSel.value && (!linkedTheme || linkedTheme.status !== 'published')) {
+          flash('err', 'Publish the linked theme before making this shop listing available.');
+          return;
+        }
         const nextConfig = Object.assign({}, config, {
           featured: !!featured.checked,
           studio_status: statusSel.value
