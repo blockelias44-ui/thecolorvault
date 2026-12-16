@@ -259,6 +259,480 @@ begin
   if v_unlock ? 'min_daily_wins' then
     if jsonb_typeof(v_unlock->'min_daily_wins') <> 'number'
        or (v_unlock->>'min_daily_wins') !~ '^[0-9]+
+      into v_daily_wins
+      from public.player_progress
+     where user_id = v
+       and kind = 'daily'
+       and status = 'won';
+
+    if v_daily_wins < v_required_wins then
+      return jsonb_build_object(
+        'ok', false,
+        'code', 'locked',
+        'condition', 'min_daily_wins',
+        'required', v_required_wins,
+        'actual', v_daily_wins
+      );
+    end if;
+  end if;
+
+  if v_unlock ? 'required_item_id' then
+    if jsonb_typeof(v_unlock->'required_item_id') <> 'string'
+       or btrim(v_unlock->>'required_item_id') = ''
+       or v_unlock->>'required_item_id' = p_item then
+      return jsonb_build_object('ok', false, 'code', 'invalid_unlock_condition');
+    end if;
+
+    v_required_item := v_unlock->>'required_item_id';
+    if not exists (select 1 from public.shop_items where id = v_required_item) then
+      return jsonb_build_object('ok', false, 'code', 'invalid_unlock_condition');
+    end if;
+
+    if not exists (
+      select 1
+        from public.player_inventory
+       where user_id = v
+         and item_id = v_required_item
+    ) then
+      return jsonb_build_object(
+        'ok', false,
+        'code', 'locked',
+        'condition', 'required_item_id',
+        'required_item_id', v_required_item
+      );
+    end if;
+  end if;
+
+  insert into public.player_wallets (user_id)
+  values (v)
+  on conflict do nothing;
+
+  select balance into bal
+    from public.player_wallets
+   where user_id = v
+   for update;
+
+  if it.is_default
+     or exists (
+       select 1
+         from public.player_inventory
+        where user_id = v
+          and item_id = p_item
+     ) then
+    return jsonb_build_object('ok', false, 'code', 'owned', 'balance', bal);
+  end if;
+
+  if bal < it.price then
+    return jsonb_build_object('ok', false, 'code', 'insufficient', 'balance', bal, 'needed', it.price - bal);
+  end if;
+
+  if it.price > 0 then
+    insert into public.credit_transactions (user_id, amount, transaction_type, reason, related_puzzle_id)
+    values (v, -it.price, 'purchase', 'purchase:' || it.id, null);
+
+    update public.player_wallets
+       set balance = balance - it.price,
+           updated_at = now()
+     where user_id = v;
+  end if;
+
+  insert into public.player_inventory (user_id, item_id, slot)
+  values (v, it.id, it.slot);
+
+  return jsonb_build_object('ok', true, 'balance', bal - it.price, 'item_id', it.id);
+end;
+$$;
+
+revoke all on function public.purchase_item(text) from public, anon;
+grant execute on function public.purchase_item(text) to authenticated;
+
+create or replace function public.studio_shop_item_usage()
+returns table (
+  item_id text,
+  owner_count bigint,
+  paid_purchase_count bigint
+)
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_studio_admin() then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+
+  return query
+    select
+      i.id,
+      count(distinct inv.user_id)::bigint as owner_count,
+      count(distinct tx.id)::bigint as paid_purchase_count
+    from public.shop_items i
+    left join public.player_inventory inv
+      on inv.item_id = i.id
+    left join public.credit_transactions tx
+      on tx.transaction_type = 'purchase'
+     and tx.reason = 'purchase:' || i.id
+    group by i.id
+    order by i.sort_order, i.id;
+end;
+$$;
+
+revoke all on function public.studio_shop_item_usage() from public, anon;
+grant execute on function public.studio_shop_item_usage() to authenticated;
+
+
+create or replace function public.studio_delete_shop_item(p_item text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_item public.shop_items%rowtype;
+  v_owners bigint := 0;
+  v_paid_purchases bigint := 0;
+  v_theme_refs bigint := 0;
+  v_icon_set_refs bigint := 0;
+  v_collection_refs bigint := 0;
+begin
+  if not public.is_studio_admin() then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+
+  select *
+    into v_item
+    from public.shop_items
+   where id = p_item
+   for update;
+
+  if not found then
+    return jsonb_build_object('ok', false, 'code', 'not_found');
+  end if;
+
+  if v_item.is_default then
+    return jsonb_build_object('ok', false, 'code', 'default');
+  end if;
+
+  select count(*) into v_owners
+    from public.player_inventory
+   where item_id = p_item;
+
+  select count(*) into v_paid_purchases
+    from public.credit_transactions
+   where transaction_type = 'purchase'
+     and reason = 'purchase:' || p_item;
+
+  if v_owners > 0 or v_paid_purchases > 0 then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'owned',
+      'owner_count', v_owners,
+      'paid_purchase_count', v_paid_purchases
+    );
+  end if;
+
+  select count(*) into v_theme_refs
+    from public.studio_themes
+   where shop_item_id = p_item;
+
+  select count(*) into v_icon_set_refs
+    from public.studio_icon_sets
+   where shop_item_id = p_item;
+
+  select count(*) into v_collection_refs
+    from public.studio_collection_items
+   where item_type = 'shop_item'
+     and ref_id = p_item;
+
+  if v_theme_refs > 0 or v_icon_set_refs > 0 or v_collection_refs > 0 then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'referenced',
+      'theme_references', v_theme_refs,
+      'icon_set_references', v_icon_set_refs,
+      'collection_references', v_collection_refs
+    );
+  end if;
+
+  delete from public.shop_items
+   where id = p_item;
+
+  insert into public.studio_activity_log (
+    actor_id, action, entity_type, entity_id, summary, details
+  ) values (
+    auth.uid(),
+    'delete',
+    'shop_item',
+    p_item,
+    'Deleted unused shop listing "' || v_item.name || '"',
+    jsonb_build_object('name', v_item.name, 'price', v_item.price)
+  );
+
+  return jsonb_build_object('ok', true, 'item_id', p_item);
+end;
+$$;
+
+revoke all on function public.studio_delete_shop_item(text) from public, anon;
+grant execute on function public.studio_delete_shop_item(text) to authenticated;
+
+-- Verification after an approved migration:
+-- 1. As an ordinary player, both RPCs must fail with SQLSTATE 42501.
+-- 2. As a Studio administrator, studio_shop_item_usage() returns aggregate counts.
+-- 3. studio_delete_shop_item() refuses default, owned, purchased, or referenced items.
+-- 4. An unused non-default listing can be deleted without touching wallets,
+--    credit_transactions, or player_inventory.
+ then
+      return jsonb_build_object('ok', false, 'code', 'invalid_unlock_condition');
+    end if;
+
+    -- Keep the length guard separate so oversized values are rejected before casting.
+    if length(v_unlock->>'min_daily_wins') > 10 then
+      return jsonb_build_object('ok', false, 'code', 'invalid_unlock_condition');
+    end if;
+
+    if (v_unlock->>'min_daily_wins')::numeric > 2147483647 then
+      return jsonb_build_object('ok', false, 'code', 'invalid_unlock_condition');
+    end if;
+
+    v_required_wins := (v_unlock->>'min_daily_wins')::integer;
+    select count(*)::integer
+      into v_daily_wins
+      from public.player_progress
+     where user_id = v
+       and kind = 'daily'
+       and status = 'won';
+
+    if v_daily_wins < v_required_wins then
+      return jsonb_build_object(
+        'ok', false,
+        'code', 'locked',
+        'condition', 'min_daily_wins',
+        'required', v_required_wins,
+        'actual', v_daily_wins
+      );
+    end if;
+  end if;
+
+  if v_unlock ? 'required_item_id' then
+    if jsonb_typeof(v_unlock->'required_item_id') <> 'string'
+       or btrim(v_unlock->>'required_item_id') = ''
+       or v_unlock->>'required_item_id' = p_item then
+      return jsonb_build_object('ok', false, 'code', 'invalid_unlock_condition');
+    end if;
+
+    v_required_item := v_unlock->>'required_item_id';
+    if not exists (select 1 from public.shop_items where id = v_required_item) then
+      return jsonb_build_object('ok', false, 'code', 'invalid_unlock_condition');
+    end if;
+
+    if not exists (
+      select 1
+        from public.player_inventory
+       where user_id = v
+         and item_id = v_required_item
+    ) then
+      return jsonb_build_object(
+        'ok', false,
+        'code', 'locked',
+        'condition', 'required_item_id',
+        'required_item_id', v_required_item
+      );
+    end if;
+  end if;
+
+  insert into public.player_wallets (user_id)
+  values (v)
+  on conflict do nothing;
+
+  select balance into bal
+    from public.player_wallets
+   where user_id = v
+   for update;
+
+  if it.is_default
+     or exists (
+       select 1
+         from public.player_inventory
+        where user_id = v
+          and item_id = p_item
+     ) then
+    return jsonb_build_object('ok', false, 'code', 'owned', 'balance', bal);
+  end if;
+
+  if bal < it.price then
+    return jsonb_build_object('ok', false, 'code', 'insufficient', 'balance', bal, 'needed', it.price - bal);
+  end if;
+
+  if it.price > 0 then
+    insert into public.credit_transactions (user_id, amount, transaction_type, reason, related_puzzle_id)
+    values (v, -it.price, 'purchase', 'purchase:' || it.id, null);
+
+    update public.player_wallets
+       set balance = balance - it.price,
+           updated_at = now()
+     where user_id = v;
+  end if;
+
+  insert into public.player_inventory (user_id, item_id, slot)
+  values (v, it.id, it.slot);
+
+  return jsonb_build_object('ok', true, 'balance', bal - it.price, 'item_id', it.id);
+end;
+$$;
+
+revoke all on function public.purchase_item(text) from public, anon;
+grant execute on function public.purchase_item(text) to authenticated;
+
+create or replace function public.studio_shop_item_usage()
+returns table (
+  item_id text,
+  owner_count bigint,
+  paid_purchase_count bigint
+)
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_studio_admin() then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+
+  return query
+    select
+      i.id,
+      count(distinct inv.user_id)::bigint as owner_count,
+      count(distinct tx.id)::bigint as paid_purchase_count
+    from public.shop_items i
+    left join public.player_inventory inv
+      on inv.item_id = i.id
+    left join public.credit_transactions tx
+      on tx.transaction_type = 'purchase'
+     and tx.reason = 'purchase:' || i.id
+    group by i.id
+    order by i.sort_order, i.id;
+end;
+$$;
+
+revoke all on function public.studio_shop_item_usage() from public, anon;
+grant execute on function public.studio_shop_item_usage() to authenticated;
+
+
+create or replace function public.studio_delete_shop_item(p_item text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_item public.shop_items%rowtype;
+  v_owners bigint := 0;
+  v_paid_purchases bigint := 0;
+  v_theme_refs bigint := 0;
+  v_icon_set_refs bigint := 0;
+  v_collection_refs bigint := 0;
+begin
+  if not public.is_studio_admin() then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+
+  select *
+    into v_item
+    from public.shop_items
+   where id = p_item
+   for update;
+
+  if not found then
+    return jsonb_build_object('ok', false, 'code', 'not_found');
+  end if;
+
+  if v_item.is_default then
+    return jsonb_build_object('ok', false, 'code', 'default');
+  end if;
+
+  select count(*) into v_owners
+    from public.player_inventory
+   where item_id = p_item;
+
+  select count(*) into v_paid_purchases
+    from public.credit_transactions
+   where transaction_type = 'purchase'
+     and reason = 'purchase:' || p_item;
+
+  if v_owners > 0 or v_paid_purchases > 0 then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'owned',
+      'owner_count', v_owners,
+      'paid_purchase_count', v_paid_purchases
+    );
+  end if;
+
+  select count(*) into v_theme_refs
+    from public.studio_themes
+   where shop_item_id = p_item;
+
+  select count(*) into v_icon_set_refs
+    from public.studio_icon_sets
+   where shop_item_id = p_item;
+
+  select count(*) into v_collection_refs
+    from public.studio_collection_items
+   where item_type = 'shop_item'
+     and ref_id = p_item;
+
+  if v_theme_refs > 0 or v_icon_set_refs > 0 or v_collection_refs > 0 then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'referenced',
+      'theme_references', v_theme_refs,
+      'icon_set_references', v_icon_set_refs,
+      'collection_references', v_collection_refs
+    );
+  end if;
+
+  delete from public.shop_items
+   where id = p_item;
+
+  insert into public.studio_activity_log (
+    actor_id, action, entity_type, entity_id, summary, details
+  ) values (
+    auth.uid(),
+    'delete',
+    'shop_item',
+    p_item,
+    'Deleted unused shop listing "' || v_item.name || '"',
+    jsonb_build_object('name', v_item.name, 'price', v_item.price)
+  );
+
+  return jsonb_build_object('ok', true, 'item_id', p_item);
+end;
+$$;
+
+revoke all on function public.studio_delete_shop_item(text) from public, anon;
+grant execute on function public.studio_delete_shop_item(text) to authenticated;
+
+-- Verification after an approved migration:
+-- 1. As an ordinary player, both RPCs must fail with SQLSTATE 42501.
+-- 2. As a Studio administrator, studio_shop_item_usage() returns aggregate counts.
+-- 3. studio_delete_shop_item() refuses default, owned, purchased, or referenced items.
+-- 4. An unused non-default listing can be deleted without touching wallets,
+--    credit_transactions, or player_inventory.
+ then
+      return jsonb_build_object('ok', false, 'code', 'invalid_unlock_condition');
+    end if;
+
+    -- Reject oversized values before casting to PostgreSQL integer.
+    if length(v_unlock->>'min_daily_wins') > 10 then
+      return jsonb_build_object('ok', false, 'code', 'invalid_unlock_condition');
+    end if;
+
+    if (v_unlock->>'min_daily_wins')::numeric > 2147483647 then
+      return jsonb_build_object('ok', false, 'code', 'invalid_unlock_condition');
+    end if;
+
+    v_required_wins := (v_unlock->>'min_daily_wins')::integer;
+
     select count(*)::integer
       into v_daily_wins
       from public.player_progress
