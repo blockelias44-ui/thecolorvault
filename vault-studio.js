@@ -1236,7 +1236,11 @@
         refs.push('Published collection: ' + collection.name);
       }
     });
-    const linkedItems = st.shopItems.filter(item => item.theme_id === themeId || (theme && theme.shop_item_id === item.id));
+    const linkedItems = st.shopItems.filter(item =>
+      item.theme_id === themeId ||
+      (theme && theme.shop_item_id === item.id) ||
+      (theme && item.category === 'theme' && item.preview_configuration && item.preview_configuration.value === theme.slug)
+    );
     linkedItems.forEach(item => {
       const usage = st.shopUsage.find(row => row.item_id === item.id);
       const hasOwners = st.shopUsageAvailable && usage && Number(usage.owner_count) > 0;
@@ -2350,6 +2354,14 @@
             shopLink.value = activeSet.shop_item_id || '';
             flash('err', 'That shop listing is already linked to icon set "' + conflictingSet.name + '". Each symbols listing can activate only one icon set.');
             return;
+          }
+          if (activeSet.shop_item_id && val !== activeSet.shop_item_id) {
+            const oldUsage = st.shopUsage.find(row => row.item_id === activeSet.shop_item_id);
+            if (!st.shopUsageAvailable || (oldUsage && Number(oldUsage.owner_count) > 0)) {
+              shopLink.value = activeSet.shop_item_id;
+              flash('err', 'This icon set is linked to a shop listing with existing or unverified ownership. Do not remove the link until the ownership count is verified as zero.');
+              return;
+            }
           }
           try {
             await api('/rest/v1/studio_icon_sets?id=eq.' + encodeURIComponent(activeSet.id), {
