@@ -3707,6 +3707,8 @@
       });
     },
     onAuthChange() {
+      // Never reuse private signed preview URLs across account changes.
+      signedUrlCache.clear();
       verifyAdmin();
     },
     open: openStudio,
