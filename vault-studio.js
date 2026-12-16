@@ -2126,9 +2126,12 @@
 
     const nm = makeInput('Theme Name', d.name);
     nm.input.addEventListener('input', () => { d.name = nm.input.value; });
+    const slugIn = makeInput('Unique Theme Slug', d.slug || slugify(d.name));
+    slugIn.input.addEventListener('input', () => { d.slug = slugIn.input.value; });
     const desc = makeInput('Description', d.description || '');
     desc.input.addEventListener('input', () => { d.description = desc.input.value; });
     form.appendChild(nm.wrap);
+    form.appendChild(slugIn.wrap);
     form.appendChild(desc.wrap);
 
     const tokens = [
@@ -2182,6 +2185,24 @@
       updateLiveThemePreview();
     });
     form.appendChild(wrapLabel('Heading Typography', fontSel));
+    const bodyFontSel = makeSelect([
+      ['DM Sans', 'DM Sans'],
+      ['Arial', 'Arial'],
+      ['Georgia', 'Georgia']
+    ], (d.typography && d.typography.body_font) || 'DM Sans', v => {
+      d.typography = Object.assign({}, d.typography, { body_font: v });
+      updateLiveThemePreview();
+    });
+    const monoFontSel = makeSelect([
+      ['JetBrains Mono', 'JetBrains Mono'],
+      ['Courier New', 'Courier New'],
+      ['monospace', 'System Monospace']
+    ], (d.typography && d.typography.mono_font) || 'JetBrains Mono', v => {
+      d.typography = Object.assign({}, d.typography, { mono_font: v });
+      updateLiveThemePreview();
+    });
+    form.appendChild(wrapLabel('Body Typography', bodyFontSel));
+    form.appendChild(wrapLabel('Monospace Typography', monoFontSel));
 
     const radSel = makeSelect([
       ['0px', '0px (Sharp Architectural)'],
@@ -2199,6 +2220,12 @@
       updateLiveThemePreview();
     });
     form.appendChild(wrapLabel('Background Artwork', bgSel));
+    const publishedIconSets = st.iconSets.filter(set => set.status === 'published');
+    const iconSetSel = makeSelect([['', 'Default Game Icons']].concat(publishedIconSets.map(set => [set.id, set.name])), d.icon_set_id || '', v => {
+      d.icon_set_id = v;
+      updateLiveThemePreview();
+    });
+    form.appendChild(wrapLabel('Associated Published Icon Set', iconSetSel));
 
     const actions = el('div', 'vcs-btn-row');
     const saveDraftBtn = el('button', 'btn sm', 'Save Draft');
@@ -2225,6 +2252,11 @@
       arcBtn.type = 'button';
       arcBtn.addEventListener('click', () => saveThemeDraft('archived'));
       actions.appendChild(arcBtn);
+    } else {
+      const restoreBtn = el('button', 'btn sm', 'Restore as Draft');
+      restoreBtn.type = 'button';
+      restoreBtn.addEventListener('click', () => saveThemeDraft('draft'));
+      actions.appendChild(restoreBtn);
     }
     form.appendChild(actions);
     split.appendChild(form);
