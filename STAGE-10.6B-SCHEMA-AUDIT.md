@@ -53,3 +53,8 @@ The live game writes `player_progress` rows with `user_id`, `kind`, `puzzle_date
 ## Decision
 
 **Static compatibility review: no confirmed column/signature mismatch found.** This is not database certification. Keep the migration unexecuted until a backup and a safe test database are available, then run it there and test all three permission levels before considering production.
+
+
+## Published registry visibility
+
+The public registry only exposes assets with status = published and visibility set to public or shop_only. Stage 10.6B publication checks now apply the same rule to theme backgrounds/decorations, icon mappings, collection covers/members, and available shop artwork. The registry function also filters private or unpublished theme/icon references defensively.
