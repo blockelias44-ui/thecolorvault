@@ -105,3 +105,8 @@ These remain static/code-review checks only. The SQL has not been run against Po
 ## Database compatibility audit
 
 Added [STAGE-10.6B-SCHEMA-AUDIT.md](./STAGE-10.6B-SCHEMA-AUDIT.md). Static review found no confirmed Stage 10.5 Studio or Stage 10 Shop column/signature mismatch. The daily-progress filters match the actual game serializer and sync row shape. The Stage 9 SQL definition is not tracked in the repository, and no PostgreSQL/Supabase execution, RLS test, or browser test has been performed. The migration remains review-only and must not be run against production yet.
+
+
+## Automated static validation
+
+Added a dependency-free Node.js smoke-test script at `scripts/validate-stage-10-6b.mjs` and a GitHub Actions workflow at `.github/workflows/stage-10-6b-validation.yml`. The workflow was registered and its first push run was created. Its latest observed state is recorded separately; do not treat a queued run as a pass. The checks are intentionally static and do not execute SQL or deploy the game.
