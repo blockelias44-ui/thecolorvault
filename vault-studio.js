@@ -419,19 +419,16 @@
     { id: 'settings',      label: 'Settings' }
   ];
 
+  // Only list targets that the current live game renderer actually applies.
+  // Conceptual/future screens are intentionally excluded until real DOM targets exist.
   const BG_CATEGORIES = [
     ['bg:main_app', 'Main Application'],
-    ['bg:main_menu', 'Main Menu'],
     ['bg:daily_puzzle', 'Daily Puzzle'],
     ['bg:game_board', 'Game Board'],
     ['bg:statistics', 'Statistics'],
     ['bg:archive', 'Archive'],
     ['bg:profile', 'Profile'],
-    ['bg:vault_shop', 'Vault Shop'],
-    ['bg:loading', 'Loading Screens'],
-    ['future:vault_lab', 'Future: Vault Lab'],
-    ['future:vault_network', 'Future: Vault Network'],
-    ['bg:special_event', 'Special Events']
+    ['bg:vault_shop', 'Vault Shop']
   ];
 
   const ICON_CATEGORIES = [
@@ -1839,6 +1836,16 @@
       pub.type = 'button';
       pub.addEventListener('click', () => publishAsset(asset.id));
       actRow.appendChild(pub);
+    } else {
+      const unpub = el('button', 'btn sm', 'Unpublish');
+      unpub.type = 'button';
+      unpub.addEventListener('click', async () => {
+        const ok = await studioConfirm('Unpublish Asset', 'Remove this asset from the public registry? Its record and version history will be preserved.', 'Unpublish', false);
+        if (!ok) return;
+        await updateAssetMeta(asset.id, { status: 'draft', visibility: 'private', published_at: null });
+        await logActivity('unpublish', 'asset', asset.id, 'Unpublished asset "' + asset.name + '"');
+      });
+      actRow.appendChild(unpub);
     }
     const dup = el('button', 'btn sm', 'Duplicate');
     dup.type = 'button';
@@ -1858,7 +1865,10 @@
     } else {
       const rst = el('button', 'btn sm', 'Restore to Draft');
       rst.type = 'button';
-      rst.addEventListener('click', () => updateAssetMeta(asset.id, { status: 'draft' }));
+      rst.addEventListener('click', async () => {
+        await updateAssetMeta(asset.id, { status: 'draft', visibility: 'private', published_at: null });
+        await logActivity('restore', 'asset', asset.id, 'Restored asset "' + asset.name + '" as an unpublished draft');
+      });
       actRow.appendChild(rst);
     }
 
@@ -2775,13 +2785,12 @@
   function renderPreviewStudio(body) {
     const controls = el('div', 'vcs-filter-bar');
     const locSel = makeSelect([
-      ['main_menu', '1. Main Menu'],
-      ['daily_puzzle', '2. Daily Puzzle'],
-      ['game_board', '3. Game Board'],
-      ['statistics', '4. Statistics'],
-      ['archive', '5. Archive'],
-      ['profile', '6. Profile'],
-      ['vault_shop', '7. Vault Shop']
+      ['daily_puzzle', 'Daily Puzzle'],
+      ['game_board', 'Game Board'],
+      ['statistics', 'Statistics'],
+      ['archive', 'Archive'],
+      ['profile', 'Profile'],
+      ['vault_shop', 'Vault Shop']
     ], st.pvLocation, v => { st.pvLocation = v; renderStudio(); });
 
     const vpSel = makeSelect([
@@ -2798,6 +2807,11 @@
 
     [locSel, vpSel, thSel, bgSel, icSel, colSel, shpSel].forEach(c => controls.appendChild(c));
     body.appendChild(controls);
+
+    const previewNotice = el('p', 'vcs-desc', 'Isolated visual preview using Studio records. It does not modify the live game and is not a pixel-perfect live-game simulation. Only the background targets listed here and in Background Manager are connected to the current renderer.');
+    previewNotice.style.padding = '10px 12px';
+    previewNotice.style.border = '1px solid var(--border)';
+    body.appendChild(previewNotice);
 
     const frame = el('div', 'vcs-pv-frame vp-' + st.pvViewport);
     const th = st.themes.find(t => t.id === st.pvThemeId);
@@ -2862,13 +2876,41 @@
         '</div>';
     } else if (st.pvLocation === 'vault_shop') {
       const shopIt = st.shopItems.find(i => i.id === st.pvShopId) || st.shopItems[0];
-      viewBox.innerHTML =
-        '<div style="max-width:360px;margin:0 auto;border:var(--hair);background:var(--surface);padding:20px;text-align:left">' +
-          '<span class="cat">' + (shopIt ? shopIt.category.toUpperCase() : 'COSMETIC') + '</span>' +
-          '<h3 style="font-family:var(--font-serif);font-weight:400;font-size:22px;margin:6px 0">' + (shopIt ? shopIt.name : 'Vault Cosmetic') + '</h3>' +
-          '<p style="font-size:12.5px;color:var(--ink-secondary);margin-bottom:14px">' + (shopIt ? shopIt.description : 'Cosmetic preview.') + '</p>' +
-          '<div style="display:flex;justify-content:space-between;align-items:center"><span class="price">' + (shopIt ? shopIt.price + ' CREDITS' : '60 CREDITS') + '</span><button type="button" class="btn primary sm">Equip / Buy</button></div>' +
-        '</div>';
+      const product = el('div', 'vcs-panel');
+      product.style.maxWidth = '420px';
+      product.style.margin = '0 auto';
+      product.style.textAlign = 'left';
+      if (shopIt) {
+        product.appendChild(el('span', 'cat', String(shopIt.category || 'cosmetic').toUpperCase()));
+        product.appendChild(el('h3', 'vcs-sec-h', shopIt.name || 'Untitled Listing'));
+        product.appendChild(el('p', 'vcs-desc', shopIt.description || 'No description supplied.'));
+        const linkedAsset = st.assets.find(a => a.id === shopIt.asset_id);
+        if (linkedAsset && linkedAsset.public_url) {
+          const artwork = document.createElement('img');
+          artwork.src = linkedAsset.public_url;
+          artwork.alt = linkedAsset.name;
+          artwork.loading = 'lazy';
+          artwork.style.cssText = 'display:block;width:100%;max-height:220px;object-fit:contain;margin:12px 0;border:1px solid var(--border)';
+          product.appendChild(artwork);
+        } else if (shopIt.theme_id) {
+          const linkedTheme = st.themes.find(t => t.id === shopIt.theme_id);
+          if (linkedTheme) {
+            const themeSample = el('div', 'vcs-theme-stage');
+            themeSample.style.margin = '12px 0';
+            themeSample.appendChild(el('strong', null, linkedTheme.name));
+            themeSample.appendChild(el('p', 'vcs-meta', 'Representative theme palette preview'));
+            VaultAssets.applyThemeVariables(themeSample, linkedTheme);
+            product.appendChild(themeSample);
+          }
+        }
+        const priceRow = el('div', 'vcs-btn-row');
+        priceRow.appendChild(el('span', 'price', Number(shopIt.price) === 0 ? 'FREE' : Number(shopIt.price) + ' CREDITS'));
+        priceRow.appendChild(el('span', 'vcs-meta', shopIt.available && !shopIt.archived ? 'Available' : 'Not available to players'));
+        product.appendChild(priceRow);
+      } else {
+        product.appendChild(el('p', 'vcs-muted', 'Select a shop listing to preview it.'));
+      }
+      viewBox.appendChild(product);
     }
 
     inner.appendChild(viewBox);
