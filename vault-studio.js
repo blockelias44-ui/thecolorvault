@@ -465,6 +465,9 @@
     loading: false,
     busy: false,
     banner: null,
+    uploadProgress: null,
+    uploadXhr: null,
+    uploadCancelled: false,
     assets: [],
     versions: [],
     themes: [],
@@ -544,21 +547,32 @@
     return json;
   }
 
-  async function storageUpload(bucket, path, blob, contentType) {
+  async function storageUpload(bucket, path, blob, contentType, onProgress) {
     const headers = authHeaders({
       'Content-Type': contentType,
       'x-upsert': 'true'
     });
     const encodedPath = path.split('/').map(encodeURIComponent).join('/');
-    const res = await fetch(baseUrl() + '/storage/v1/object/' + encodeURIComponent(bucket) + '/' + encodedPath, {
-      method: 'POST',
-      headers,
-      body: blob
+    const url = baseUrl() + '/storage/v1/object/' + encodeURIComponent(bucket) + '/' + encodedPath;
+    await new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      st.uploadXhr = xhr;
+      xhr.open('POST', url, true);
+      Object.keys(headers).forEach(key => xhr.setRequestHeader(key, headers[key]));
+      xhr.upload.addEventListener('progress', event => {
+        if (typeof onProgress === 'function' && event.lengthComputable) {
+          onProgress(Math.max(0, Math.min(100, Math.round(event.loaded / event.total * 100))));
+        }
+      });
+      xhr.onload = () => {
+        st.uploadXhr = null;
+        if (xhr.status >= 200 && xhr.status < 300) resolve();
+        else reject(new Error('Storage upload failed (' + xhr.status + '): ' + (xhr.responseText || 'Unknown storage error.')));
+      };
+      xhr.onerror = () => { st.uploadXhr = null; reject(new Error('Storage upload network error.')); };
+      xhr.onabort = () => { st.uploadXhr = null; reject(new Error('Upload cancelled.')); };
+      xhr.send(blob);
     });
-    if (!res.ok) {
-      const t = await res.text();
-      throw new Error('Storage upload failed: ' + t);
-    }
     if (bucket === 'vault-assets-public') {
       return baseUrl() + '/storage/v1/object/public/' + bucket + '/' + encodedPath;
     }
@@ -741,8 +755,10 @@
 
   async function uploadFiles(fileList, domain, defaultCat) {
     const files = Array.from(fileList || []);
-    if (!files.length) return;
+    if (!files.length || st.busy) return;
     st.busy = true;
+    st.uploadCancelled = false;
+    st.uploadProgress = { fileName: 'Preparing upload…', index: 0, total: files.length, percent: 0 };
     st.banner = null;
     renderStudio();
     const sess = deps.getSession ? deps.getSession() : null;
@@ -766,8 +782,17 @@
         stagedPath = storagePath;
         stagedAssetId = assetId;
 
-        await storageUpload(bucket, storagePath, clean.blob, clean.mime);
+        st.uploadProgress = { fileName: file.name, index: okCount + errors.length + 1, total: files.length, percent: 0 };
+        const progressCallback = percent => {
+          if (st.uploadProgress) st.uploadProgress.percent = percent;
+          const fill = document.getElementById('vcsUploadProgressFill');
+          const label = document.getElementById('vcsUploadProgressText');
+          if (fill) fill.style.width = percent + '%';
+          if (label) label.textContent = 'Uploading ' + file.name + ' · ' + percent + '%';
+        };
+        await storageUpload(bucket, storagePath, clean.blob, clean.mime, progressCallback);
         storageObjectCreated = true;
+        if (st.uploadCancelled) throw new Error('Upload cancelled by administrator.');
 
         const row = {
           id: assetId,
@@ -823,13 +848,16 @@
           try { await api('/rest/v1/studio_assets?id=eq.' + encodeURIComponent(stagedAssetId), { method: 'DELETE' }); } catch (cleanupError) {}
         }
         if (storageObjectCreated && stagedBucket && stagedPath) {
-          await storageDelete(stagedBucket, stagedPath);
+          try { await storageDelete(stagedBucket, stagedPath); } catch (cleanupError) {}
         }
         errors.push(file.name + ': ' + e.message);
+        if (st.uploadCancelled) break;
       }
     }
 
     st.busy = false;
+    st.uploadProgress = null;
+    st.uploadXhr = null;
     await loadAllStudioData();
     if (errors.length && okCount) {
       flash('err', 'Uploaded ' + okCount + ' file(s), with errors: ' + errors.join(' | '));
@@ -1591,6 +1619,31 @@
     });
     upPanel.appendChild(drop);
     upPanel.appendChild(input);
+    if (st.uploadProgress) {
+      const progressWrap = el('div', 'vcs-sub-box');
+      const progressText = el('span', 'vcs-meta', 'Preparing ' + st.uploadProgress.fileName);
+      progressText.id = 'vcsUploadProgressText';
+      const track = el('div');
+      track.style.cssText = 'height:6px;background:var(--surface-raised);border:1px solid var(--border);overflow:hidden;margin:8px 0';
+      const fill = el('div');
+      fill.id = 'vcsUploadProgressFill';
+      fill.style.cssText = 'height:100%;width:' + (st.uploadProgress.percent || 0) + '%;background:var(--accent);transition:width .12s linear';
+      track.appendChild(fill);
+      progressWrap.appendChild(progressText);
+      progressWrap.appendChild(track);
+      const cancel = el('button', 'btn sm danger', 'Cancel Upload');
+      cancel.type = 'button';
+      cancel.addEventListener('click', () => {
+        st.uploadCancelled = true;
+        if (st.uploadXhr) st.uploadXhr.abort();
+        else {
+          const label = document.getElementById('vcsUploadProgressText');
+          if (label) label.textContent = 'Cancelling after the current operation…';
+        }
+      });
+      progressWrap.appendChild(cancel);
+      upPanel.appendChild(progressWrap);
+    }
     body.appendChild(upPanel);
 
     const bar = el('div', 'vcs-filter-bar');
