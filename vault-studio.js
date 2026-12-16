@@ -489,6 +489,10 @@
     filterStatus: 'all',
     filterType: 'all',
     filterCategory: 'all',
+    filterAssignment: 'all',
+    assetView: 'grid',
+    assetPage: 1,
+    assetPageSize: 24,
     sortBy: 'updated_desc',
     selectedAssetId: null,
     selectedIconSetId: null,
@@ -1585,12 +1589,27 @@
     q.addEventListener('input', () => { st.search = q.value; renderStudio(); });
     bar.appendChild(q);
 
-    const stSel = makeSelect([['all','All Statuses'],['draft','Draft'],['published','Published'],['archived','Archived']], st.filterStatus, v => { st.filterStatus = v; renderStudio(); });
-    const tpSel = makeSelect([['all','All Formats'],['svg','SVG'],['png','PNG'],['jpg','JPG'],['jpeg','JPEG'],['webp','WebP']], st.filterType, v => { st.filterType = v; renderStudio(); });
-    const srSel = makeSelect([['updated_desc','Last Modified'],['created_desc','Upload Date'],['name_asc','Name (A–Z)']], st.sortBy, v => { st.sortBy = v; renderStudio(); });
+    const stSel = makeSelect([['all','All Statuses'],['draft','Draft'],['published','Published'],['archived','Archived']], st.filterStatus, v => { st.filterStatus = v; st.assetPage = 1; renderStudio(); });
+    const tpSel = makeSelect([['all','All Formats'],['svg','SVG'],['png','PNG'],['jpg','JPG'],['jpeg','JPEG'],['webp','WebP']], st.filterType, v => { st.filterType = v; st.assetPage = 1; renderStudio(); });
+    const categoryOptions = Array.from(new Set(st.assets
+      .filter(a => domainFilter === 'library' || (domainFilter === 'illustration' ? ['illustration','texture'].includes(a.domain) : a.domain === domainFilter))
+      .map(a => a.category).filter(Boolean))).sort();
+    const catSel = makeSelect([['all','All Categories']].concat(categoryOptions.map(c => [c,c])), st.filterCategory, v => { st.filterCategory = v; st.assetPage = 1; renderStudio(); });
+    const assignmentSel = makeSelect([['all','All Assignments'],['assigned','Assigned'],['unassigned','Unassigned']], st.filterAssignment, v => { st.filterAssignment = v; st.assetPage = 1; renderStudio(); });
+    const srSel = makeSelect([
+      ['updated_desc','Last Modified'],
+      ['created_desc','Upload Date'],
+      ['name_asc','Name (A–Z)'],
+      ['category_asc','Category (A–Z)'],
+      ['status_asc','Status']
+    ], st.sortBy, v => { st.sortBy = v; st.assetPage = 1; renderStudio(); });
+    const viewSel = makeSelect([['grid','Grid View'],['list','List View']], st.assetView, v => { st.assetView = v; renderStudio(); });
     bar.appendChild(stSel);
     bar.appendChild(tpSel);
+    bar.appendChild(catSel);
+    bar.appendChild(assignmentSel);
     bar.appendChild(srSel);
+    bar.appendChild(viewSel);
     body.appendChild(bar);
 
     let list = st.assets.filter(a => {
@@ -1599,6 +1618,9 @@
       if (domainFilter === 'icon' && a.domain !== 'icon') return false;
       if (st.filterStatus !== 'all' && a.status !== st.filterStatus) return false;
       if (st.filterType !== 'all' && a.file_type !== st.filterType) return false;
+      if (st.filterCategory !== 'all' && a.category !== st.filterCategory) return false;
+      if (st.filterAssignment === 'assigned' && !a.assignment_target) return false;
+      if (st.filterAssignment === 'unassigned' && a.assignment_target) return false;
       if (st.search) {
         const s = st.search.toLowerCase();
         const hay = (a.name + ' ' + a.id + ' ' + (a.tags || []).join(' ')).toLowerCase();
@@ -1610,20 +1632,38 @@
     list.sort((a, b) => {
       if (st.sortBy === 'name_asc') return a.name.localeCompare(b.name);
       if (st.sortBy === 'created_desc') return String(b.created_at).localeCompare(String(a.created_at));
+      if (st.sortBy === 'category_asc') return String(a.category || '').localeCompare(String(b.category || ''));
+      if (st.sortBy === 'status_asc') return String(a.status || '').localeCompare(String(b.status || ''));
       return String(b.updated_at).localeCompare(String(a.updated_at));
     });
 
+    const totalPages = Math.max(1, Math.ceil(list.length / st.assetPageSize));
+    st.assetPage = Math.min(Math.max(1, st.assetPage || 1), totalPages);
+    const pageStart = (st.assetPage - 1) * st.assetPageSize;
+    const visibleAssets = list.slice(pageStart, pageStart + st.assetPageSize);
+
+    const listMeta = el('div', 'vcs-meta');
+    listMeta.style.margin = '0 0 10px';
+    listMeta.textContent = list.length + ' asset(s) · Page ' + st.assetPage + ' of ' + totalPages;
+    body.appendChild(listMeta);
+
     const split = el('div', 'vcs-split');
     const gridWrap = el('div', 'vcs-asset-grid');
+    if (st.assetView === 'list') {
+      gridWrap.style.display = 'flex';
+      gridWrap.style.flexDirection = 'column';
+      gridWrap.style.gap = '8px';
+    }
     if (!list.length) {
       gridWrap.appendChild(el('p', 'vcs-muted', 'No assets match the current filters.'));
     } else {
-      list.forEach(a => {
+      visibleAssets.forEach(a => {
         const card = el('button', 'vcs-asset-card' + (st.selectedAssetId === a.id ? ' sel' : ''));
         card.type = 'button';
         card.addEventListener('click', () => { st.selectedAssetId = a.id; renderStudio(); });
 
         const thumb = el('div', 'vcs-thumb');
+        thumb.style.flex = '0 0 ' + (st.assetView === 'list' ? '72px' : 'auto');
         if (a.public_url) {
           const img = document.createElement('img');
           img.src = a.public_url;
@@ -1636,16 +1676,42 @@
         card.appendChild(thumb);
 
         const meta = el('div', 'vcs-card-meta');
+        meta.style.flex = '1';
         meta.appendChild(el('strong', null, a.name));
         const sub = el('div', 'vcs-card-sub');
         sub.appendChild(el('span', 'vcs-meta', a.file_type.toUpperCase() + ' · ' + formatBytes(a.file_size)));
         sub.appendChild(statusBadge(a.status));
         meta.appendChild(sub);
+        const detail = el('div', 'vcs-meta');
+        detail.textContent = a.id + ' · ' + (a.category || 'Uncategorized') + ' · ' + (a.assignment_target || 'Unassigned') + ' · Updated ' + formatDateShort(a.updated_at);
+        meta.appendChild(detail);
         card.appendChild(meta);
+        if (st.assetView === 'list') {
+          card.style.display = 'flex';
+          card.style.alignItems = 'center';
+          card.style.gap = '14px';
+          card.style.width = '100%';
+          card.style.textAlign = 'left';
+        }
         gridWrap.appendChild(card);
       });
     }
     split.appendChild(gridWrap);
+
+    const pager = el('div', 'vcs-btn-row');
+    pager.style.marginTop = '12px';
+    const prev = el('button', 'btn sm', 'Previous');
+    prev.type = 'button';
+    prev.disabled = st.assetPage <= 1;
+    prev.addEventListener('click', () => { st.assetPage = Math.max(1, st.assetPage - 1); renderStudio(); });
+    const next = el('button', 'btn sm', 'Next');
+    next.type = 'button';
+    next.disabled = st.assetPage >= totalPages;
+    next.addEventListener('click', () => { st.assetPage = Math.min(totalPages, st.assetPage + 1); renderStudio(); });
+    pager.appendChild(prev);
+    pager.appendChild(el('span', 'vcs-meta', 'Showing ' + (list.length ? pageStart + 1 : 0) + '–' + Math.min(pageStart + st.assetPageSize, list.length) + ' of ' + list.length));
+    pager.appendChild(next);
+    body.appendChild(pager);
 
     const sel = st.assets.find(a => a.id === st.selectedAssetId) || list[0] || null;
     if (sel) {
