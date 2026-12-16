@@ -592,12 +592,17 @@
   async function storageDelete(bucket, path) {
     if (!bucket || !path) return;
     const encodedPath = path.split('/').map(encodeURIComponent).join('/');
-    try {
-      await fetch(baseUrl() + '/storage/v1/object/' + encodeURIComponent(bucket) + '/' + encodedPath, {
-        method: 'DELETE',
-        headers: authHeaders()
-      });
-    } catch (e) {}
+    const response = await fetch(baseUrl() + '/storage/v1/object/' + encodeURIComponent(bucket) + '/' + encodedPath, {
+      method: 'DELETE',
+      headers: authHeaders()
+    });
+    // Treat an already-missing object as cleaned up, but surface permission,
+    // authentication, and server failures to the lifecycle operation.
+    if (!response.ok && response.status !== 404) {
+      let detail = '';
+      try { detail = await response.text(); } catch (e) {}
+      throw new Error('Storage deletion failed (' + response.status + ')' + (detail ? ': ' + detail : '.'));
+    }
   }
 
   const signedUrlCache = new Map();
@@ -1075,12 +1080,15 @@
       published_at: null
     });
 
+    let assetPointerUpdated = false;
+    let versionPointerUpdated = false;
     try {
       await api('/rest/v1/studio_assets?id=eq.' + encodeURIComponent(asset.id), {
         method: 'PATCH',
         headers: { Prefer: 'return=minimal' },
         body: assetPatch
       });
+      assetPointerUpdated = true;
 
       if (currentVersion.storage_bucket !== 'vault-assets-private') {
         await api('/rest/v1/studio_asset_versions?id=eq.' + encodeURIComponent(currentVersion.id), {
@@ -1088,29 +1096,52 @@
           headers: { Prefer: 'return=minimal' },
           body: { storage_bucket: 'vault-assets-private', storage_path: privatePath, public_url: null }
         });
+        versionPointerUpdated = true;
       }
 
       if (asset.storage_bucket === 'vault-assets-public' && asset.storage_path) {
         await storageDelete('vault-assets-public', asset.storage_path);
       }
     } catch (e) {
-      // If the version-history update failed, put the asset pointer back before cleaning
-      // the private copy so the published record does not point at a missing object.
-      try {
-        await api('/rest/v1/studio_assets?id=eq.' + encodeURIComponent(asset.id), {
-          method: 'PATCH',
-          headers: { Prefer: 'return=minimal' },
-          body: {
-            storage_bucket: asset.storage_bucket,
-            storage_path: asset.storage_path,
-            public_url: asset.public_url,
-            status: asset.status,
-            visibility: asset.visibility,
-            published_at: asset.published_at
-          }
-        });
-      } catch (rollbackError) {}
-      if (uploadedPrivateCopy) await storageDelete('vault-assets-private', privatePath);
+      // Restore both database pointers if removing the old public object fails or
+      // the version-history update cannot be completed.
+      const rollbackErrors = [];
+      if (versionPointerUpdated) {
+        try {
+          await api('/rest/v1/studio_asset_versions?id=eq.' + encodeURIComponent(currentVersion.id), {
+            method: 'PATCH',
+            headers: { Prefer: 'return=minimal' },
+            body: {
+              storage_bucket: currentVersion.storage_bucket,
+              storage_path: currentVersion.storage_path,
+              public_url: currentVersion.public_url || null
+            }
+          });
+        } catch (rollbackError) { rollbackErrors.push('version history: ' + rollbackError.message); }
+      }
+      if (assetPointerUpdated) {
+        try {
+          await api('/rest/v1/studio_assets?id=eq.' + encodeURIComponent(asset.id), {
+            method: 'PATCH',
+            headers: { Prefer: 'return=minimal' },
+            body: {
+              storage_bucket: asset.storage_bucket,
+              storage_path: asset.storage_path,
+              public_url: asset.public_url,
+              status: asset.status,
+              visibility: asset.visibility,
+              published_at: asset.published_at
+            }
+          });
+        } catch (rollbackError) { rollbackErrors.push('asset record: ' + rollbackError.message); }
+      }
+      if (uploadedPrivateCopy) {
+        try { await storageDelete('vault-assets-private', privatePath); }
+        catch (cleanupError) { rollbackErrors.push('private copy cleanup: ' + cleanupError.message); }
+      }
+      if (rollbackErrors.length) {
+        throw new Error(e.message + ' Rollback needs attention (' + rollbackErrors.join('; ') + ').');
+      }
       throw e;
     }
     return Object.assign({}, asset, {
@@ -1358,8 +1389,10 @@
       if (mode === 'delete') {
         // Clean up storage objects for current + historical versions before deleting DB record
         const vers = st.versions.filter(v => v.asset_id === assetId);
-        const targets = [{ bucket: asset.storage_bucket, path: asset.storage_path }].concat(
-          vers.map(v => ({ bucket: v.storage_bucket, path: v.storage_path }))
+        // Remove historical objects first and the current object last. If a
+        // historical cleanup fails, the current asset remains intact.
+        const targets = vers.map(v => ({ bucket: v.storage_bucket, path: v.storage_path })).concat(
+          [{ bucket: asset.storage_bucket, path: asset.storage_path }]
         );
         const seen = new Set();
         for (const t of targets) {
@@ -1465,7 +1498,7 @@
         try { await api('/rest/v1/studio_assets?id=eq.' + encodeURIComponent(copiedAssetId), { method: 'DELETE' }); } catch (cleanupError) {}
       }
       if (copiedObjectCreated && copiedBucket && copiedPath) {
-        await storageDelete(copiedBucket, copiedPath);
+        try { await storageDelete(copiedBucket, copiedPath); } catch (cleanupError) {}
       }
       st.busy = false;
       flash('err', 'Duplicate failed: ' + e.message);
