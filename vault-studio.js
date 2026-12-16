@@ -739,13 +739,23 @@
     const errors = [];
 
     for (const file of files) {
+      let stagedBucket = null;
+      let stagedPath = null;
+      let stagedAssetId = null;
+      let assetRowCreated = false;
+      let storageObjectCreated = false;
       try {
         const clean = await validateAndPrepareFile(file, st.settings);
         const baseName = file.name.replace(/\.[^.]+$/, '');
         const assetId = makeId(domain === 'library' ? 'ast' : domain.slice(0, 3), baseName);
         const storagePath = domain + '/' + assetId + '/v1.' + clean.ext;
         const bucket = 'vault-assets-private';
+        stagedBucket = bucket;
+        stagedPath = storagePath;
+        stagedAssetId = assetId;
+
         await storageUpload(bucket, storagePath, clean.blob, clean.mime);
+        storageObjectCreated = true;
 
         const row = {
           id: assetId,
@@ -773,6 +783,7 @@
           headers: { Prefer: 'return=minimal' },
           body: row
         });
+        assetRowCreated = true;
 
         await api('/rest/v1/studio_asset_versions', {
           method: 'POST',
@@ -795,6 +806,13 @@
         st.selectedAssetId = assetId;
         okCount++;
       } catch (e) {
+        // Best-effort rollback prevents failed uploads leaving orphaned files or asset rows.
+        if (assetRowCreated && stagedAssetId) {
+          try { await api('/rest/v1/studio_assets?id=eq.' + encodeURIComponent(stagedAssetId), { method: 'DELETE' }); } catch (cleanupError) {}
+        }
+        if (storageObjectCreated && stagedBucket && stagedPath) {
+          await storageDelete(stagedBucket, stagedPath);
+        }
         errors.push(file.name + ': ' + e.message);
       }
     }
@@ -1007,11 +1025,23 @@
     st.themes.forEach(t => {
       if (t.bg_asset_id === assetId || t.decor_asset_id === assetId) refs.push('Theme: ' + t.name);
     });
+    st.iconSetItems.forEach(item => {
+      if (item.asset_id === assetId) {
+        const set = st.iconSets.find(s => s.id === item.set_id);
+        refs.push('Icon set: ' + (set ? set.name : item.set_id) + ' (' + item.slot_key + ')');
+      }
+    });
     st.shopItems.forEach(s => {
       if (s.asset_id === assetId) refs.push('Shop item: ' + s.name);
     });
     st.collections.forEach(c => {
       if (c.cover_asset_id === assetId) refs.push('Collection cover: ' + c.name);
+    });
+    st.collectionItems.forEach(item => {
+      if (item.item_type === 'asset' && item.ref_id === assetId) {
+        const collection = st.collections.find(c => c.id === item.collection_id);
+        refs.push('Collection: ' + (collection ? collection.name : item.collection_id));
+      }
     });
     return refs;
   }
@@ -1020,7 +1050,11 @@
     const asset = st.assets.find(a => a.id === assetId);
     if (!asset) return;
     const refs = assetReferences(assetId);
-    const warn = refs.length ? ' Warning: actively referenced by ' + refs.join(', ') + '.' : '';
+    if (mode === 'delete' && refs.length) {
+      flash('err', 'This asset is still referenced by ' + refs.join('; ') + '. Remove those links or archive the asset instead.');
+      return;
+    }
+    const warn = refs.length ? ' It is referenced by ' + refs.join(', ') + '.' : '';
     const ok = await studioConfirm(
       mode === 'delete' ? 'Delete Asset Permanently' : 'Archive Asset',
       mode === 'delete'
@@ -1073,8 +1107,28 @@
     if (!asset) return;
     st.busy = true;
     renderStudio();
+    let copiedBucket = null;
+    let copiedPath = null;
+    let copiedAssetId = null;
+    let copiedRowCreated = false;
+    let copiedObjectCreated = false;
     try {
       const newId = makeId(asset.domain === 'library' ? 'ast' : asset.domain.slice(0, 3), asset.name + '-copy');
+      const sourceUrl = await storageSignedUrl(asset.storage_bucket, asset.storage_path);
+      if (!sourceUrl) throw new Error('The original asset file is unavailable.');
+      const response = await fetch(sourceUrl);
+      if (!response.ok) throw new Error('Could not read the original asset file.');
+      const blob = await response.blob();
+      if (!blob.size) throw new Error('The original asset file is empty.');
+
+      const bucket = 'vault-assets-private';
+      const path = asset.domain + '/' + newId + '/v1.' + asset.file_type;
+      copiedBucket = bucket;
+      copiedPath = path;
+      copiedAssetId = newId;
+      await storageUpload(bucket, path, blob, asset.mime_type);
+      copiedObjectCreated = true;
+
       await api('/rest/v1/studio_assets', {
         method: 'POST',
         headers: { Prefer: 'return=minimal' },
@@ -1086,23 +1140,49 @@
           category: asset.category,
           file_type: asset.file_type,
           mime_type: asset.mime_type,
-          file_size: asset.file_size,
-          storage_bucket: asset.storage_bucket,
-          storage_path: asset.storage_path,
-          public_url: asset.public_url,
+          file_size: blob.size,
+          storage_bucket: bucket,
+          storage_path: path,
+          public_url: null,
           status: 'draft',
           visibility: 'private',
+          assignment_target: null,
           behavior_config: asset.behavior_config || {},
           tags: asset.tags || [],
           current_version: 1
         }
       });
-      await logActivity('duplicate', 'asset', newId, 'Duplicated "' + asset.name + '"');
+      copiedRowCreated = true;
+
+      await api('/rest/v1/studio_asset_versions', {
+        method: 'POST',
+        headers: { Prefer: 'return=minimal' },
+        body: {
+          asset_id: newId,
+          version_number: 1,
+          storage_bucket: bucket,
+          storage_path: path,
+          public_url: null,
+          file_type: asset.file_type,
+          mime_type: asset.mime_type,
+          file_size: blob.size,
+          change_note: 'Created as an independent copy of ' + asset.id,
+          created_by: (deps.getSession && deps.getSession() && deps.getSession().user) ? deps.getSession().user.id : null
+        }
+      });
+
+      await logActivity('duplicate', 'asset', newId, 'Created an independent copy of "' + asset.name + '"');
       st.selectedAssetId = newId;
       st.busy = false;
       await loadAllStudioData();
-      flash('ok', 'Duplicated as draft "' + asset.name + ' (Copy)".');
+      flash('ok', 'Created an independent draft copy of "' + asset.name + '".');
     } catch (e) {
+      if (copiedRowCreated && copiedAssetId) {
+        try { await api('/rest/v1/studio_assets?id=eq.' + encodeURIComponent(copiedAssetId), { method: 'DELETE' }); } catch (cleanupError) {}
+      }
+      if (copiedObjectCreated && copiedBucket && copiedPath) {
+        await storageDelete(copiedBucket, copiedPath);
+      }
       st.busy = false;
       flash('err', 'Duplicate failed: ' + e.message);
     }
@@ -1379,6 +1459,9 @@
     const illus = st.assets.filter(a => a.domain === 'illustration' || a.domain === 'texture').length;
     const totalBytes = st.assets.reduce((acc, a) => acc + (Number(a.file_size) || 0), 0);
 
+    const liveShop = st.shopItems.filter(item => !item.archived && item.available).length;
+    const unavailableShop = st.shopItems.filter(item => !item.archived && !item.available).length;
+    const archivedShop = st.shopItems.filter(item => !!item.archived).length;
     const kpis = [
       ['Total Assets', total],
       ['Published', published],
@@ -1386,10 +1469,13 @@
       ['Archived', archived],
       ['Backgrounds', bgs],
       ['Icons', icons],
+      ['Icon Sets', st.iconSets.length],
       ['Illustrations', illus],
       ['Themes', st.themes.length],
       ['Collections', st.collections.length],
-      ['Shop Listings', st.shopItems.length],
+      ['Live Shop Listings', liveShop],
+      ['Unavailable Listings', unavailableShop],
+      ['Archived Listings', archivedShop],
       ['Storage Used', formatBytes(totalBytes)]
     ];
 
@@ -1409,7 +1495,8 @@
       ['Upload Asset', () => { st.section = 'library'; renderStudio(); }],
       ['Create Theme', () => { st.themeDraft = defaultThemeDraft(); st.selectedThemeId = null; st.section = 'themes'; renderStudio(); }],
       ['Create Collection', () => { st.section = 'collections'; renderStudio(); }],
-      ['Open Shop Manager', () => { st.section = 'shop'; renderStudio(); }],
+      ['Add Shop Listing', () => { st.section = 'shop'; renderStudio(); }],
+      ['Manage Icon Sets', () => { st.section = 'icons'; renderStudio(); }],
       ['Open Preview Studio', () => { st.section = 'preview'; renderStudio(); }]
     ].forEach(([lbl, fn]) => {
       const b = el('button', 'btn sm', lbl);
