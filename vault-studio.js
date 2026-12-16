@@ -1579,8 +1579,12 @@
       flash('err', 'Invalid colour value for "' + invalidPalette[0] + '". Use a six-digit hexadecimal colour.');
       return;
     }
-    if (d.bg_asset_id && !st.assets.some(asset => asset.id === d.bg_asset_id && asset.domain === 'background' && asset.status === 'published')) {
-      flash('err', 'The selected theme background is missing or unpublished.');
+    if (d.bg_asset_id && !st.assets.some(asset => asset.id === d.bg_asset_id && asset.domain === 'background' && isRegistryVisibleAsset(asset))) {
+      flash('err', 'The selected theme background must be published and publicly available to the game.');
+      return;
+    }
+    if (d.decor_asset_id && !st.assets.some(asset => asset.id === d.decor_asset_id && isRegistryVisibleAsset(asset))) {
+      flash('err', 'The selected theme decoration must be published and publicly available to the game.');
       return;
     }
     if (d.icon_set_id && !st.iconSets.some(set => set.id === d.icon_set_id && set.status === 'published')) {
@@ -1643,6 +1647,10 @@
     if (cls) n.className = cls;
     if (text != null) n.textContent = text;
     return n;
+  }
+
+  function isRegistryVisibleAsset(asset) {
+    return !!asset && asset.status === 'published' && (asset.visibility === 'public' || asset.visibility === 'shop_only');
   }
 
   function formatBytes(b) {
@@ -2351,7 +2359,7 @@
           const mappings = st.iconSetItems.filter(item => item.set_id === activeSet.id);
           const invalid = mappings.filter(item => {
             const asset = st.assets.find(a => a.id === item.asset_id);
-            return !asset || asset.domain !== 'icon' || asset.status !== 'published';
+            return !asset || asset.domain !== 'icon' || !isRegistryVisibleAsset(asset);
           });
           if (invalid.length) {
             flash('err', 'Publish all mapped icon assets before publishing this set. Unmapped slots will use built-in defaults.');
@@ -2874,7 +2882,7 @@
           const invalidMembers = linkedItems.filter(item => {
             if (item.item_type === 'asset') {
               const asset = st.assets.find(a => a.id === item.ref_id);
-              return !asset || asset.status !== 'published';
+              return !isRegistryVisibleAsset(asset);
             }
             if (item.item_type === 'theme') {
               const theme = st.themes.find(t => t.id === item.ref_id);
@@ -2891,7 +2899,7 @@
             return true;
           });
           const cover = st.assets.find(a => a.id === cur.cover_asset_id);
-          if ((cur.cover_asset_id && (!cover || cover.status !== 'published')) || invalidMembers.length) {
+          if ((cur.cover_asset_id && !isRegistryVisibleAsset(cover)) || invalidMembers.length) {
             flash('err', 'Publish the collection cover and all linked assets, themes, icon sets and shop listings before publishing this collection.');
             return;
           }
@@ -3239,8 +3247,8 @@
         const linkedTheme = st.themes.find(t => t.id === themeSel.value);
         const linkedAsset = st.assets.find(a => a.id === assetSel.value);
         const willBeAvailable = !cur.archived && statusSel.value === 'published' && availSel.value === 'true';
-        if (willBeAvailable && linkedAsset && linkedAsset.status !== 'published') {
-          flash('err', 'Publish the linked artwork asset before making this shop listing available.');
+        if (willBeAvailable && linkedAsset && !isRegistryVisibleAsset(linkedAsset)) {
+          flash('err', 'The linked artwork must be published and publicly available before this shop listing can be made available.');
           return;
         }
         if (willBeAvailable && themeSel.value && (!linkedTheme || linkedTheme.status !== 'published')) {
