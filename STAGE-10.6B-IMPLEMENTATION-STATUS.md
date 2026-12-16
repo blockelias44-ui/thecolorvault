@@ -120,4 +120,5 @@ Added a dependency-free Node.js smoke-test script at `scripts/validate-stage-10-
 - Studio publication now verifies linked assets are included in the public registry (published and public/shop_only) before publishing themes, icon sets, collections, or available shop listings.
 - The registry RPC now nulls unavailable theme background/icon-set references and excludes private or unpublished icon mappings.
 - Static validation asserts these checks. This protects the live game from published content that points to private storage assets.
+- Published collection shop-item members also respect availability start/end timestamps, matching the Studio's live-availability check.
 
