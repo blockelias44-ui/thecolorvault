@@ -1014,6 +1014,153 @@ body:before{
   .vault-scene{animation:none}.vault-scene svg{animation:none}
 }
 
+
+/* ===== Stage 10.9 — Game-world title screen + live-service presentation ===== */
+.game[data-scene="home"] main{
+  min-height:clamp(580px,calc(100svh - 150px),900px);
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"hero";
+  align-items:stretch;
+  padding-top:clamp(18px,3vh,36px);
+  padding-bottom:clamp(24px,4vh,48px);
+}
+.game[data-scene="home"] main>section:not([aria-label="Today"]),
+.game[data-scene="home"] main>div{display:none}
+.game[data-scene="home"] .vault-hero{
+  min-height:clamp(560px,calc(100svh - 190px),820px);
+  align-items:center;
+  padding:clamp(28px,6vw,84px);
+  border-color:color-mix(in srgb,var(--vault-gold) 42%,var(--border));
+  background:
+    radial-gradient(ellipse at 74% 46%,rgba(198,151,77,.18),transparent 30%),
+    radial-gradient(ellipse at 76% 54%,rgba(66,111,143,.16),transparent 48%),
+    linear-gradient(110deg,rgba(8,13,18,.98) 0%,rgba(13,20,27,.92) 48%,rgba(10,15,20,.72) 100%);
+  box-shadow:0 32px 100px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.07);
+}
+.game[data-scene="home"] .vault-hero:before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+    linear-gradient(115deg,transparent 0 48%,rgba(218,184,121,.07) 48.1%,transparent 48.5%),
+    repeating-linear-gradient(90deg,transparent 0 84px,rgba(218,184,121,.035) 85px,transparent 86px),
+    radial-gradient(ellipse at 50% 100%,rgba(210,172,105,.09),transparent 52%);
+  mask-image:linear-gradient(90deg,transparent,black 35%,black);
+}
+.game[data-scene="home"] .vault-hero:after{
+  z-index:0;background:
+    linear-gradient(90deg,rgba(5,9,13,.12),transparent 45%,rgba(5,9,13,.08)),
+    linear-gradient(0deg,rgba(4,7,10,.42),transparent 34%);
+}
+.game[data-scene="home"] .vault-hero-copy{max-width:min(62%,780px);z-index:3}
+.game[data-scene="home"] .vault-hero-eyebrow{font-size:9px;letter-spacing:.3em;margin-bottom:24px}
+.game[data-scene="home"] .vault-hero h1{
+  max-width:760px;font-size:clamp(48px,7.2vw,96px);line-height:.91;
+  letter-spacing:-.045em;margin:20px 0 18px;
+}
+.game[data-scene="home"] .vault-hero .meta{font-size:11px;letter-spacing:.17em}
+.game[data-scene="home"] .vault-hero .tagline{font-size:12px;letter-spacing:.22em}
+.game[data-scene="home"] .vault-hero .rules{max-width:560px;font-size:11px}
+.game[data-scene="home"] .vault-hero-status{margin-top:30px;font-size:9px;letter-spacing:.2em}
+.game[data-scene="home"] .vault-scene{
+  width:min(59%,760px);right:0;opacity:1;
+  filter:drop-shadow(0 20px 55px rgba(0,0,0,.48));
+}
+.game[data-scene="home"] .vault-scene svg{filter:drop-shadow(0 0 26px rgba(211,174,108,.14))}
+.game[data-scene="home"] .vault-scene-caption{right:7%;bottom:8%;font-size:8px}
+.vault-enter{
+  display:inline-flex;align-items:center;justify-content:center;gap:18px;
+  min-height:58px;margin-top:30px;padding:0 28px;
+  border:1px solid #e0bd7d;background:linear-gradient(135deg,#e1c38e,#b58a4d);
+  color:#17130d;font:600 10px/1 var(--font-sans);letter-spacing:.24em;
+  text-transform:uppercase;cursor:pointer;
+  box-shadow:0 12px 32px rgba(184,139,71,.2),inset 0 1px rgba(255,255,255,.55);
+  transition:transform 180ms ease,box-shadow 180ms ease,filter 180ms ease;
+}
+.vault-enter:after{content:"→";font:400 18px/1 var(--font-mono)}
+.vault-enter:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 18px 42px rgba(184,139,71,.3),inset 0 1px rgba(255,255,255,.6)}
+.vault-enter:active{transform:translateY(0)}
+.vault-home-foot{
+  display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:24px;
+  color:var(--ink-muted);font:500 8px/1.5 var(--font-mono);letter-spacing:.16em;
+}
+.vault-home-foot span{display:inline-flex;align-items:center;gap:8px}
+.vault-home-foot i{width:5px;height:5px;border-radius:50%;background:var(--vault-gold);box-shadow:0 0 10px rgba(218,184,121,.5)}
+.game[data-scene="play"] .vault-hero{min-height:178px;padding:22px 28px}
+.game[data-scene="play"] .vault-hero-copy{max-width:66%}
+.game[data-scene="play"] .vault-hero h1{font-size:clamp(28px,3.8vw,46px);margin:7px 0}
+.game[data-scene="play"] .vault-hero-eyebrow{margin-bottom:8px}
+.game[data-scene="play"] .vault-hero-status{margin-top:10px}
+.game[data-scene="play"] .vault-scene{width:min(28%,330px);opacity:.62}
+.game[data-scene="play"] .vault-enter,.game[data-scene="play"] .vault-home-foot{display:none}
+.game[data-scene="play"] #navHome{color:var(--vault-amber);border-bottom-color:var(--vault-amber)}
+#navHome{font-size:9px;letter-spacing:.15em}
+#navHome:before{content:"⌂";font-size:14px;margin-right:6px;vertical-align:-1px}
+.site-header nav button{transition:color 160ms ease,border-color 160ms ease,text-shadow 160ms ease}
+.site-header nav button:hover{ text-shadow:0 0 16px color-mix(in srgb,var(--vault-gold) 38%,transparent) }
+#dShop[open],#dPass[open],#dItem[open]{
+  animation:vaultModalIn 240ms cubic-bezier(.2,0,0,1) both;
+  box-shadow:0 35px 120px rgba(0,0,0,.64),0 0 0 1px rgba(218,184,121,.06);
+}
+#dShop::backdrop,#dPass::backdrop,#dItem::backdrop{
+  background:rgba(3,6,9,.82);backdrop-filter:blur(10px);
+}
+@keyframes vaultModalIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+#dShop .shop-head{position:relative;isolation:isolate}
+#dShop .shop-head:after{
+  content:"";position:absolute;z-index:-1;right:0;top:-8px;width:42%;height:100%;
+  background:radial-gradient(ellipse at 70% 40%,rgba(205,165,99,.13),transparent 68%);
+  pointer-events:none;
+}
+#dShop .feat.vault-featured{box-shadow:inset 0 1px rgba(255,255,255,.05),0 22px 48px rgba(0,0,0,.2)}
+#dShop .feat.vault-featured .pv{position:relative;overflow:hidden}
+#dShop .feat.vault-featured .pv:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.08),transparent 35%,rgba(0,0,0,.18));
+}
+#dShop .pgrid .card{position:relative;overflow:hidden}
+#dShop .pgrid .card:after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(135deg,rgba(218,184,121,.09),transparent 46%);
+  transition:opacity 180ms ease;
+}
+#dShop .pgrid .card:hover:after{opacity:1}
+#dPass .pass-hero{position:relative}
+#dPass .pass-hero .pass-kicker{display:flex;align-items:center;gap:10px}
+#dPass .pass-hero .pass-kicker:before{content:"";width:22px;height:1px;background:var(--vault-gold)}
+#dPass .pass-reward{position:relative;overflow:hidden}
+#dPass .pass-reward:after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(135deg,rgba(218,184,121,.11),transparent 55%);
+  transition:opacity 180ms ease;
+}
+#dPass .pass-reward:hover:after{opacity:1}
+#dPass .pass-reward-art{position:relative}
+#dPass .pass-reward-art:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  border:1px solid rgba(218,184,121,.08);
+  background:linear-gradient(135deg,rgba(255,255,255,.06),transparent 38%,rgba(0,0,0,.15));
+}
+#dPass .pass-track.premium .pass-reward-art{border-color:rgba(218,184,121,.32)}
+@media(max-width:700px){
+  .game[data-scene="home"] main{min-height:calc(100svh - 160px);padding:12px 0 20px}
+  .game[data-scene="home"] .vault-hero{min-height:calc(100svh - 190px);padding:26px 20px;align-items:flex-start}
+  .game[data-scene="home"] .vault-hero-copy{max-width:100%;padding-top:12px}
+  .game[data-scene="home"] .vault-hero h1{font-size:clamp(42px,12vw,64px);max-width:88%}
+  .game[data-scene="home"] .vault-scene{width:88%;right:-24%;top:60%;opacity:.48}
+  .game[data-scene="home"] .vault-scene-caption{right:5%;bottom:5%}
+  .game[data-scene="home"] .vault-hero-status{max-width:240px;line-height:1.8}
+  .vault-enter{width:100%;margin-top:24px}
+  .vault-home-foot{gap:7px 14px}
+  .game[data-scene="play"] .vault-hero{min-height:170px;padding:18px 16px}
+  .game[data-scene="play"] .vault-hero-copy{max-width:78%}
+  .game[data-scene="play"] .vault-hero h1{font-size:clamp(25px,7vw,34px)}
+  .game[data-scene="play"] .vault-scene{width:42%;right:-9%;opacity:.4}
+}
+@media(prefers-reduced-motion:reduce){
+  .vault-enter,#dShop[open],#dPass[open],#dItem[open]{animation:none!important;transition:none!important}
+  .vault-enter:hover{transform:none}
+  #dShop .pgrid .card:hover:after,#dPass .pass-reward:hover:after{opacity:0}
+}
+
 </style>
 <script>try{var c=JSON.parse(localStorage.getItem('vault.cosmetics.v1')||'null'),a=JSON.parse(localStorage.getItem('vault.auth.v1')||sessionStorage.getItem('vault.auth.v1')||'null');if(c&&a&&a.user&&a.user.id===c.uid)for(var k in c.eq)document.documentElement.dataset[k]=c.eq[k]}catch(e){}</script>
 </head>
@@ -1023,11 +1170,11 @@ body:before{
 </defs></svg>
 
 <noscript><p style="padding:48px 20px;text-align:center">THE VAULT needs JavaScript to run.</p></noscript>
-<div class="game">
+<div class="game" data-scene="home">
 <header class="site-header col">
   <div class="brand" role="img" aria-label="The Vault"><svg aria-hidden="true"><use href="#logo"/></svg><span class="wordmark">THE VAULT</span></div>
   <span class="descriptor">DAILY LOGIC PUZZLE</span>
-  <nav aria-label="Primary"><button type="button" id="navAcct" aria-label="Sign in"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><circle cx="8" cy="5.5" r="2.75"/><path d="M2.5 14.5c.5-3 2.7-4.5 5.5-4.5s5 1.5 5.5 4.5"/></svg></button><button type="button" id="navCal" aria-label="Calendar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" rx="1"/><path d="M1.5 6.5h13M5 1v3M11 1v3"/></svg></button><button type="button" id="navShop" aria-label="Vault Shop" title="Vault Shop"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M2.5 5.25h11l-.75 8.75H3.25z"/><path d="M5.5 5.25V4a2.5 2.5 0 0 1 5 0v1.25"/></svg></button><button type="button" id="navPass" title="Vault Pass">Vault Pass</button><button type="button" id="navStat">Statistics</button><button type="button" id="navHow">How to Play</button><button type="button" id="navSet">Settings</button></nav>
+  <nav aria-label="Primary"><button type="button" id="navHome" title="Return to game home">Base</button><button type="button" id="navAcct" aria-label="Sign in"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><circle cx="8" cy="5.5" r="2.75"/><path d="M2.5 14.5c.5-3 2.7-4.5 5.5-4.5s5 1.5 5.5 4.5"/></svg></button><button type="button" id="navCal" aria-label="Calendar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" rx="1"/><path d="M1.5 6.5h13M5 1v3M11 1v3"/></svg></button><button type="button" id="navShop" aria-label="Vault Shop" title="Vault Shop"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M2.5 5.25h11l-.75 8.75H3.25z"/><path d="M5.5 5.25V4a2.5 2.5 0 0 1 5 0v1.25"/></svg></button><button type="button" id="navPass" title="Vault Pass">Vault Pass</button><button type="button" id="navStat">Statistics</button><button type="button" id="navHow">How to Play</button><button type="button" id="navSet">Settings</button></nav>
 </header>
 
 <main class="col">
@@ -1039,6 +1186,8 @@ body:before{
       <p class="tagline">One vault. One day. One solution.</p>
       <ul class="rules" id="rules" aria-label="Today's rules" hidden></ul>
       <div class="vault-hero-status"><span class="vault-status-light"></span> NEW VAULT EVERY DAY <b> / </b> UTC RESET</div>
+      <button class="vault-enter" id="enterVault" type="button">Enter Daily Vault</button>
+      <div class="vault-home-foot"><span><i></i> DAILY CHALLENGE</span><span><i></i> GLOBAL RESET</span><span><i></i> ONE SHARED CODE</span></div>
     </div>
     <div class="vault-scene" aria-hidden="true">
       <svg viewBox="0 0 460 330" role="presentation">
@@ -3071,5 +3220,30 @@ const VaultCloud = (function () {
 })();
 </script>
 <script src="vault-studio.js"></script>
+
+<script id="stage109-world">
+(function(){
+  var game=document.querySelector('.game');
+  var enter=document.getElementById('enterVault');
+  var home=document.getElementById('navHome');
+  if(!game||!enter||!home)return;
+  function showScene(scene){
+    game.dataset.scene=scene;
+    if(scene==='play'){
+      try{sessionStorage.setItem('vault.scene.v109','play')}catch(e){}
+      var board=document.querySelector('[aria-label="Combination board"]');
+      if(board)board.setAttribute('tabindex','-1');
+      window.setTimeout(function(){if(board)board.focus({preventScroll:true})},40);
+    }else{
+      try{sessionStorage.removeItem('vault.scene.v109')}catch(e){}
+      window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    }
+  }
+  enter.addEventListener('click',function(){showScene('play')});
+  home.addEventListener('click',function(){showScene('home')});
+  try{if(sessionStorage.getItem('vault.scene.v109')==='play')showScene('play')}catch(e){}
+})();
+</script>
+
 </body>
 </html>
