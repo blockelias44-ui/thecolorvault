@@ -1,0 +1,22 @@
+name: Stage 10.8 cinematic overhaul validation
+
+on:
+  push:
+    branches:
+      - stage-10-8-cinematic-overhaul
+  pull_request:
+    branches:
+      - stage-10-7-visual-identity
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate game entry points and scripts
+        run: node scripts/validate-stage-10-8.mjs
