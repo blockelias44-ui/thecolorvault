@@ -1042,3 +1042,465 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 #dItem .item-meta .shop-rarity.legendary{color:#FFD078}
 #dItem .item-meta .shop-rarity.mythic{color:#FF91B7}
 #dShop #shopB.shop-game-store .shop-empty{padding:24px;color:#E1EAF5;background:#14243A;border:1px solid #405773;border-radius:8px}
+
+
+/* Stage 10.22 — Shop layout correction: restrained game UI, consistent alignment, no clipping */
+#dShop[open]{
+  width:min(1120px,96vw);
+  max-width:96vw;
+  max-height:92dvh;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  border:1px solid #53677F;
+  border-radius:8px;
+  background:#101A28;
+}
+#dShop .dlg-h{
+  flex:0 0 auto;
+  min-height:58px;
+  padding:12px 22px;
+  background:#152338;
+  border-bottom:1px solid #354B66;
+}
+#dShop .dlg-h h2{color:#F4F1E9;font-size:15px;letter-spacing:.12em}
+#dShop .dlg-b{
+  flex:1 1 auto;
+  min-height:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:clamp(16px,2.4vw,30px);
+}
+#shopB.shop-game-store{
+  width:100%;
+  max-width:100%;
+  margin:0 auto;
+  padding:0 0 8px;
+  overflow:visible;
+  background:#101A28;
+  color:#F4F1E9;
+  text-align:left;
+  letter-spacing:0;
+  text-transform:none;
+}
+#shopB.shop-game-store *,
+#shopB.shop-game-store *::before,
+#shopB.shop-game-store *::after{box-sizing:border-box;min-width:0}
+#shopB.shop-game-store .shop-topline{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  margin:0 0 24px;
+  padding:20px 22px;
+  border:1px solid #354B66;
+  border-left:4px solid #D9B66F;
+  border-radius:4px;
+  background:#17263A;
+  box-shadow:none;
+}
+#shopB.shop-game-store .shop-identity{flex:1 1 auto;min-width:0}
+#shopB.shop-game-store .shop-identity h3{
+  margin:5px 0 7px;
+  color:#FFF;
+  font:700 clamp(28px,4vw,40px)/1 var(--vault-display);
+  letter-spacing:-.025em;
+}
+#shopB.shop-game-store .shop-identity p{
+  max-width:52ch;
+  margin:0;
+  color:#C8D2DF;
+  font-size:12px;
+  line-height:1.55;
+}
+#shopB.shop-game-store .shop-overline{
+  color:#D9B66F;
+  font:700 8px/1.4 var(--font-mono);
+  letter-spacing:.17em;
+}
+#shopB.shop-game-store .shop-wallet{
+  flex:0 0 190px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:78px;
+  padding:12px;
+  border:1px solid #53677F;
+  border-radius:4px;
+  background:#0D1724;
+  text-align:center;
+}
+#shopB.shop-game-store .shop-wallet span,
+#shopB.shop-game-store .shop-wallet small{color:#B9C6D5;font-size:8px;line-height:1.4;letter-spacing:.12em}
+#shopB.shop-game-store .shop-wallet strong{color:#E9C77E;font:700 24px/1 var(--font-mono)}
+#shopB.shop-game-store .shop-featured-stage{margin:0 0 30px}
+#shopB.shop-game-store .shop-row-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin:26px 0 12px;
+}
+#shopB.shop-game-store .shop-row-heading h4,
+#shopB.shop-game-store .shop-section-heading h4{
+  margin:5px 0 0;
+  color:#F4F1E9;
+  font:700 clamp(20px,2.5vw,27px)/1.08 var(--vault-display);
+  letter-spacing:-.015em;
+  overflow-wrap:anywhere;
+}
+#shopB.shop-game-store .shop-row-count,
+#shopB.shop-game-store .shop-item-total{
+  flex:0 0 auto;
+  color:#AEBBCC;
+  font:600 8px/1.4 var(--font-mono);
+  letter-spacing:.1em;
+  text-align:right;
+}
+#shopB.shop-game-store .shop-featured-slide{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:stretch;
+  min-height:300px;
+  overflow:hidden;
+  border:1px solid #53677F;
+  border-radius:5px;
+  background:#17263A;
+  box-shadow:none;
+  animation:none;
+}
+#shopB.shop-game-store .shop-featured-art{
+  display:grid;
+  place-items:center;
+  min-width:0;
+  min-height:280px;
+  padding:24px;
+  overflow:hidden;
+  background:#0D1724;
+  border-right:1px solid #354B66;
+}
+#shopB.shop-game-store .shop-featured-preview{
+  display:flex;
+  width:100%;
+  max-width:440px;
+  min-height:220px!important;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  background:transparent!important;
+}
+#shopB.shop-game-store .shop-featured-copy{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-width:0;
+  padding:26px clamp(18px,3vw,38px);
+  text-align:center;
+}
+#shopB.shop-game-store .shop-featured-copy h3{
+  max-width:100%;
+  margin:2px 0;
+  color:#FFF;
+  font:700 clamp(25px,3.2vw,36px)/1.04 var(--vault-display);
+  letter-spacing:-.025em;
+  overflow-wrap:anywhere;
+}
+#shopB.shop-game-store .shop-featured-copy p{
+  max-width:42ch;
+  margin:0;
+  color:#CDD6E2;
+  font-size:12px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+#shopB.shop-game-store .shop-drop-tag{
+  padding:5px 9px;
+  border:1px solid #D9B66F;
+  border-radius:2px;
+  background:transparent;
+  color:#F0D49A;
+  font:700 8px/1.3 var(--font-mono);
+  letter-spacing:.12em;
+}
+#shopB.shop-game-store .shop-drop-category{color:#B7C4D4;font:600 8px/1.4 var(--font-mono);letter-spacing:.12em}
+#shopB.shop-game-store .shop-rarity{align-self:center;border-radius:2px;padding:4px 7px;font-size:7px}
+#shopB.shop-game-store .shop-spotlight-price{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:2px 0}
+#shopB.shop-game-store .shop-spotlight-price strong{color:#E9C77E;font:700 20px/1 var(--font-mono)}
+#shopB.shop-game-store .shop-spotlight-price span{color:#B7C4D4;font:600 8px/1.2 var(--font-mono);letter-spacing:.12em}
+#shopB.shop-game-store .shop-feature-cta{
+  min-height:42px;
+  padding:0 22px;
+  border:1px solid #E1C17C;
+  border-radius:3px;
+  background:#E1C17C;
+  color:#17202B;
+  font-size:9px;
+  font-weight:800;
+  box-shadow:none;
+}
+#shopB.shop-game-store .shop-carousel-controls{margin:10px 0 0}
+#shopB.shop-game-store .shop-carousel-arrow,
+#shopB.shop-game-store .shop-carousel-dot{
+  border-radius:3px;
+  background:#1A2B40;
+  color:#F4F1E9;
+  border:1px solid #53677F;
+}
+#shopB.shop-game-store .shop-carousel-dot[aria-current=true]{background:#E1C17C;color:#17202B;border-color:#E1C17C}
+#shopB.shop-game-store .shop-jump-nav{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  padding:0 0 12px;
+  border-bottom:1px solid #354B66;
+}
+#shopB.shop-game-store .shop-jump-link{
+  min-height:34px;
+  padding:0 12px;
+  border:1px solid #53677F;
+  border-radius:3px;
+  background:#17263A;
+  color:#E6EBF1;
+  font-size:8px;
+  font-weight:700;
+}
+#shopB.shop-game-store .shop-jump-link:hover{background:#263D59;color:#FFF;border-color:#AABBD0}
+#shopB.shop-game-store .shop-horizontal-rail{
+  display:grid;
+  grid-auto-columns:minmax(220px,250px);
+  grid-auto-flow:column;
+  grid-template-rows:1fr;
+  gap:12px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:2px 2px 14px;
+  scroll-snap-type:x mandatory;
+  scrollbar-color:#657A94 #17263A;
+}
+#shopB.shop-game-store .shop-horizontal-rail>.card{
+  display:flex;
+  min-width:0;
+  min-height:100%;
+  flex:initial;
+  overflow:hidden;
+  border:1px solid #3C526D;
+  border-radius:4px;
+  background:#17263A;
+  scroll-snap-align:start;
+  box-shadow:none;
+}
+#shopB.shop-game-store .shop-horizontal-rail .cv{
+  display:grid;
+  place-items:center;
+  width:100%;
+  min-height:164px;
+  padding:12px;
+  overflow:hidden;
+  background:#0D1724;
+  border:0;
+  border-bottom:1px solid #3C526D;
+}
+#shopB.shop-game-store .shop-horizontal-rail .pv{
+  display:flex;
+  width:100%;
+  min-height:135px;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  background:transparent;
+  border:0;
+}
+#shopB.shop-game-store .shop-horizontal-rail .cb{
+  display:flex;
+  flex:1 1 auto;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  padding:13px;
+  text-align:center;
+}
+#shopB.shop-game-store .shop-horizontal-rail .cat{color:#B7C4D4;font-size:8px;line-height:1.4;letter-spacing:.1em}
+#shopB.shop-game-store .shop-horizontal-rail .card h4{
+  width:100%;
+  color:#FFF;
+  font:700 18px/1.12 var(--vault-display);
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+#shopB.shop-game-store .shop-horizontal-rail .card p{
+  display:-webkit-box;
+  width:100%;
+  min-height:3em;
+  overflow:hidden;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  color:#C9D3E0;
+  font-size:10px;
+  line-height:1.5;
+  text-align:center;
+}
+#shopB.shop-game-store .shop-horizontal-rail .shop-flag{color:#C8D2DF;text-align:center}
+#shopB.shop-game-store .shop-horizontal-rail .shop-rarity{align-self:center}
+#shopB.shop-game-store .shop-horizontal-rail .cf{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  width:100%;
+  margin-top:auto;
+  padding-top:11px;
+  border-top:1px solid #3C526D;
+}
+#shopB.shop-game-store .shop-horizontal-rail .price{color:#E9C77E;font:700 10px/1.3 var(--font-mono)}
+#shopB.shop-game-store .shop-horizontal-rail .btn,
+#shopB.shop-game-store .shop-results-new .pgrid .card .btn{
+  min-height:36px;
+  padding:0 13px;
+  border:1px solid #E1C17C;
+  border-radius:3px;
+  background:#E1C17C;
+  color:#17202B;
+  font-size:8px;
+  font-weight:800;
+}
+#shopB.shop-game-store .shop-bundle-rail{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#shopB.shop-game-store .shop-bundle-card{
+  min-width:0;
+  overflow:hidden;
+  border:1px solid #3C526D;
+  border-radius:4px;
+  background:#17263A;
+  box-shadow:none;
+  text-align:center;
+}
+#shopB.shop-game-store .shop-bundle-card-art{
+  min-height:132px;
+  padding:12px;
+  background:#0D1724;
+  border-bottom:1px solid #3C526D;
+}
+#shopB.shop-game-store .shop-bundle-card-copy{
+  align-items:center;
+  padding:14px;
+  text-align:center;
+}
+#shopB.shop-game-store .shop-bundle-card-copy h5{color:#FFF;font:700 16px/1.15 var(--vault-display);overflow-wrap:anywhere}
+#shopB.shop-game-store .shop-bundle-card-copy p{color:#C9D3E0;font-size:10px;line-height:1.5}
+#shopB.shop-game-store .shop-bundle-card-copy strong{color:#E9C77E}
+#shopB.shop-game-store .shop-section-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:30px 0 10px}
+#shopB.shop-game-store .shop-category-tabs{display:flex;flex-wrap:wrap;gap:6px;overflow:visible}
+#shopB.shop-game-store .shop-category-tabs button{
+  min-height:36px;
+  padding:0 11px;
+  border:1px solid #53677F;
+  border-radius:3px;
+  background:#17263A;
+  color:#E4EAF1;
+  font-size:8px;
+  letter-spacing:.06em;
+}
+#shopB.shop-game-store .shop-category-tabs button[aria-selected=true]{background:#E1C17C;color:#17202B;border-color:#E1C17C}
+#shopB.shop-game-store .shop-toolbar{
+  display:grid;
+  grid-template-columns:minmax(180px,1fr) auto minmax(150px,190px);
+  align-items:center;
+  gap:10px;
+  margin:14px 0;
+}
+#shopB.shop-game-store .shop-results-new .pgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+#shopB.shop-game-store .shop-results-new .pgrid .card{
+  min-width:0;
+  overflow:hidden;
+  border:1px solid #3C526D;
+  border-radius:4px;
+  background:#17263A;
+}
+#shopB.shop-game-store .shop-results-new .pgrid .card .cv{
+  display:grid;
+  place-items:center;
+  min-height:164px;
+  padding:12px;
+  background:#0D1724;
+  border-bottom:1px solid #3C526D;
+}
+#shopB.shop-game-store .shop-results-new .pgrid .card .pv{width:100%;min-height:135px;background:transparent;border:0}
+#shopB.shop-game-store .shop-results-new .pgrid .card .cb{align-items:center;text-align:center}
+#shopB.shop-game-store .shop-results-new .pgrid .card h4,
+#shopB.shop-game-store .shop-results-new .pgrid .card p{text-align:center;overflow-wrap:anywhere}
+#shopB.shop-game-store .shop-results-new .pgrid .card .shop-rarity{align-self:center}
+#shopB.shop-game-store .shop-results-new .pgrid .card .cf{justify-content:center;flex-wrap:wrap;gap:9px}
+#shopB.shop-game-store .shop-results-new .pgrid .card .price{color:#E9C77E}
+#shopB.shop-game-store .shop-results-new .pgrid .card .btn{background:#E1C17C;color:#17202B;border-color:#E1C17C}
+#shopB.shop-game-store .shop-footer{border-color:#354B66}
+#shopB.shop-game-store .shop-footer>span{color:#B7C4D4}
+#shopB.shop-game-store .shop-empty{background:#17263A;border:1px solid #3C526D;color:#F4F1E9}
+#dItem[open]{
+  width:min(680px,94vw);
+  max-height:90dvh;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  border:1px solid #53677F;
+  border-radius:7px;
+  background:#101A28;
+}
+#dItem .dlg-h{flex:0 0 auto;background:#152338;border-bottom:1px solid #354B66}
+#dItem .dlg-h h2{color:#F4F1E9}
+#dItem .dlg-b{
+  min-height:0;
+  overflow:auto;
+  padding:clamp(16px,3vw,28px);
+  text-align:center;
+}
+#itemB{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+#itemB>.pv{
+  display:flex;
+  width:100%;
+  min-height:250px;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  padding:18px;
+  border:1px solid #3C526D;
+  border-radius:4px;
+  background:#0D1724;
+}
+#itemB>.pv .vault{max-width:100%}
+#itemB .item-name{max-width:100%;color:#FFF;font:700 clamp(24px,4vw,32px)/1.1 var(--vault-display);overflow-wrap:anywhere}
+#itemB .item-meta{justify-content:center;gap:7px}
+#itemB>p{max-width:54ch;margin:0;color:#C9D3E0;font-size:12px;line-height:1.6;text-transform:none;letter-spacing:0}
+#itemB>.hint{color:#AEBBCC}
+#itemB .kv{width:min(100%,420px);text-align:left;border-color:#3C526D}
+#itemB .actions{justify-content:center;flex-wrap:wrap;width:100%;margin-top:5px}
+#itemB .itmsg{max-width:52ch;color:#DCE4ED;font-size:11px;line-height:1.5;text-align:center}
+@media(max-width:760px){
+  #dShop[open]{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0}
+  #dShop .dlg-h{padding:12px 16px}
+  #shopB.shop-game-store .shop-topline{align-items:stretch;flex-direction:column;gap:14px}
+  #shopB.shop-game-store .shop-wallet{flex:0 0 auto;width:100%;min-height:66px}
+  #shopB.shop-game-store .shop-featured-slide{grid-template-columns:1fr}
+  #shopB.shop-game-store .shop-featured-art{min-height:205px;border-right:0;border-bottom:1px solid #354B66;padding:14px}
+  #shopB.shop-game-store .shop-featured-preview{min-height:165px!important}
+  #shopB.shop-game-store .shop-featured-copy{padding:20px 16px}
+  #shopB.shop-game-store .shop-bundle-rail{grid-template-columns:1fr}
+  #shopB.shop-game-store .shop-bundle-card{display:grid;grid-template-columns:minmax(110px,.75fr) minmax(0,1.25fr);text-align:left}
+  #shopB.shop-game-store .shop-bundle-card-copy{align-items:flex-start;text-align:left}
+  #shopB.shop-game-store .shop-toolbar{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  #shopB.shop-game-store .shop-horizontal-rail{grid-auto-columns:minmax(205px,78vw)}
+  #shopB.shop-game-store .shop-bundle-card{grid-template-columns:1fr}
+  #shopB.shop-game-store .shop-bundle-card-copy{align-items:center;text-align:center}
+  #shopB.shop-game-store .shop-category-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:7px}
+  #shopB.shop-game-store .shop-row-heading{align-items:flex-start}
+  #shopB.shop-game-store .shop-row-count{white-space:nowrap}
+  #dItem[open]{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0}
+}
+@media(prefers-reduced-motion:reduce){
+  #shopB.shop-game-store .shop-featured-slide{animation:none}
+}
