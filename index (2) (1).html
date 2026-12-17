@@ -567,6 +567,33 @@ body.vcs-active{overflow:hidden}
   .vcs-body{padding:var(--s4)}
 }
 
+
+/* ===== Stage 10.6D · Vault Pass ===== */
+.pass-hero{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end;padding:22px;border:1px solid var(--border);background:linear-gradient(120deg,#202a35,#191c1f 65%);text-align:left}
+.pass-kicker{font:500 9px/1 var(--font-mono);letter-spacing:.22em;color:#c7a86c}
+.pass-hero h3{font:400 clamp(24px,5vw,36px)/1.1 var(--font-serif);text-transform:none;letter-spacing:0;margin:10px 0}
+.pass-hero p{max-width:520px;color:var(--ink-secondary);font-size:11px;letter-spacing:.04em;text-transform:none}
+.pass-level{min-width:100px;text-align:right}.pass-level strong{display:block;font:400 34px/1 var(--font-mono);color:#e4c78c}.pass-level span{font-size:9px;color:var(--ink-muted);letter-spacing:.16em}
+.pass-progress{height:7px;background:#30383f;border:1px solid #48515a;margin-top:18px;overflow:hidden}.pass-progress i{display:block;height:100%;background:linear-gradient(90deg,#9d8558,#e0c58e)}
+.pass-meta{display:flex;justify-content:space-between;gap:12px;color:var(--ink-muted);font:10px/1.5 var(--font-mono);margin-top:7px}
+.pass-section{margin:22px 0;text-align:left}.pass-section h4{font:500 10px/1 var(--font-sans);letter-spacing:.2em;color:var(--ink-secondary);margin-bottom:12px}
+.pass-missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px}
+.pass-mission{padding:14px;border:1px solid var(--border);background:var(--surface);text-align:left}
+.pass-mission strong{display:block;font-size:12px;letter-spacing:.04em;margin-bottom:4px}.pass-mission p{font-size:10px;color:var(--ink-muted);text-transform:none;letter-spacing:0}
+.pass-mission .pass-progress{height:4px;margin-top:12px}.pass-mission small{display:block;color:var(--accent);font:10px/1.5 var(--font-mono);margin-top:7px}
+.pass-tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pass-track{border:1px solid var(--border);background:var(--surface);padding:14px;text-align:left;min-width:0}
+.pass-track.premium{border-color:#806a43;background:linear-gradient(150deg,#28251f,#191c1f 55%)}
+.pass-track h5{font:500 10px/1 var(--font-sans);letter-spacing:.2em;margin-bottom:12px;color:var(--accent)}
+.pass-reward{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--border)}
+.pass-reward:first-of-type{border-top:0}
+.pass-reward .pass-rlevel{font:11px/1 var(--font-mono);color:var(--ink-muted)}
+.pass-reward strong{display:block;font-size:11px;letter-spacing:.03em}.pass-reward small{display:block;font-size:9px;color:var(--ink-muted);text-transform:none;letter-spacing:0;margin-top:3px}
+.pass-reward button{font-size:9px;padding:7px 9px;min-width:68px}
+.pass-lock{padding:13px;border:1px dashed #806a43;color:#c7b38a;font-size:10px;text-transform:none;letter-spacing:.02em;margin-bottom:10px}
+.pass-note{padding:12px;border:1px solid var(--border);color:var(--ink-muted);font-size:10px;text-transform:none;letter-spacing:0}
+@media(max-width:600px){.pass-hero{grid-template-columns:1fr}.pass-level{text-align:left}.pass-tracks{grid-template-columns:1fr}.pass-reward{grid-template-columns:34px minmax(0,1fr) auto}}
+
 </style>
 <script>try{var c=JSON.parse(localStorage.getItem('vault.cosmetics.v1')||'null'),a=JSON.parse(localStorage.getItem('vault.auth.v1')||sessionStorage.getItem('vault.auth.v1')||'null');if(c&&a&&a.user&&a.user.id===c.uid)for(var k in c.eq)document.documentElement.dataset[k]=c.eq[k]}catch(e){}</script>
 </head>
@@ -580,7 +607,7 @@ body.vcs-active{overflow:hidden}
 <header class="site-header col">
   <div class="brand" role="img" aria-label="The Vault"><svg aria-hidden="true"><use href="#logo"/></svg><span class="wordmark">THE VAULT</span></div>
   <span class="descriptor">DAILY LOGIC PUZZLE</span>
-  <nav aria-label="Primary"><button type="button" id="navAcct" aria-label="Sign in"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><circle cx="8" cy="5.5" r="2.75"/><path d="M2.5 14.5c.5-3 2.7-4.5 5.5-4.5s5 1.5 5.5 4.5"/></svg></button><button type="button" id="navCal" aria-label="Calendar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" rx="1"/><path d="M1.5 6.5h13M5 1v3M11 1v3"/></svg></button><button type="button" id="navShop" aria-label="Vault Shop" title="Vault Shop"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M2.5 5.25h11l-.75 8.75H3.25z"/><path d="M5.5 5.25V4a2.5 2.5 0 0 1 5 0v1.25"/></svg></button><button type="button" id="navStat">Statistics</button><button type="button" id="navHow">How to Play</button><button type="button" id="navSet">Settings</button></nav>
+  <nav aria-label="Primary"><button type="button" id="navAcct" aria-label="Sign in"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><circle cx="8" cy="5.5" r="2.75"/><path d="M2.5 14.5c.5-3 2.7-4.5 5.5-4.5s5 1.5 5.5 4.5"/></svg></button><button type="button" id="navCal" aria-label="Calendar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" rx="1"/><path d="M1.5 6.5h13M5 1v3M11 1v3"/></svg></button><button type="button" id="navShop" aria-label="Vault Shop" title="Vault Shop"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M2.5 5.25h11l-.75 8.75H3.25z"/><path d="M5.5 5.25V4a2.5 2.5 0 0 1 5 0v1.25"/></svg></button><button type="button" id="navPass" title="Vault Pass">Vault Pass</button><button type="button" id="navStat">Statistics</button><button type="button" id="navHow">How to Play</button><button type="button" id="navSet">Settings</button></nav>
 </header>
 
 <main class="col">
@@ -642,6 +669,7 @@ body.vcs-active{overflow:hidden}
 <dialog id="dAcct" aria-labelledby="tdAcct"><div class="dlg-h"><h2 id="tdAcct">Account</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div><div class="dlg-b dlg" id="acctB"></div></dialog>
 <dialog id="dProf" aria-labelledby="tdProf"><div class="dlg-h"><h2 id="tdProf">Profile</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div><div class="dlg-b dlg" id="profB"></div></dialog>
 <dialog id="dShop" class="shop" aria-labelledby="tdShop"><div class="dlg-h"><h2 id="tdShop">Vault Shop</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div><div class="dlg-b dlg" id="shopB"></div></dialog>
+<dialog id="dPass" class="shop" aria-labelledby="tdPass"><div class="dlg-h"><h2 id="tdPass">Vault Pass</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div><div class="dlg-b dlg" id="passB"></div></dialog>
 <dialog id="dItem" class="item" aria-labelledby="tdItem"><div class="dlg-h"><h2 id="tdItem">Item preview</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div><div class="dlg-b dlg" id="itemB"></div></dialog>
 <dialog id="dStat" aria-labelledby="tdStat"><div class="dlg-h"><h2 id="tdStat">Statistics</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div><div class="dlg-b dlg" id="statB"></div></dialog>
 <p class="sr" id="live" aria-live="polite"></p>
@@ -2144,6 +2172,7 @@ const VaultCloud = (function () {
   const REASON = { daily_complete:'Daily vault completed', perfect_bonus:'Perfect rank bonus', three_vaults_bonus:'Three-vault bonus', streak_7:'7-day streak', streak_30:'30-day streak' };
   const EARN = [['Complete a daily vault', '10'], ['Every third daily vault completed', '15 bonus'], ['Reach a 7-day streak', '30'], ['Reach a 30-day streak', '100'], ['Achieve PERFECT rank', '10 bonus']];
   const shop = { items:CATALOG.slice(), balance:null, inv:{}, tx:[], loaded:false, loading:null, error:'', uid:null, tab:'theme', invFilter:'all', cur:null, msg:'', warn:false, buying:false, watch:null, reward:'', myAv:'square', search:'', filter:'all', sort:'recommended' };
+  const vaultPass = { data:null, loading:false, error:'', claiming:null, unlocking:false };
   const sUser = () => (cloud && cloud.user()) || null;
   const itemOf = id => shop.items.find(i => i.id === id) || null;
   const isOwned = it => !!it.is_default || !!shop.inv[it.id];
@@ -2396,9 +2425,123 @@ const VaultCloud = (function () {
     if (shop.error) h.appendChild(el('p', 'ferr', shop.error));
   }
   function paintAll() {
-    if (dlgs.dShop.open) paintShop(); if (dlgs.dItem.open) paintItem();
+    if (dlgs.dShop.open) paintShop(); if (dlgs.dItem.open) paintItem(); if (dlgs.dPass.open) paintPass();
     if (invHost && invHost.isConnected) { paintInv(); const w = $('#profB .who .av'); if (w) w.replaceWith(shopAv(shop.myAv, 56, root.dataset.avatar)); }   // own profile only
   }
+
+
+  /* ---- Stage 10.6D: seasonal Vault Pass ---- */
+  const vaultPass = { data:null, loading:false, error:'', claiming:null, unlocking:false };
+  async function loadVaultPass() {
+    if (!sUser() || !cloud) { vaultPass.data = null; vaultPass.error = ''; vaultPass.loading = false; return; }
+    if (vaultPass.loading) return;
+    vaultPass.loading = true; vaultPass.error = '';
+    try { vaultPass.data = await cloud.rpc('vault_pass_state', {}); }
+    catch (e) { vaultPass.error = e.message || 'The Vault Pass could not be loaded.'; vaultPass.data = null; }
+    finally { vaultPass.loading = false; }
+  }
+  function passRewardAction(reward, data) {
+    if (reward.claimed || reward.level > data.level || (reward.track === 'premium' && !data.premium_unlocked)) return null;
+    const b = btn('Claim', 'sm primary', async () => {
+      if (vaultPass.claiming) return;
+      vaultPass.claiming = reward.id; paintPass();
+      try {
+        const result = await cloud.rpc('claim_vault_pass_reward', { p_reward_id:reward.id });
+        if (!result || !result.ok) throw new Error(result && result.code === 'already_claimed' ? 'This reward has already been claimed.' : result && result.code === 'level_locked' ? 'Reach the required level first.' : result && result.code === 'premium_locked' ? 'Unlock the Vault+ track first.' : 'The reward could not be claimed.');
+        await Promise.all([loadVaultPass(), shopLoad(true)]);
+      } catch (e) { vaultPass.error = e.message; }
+      finally { vaultPass.claiming = null; paintPass(); }
+    });
+    b.disabled = vaultPass.claiming === reward.id;
+    return b;
+  }
+  function paintPass() {
+    const host = $('#passB'); if (!host) return;
+    host.textContent = '';
+    const user = sUser();
+    if (!user) {
+      const note = el('div', 'pass-note', 'Sign in to track seasonal XP, complete missions and claim rewards across devices.');
+      host.appendChild(note);
+      host.appendChild(btn('Sign in', 'primary', () => { dlgs.dPass.close(); acct('signin'); }));
+      return;
+    }
+    if (vaultPass.loading) { host.appendChild(el('p', 'shop-empty', 'Loading your seasonal progress…')); return; }
+    if (vaultPass.error) {
+      const note = el('div', 'pass-note', vaultPass.error); note.setAttribute('role','alert'); host.appendChild(note);
+      host.appendChild(btn('Try again', 'sm', () => loadVaultPass().then(paintPass))); return;
+    }
+    const data = vaultPass.data || {};
+    const season = data.season;
+    if (!season) { host.appendChild(el('div', 'pass-note', 'There is no active season right now. Check back when the next Vault Pass begins.')); return; }
+    const hero = el('section', 'pass-hero');
+    const intro = el('div'); intro.appendChild(el('span','pass-kicker','THE VAULT · SEASONAL ACCESS'));
+    intro.appendChild(el('h3',null,season.name));
+    intro.appendChild(el('p',null,season.description || 'Complete daily vaults and missions to progress through the season.'));
+    const bar = el('div','pass-progress'), fill = el('i'); fill.style.width = Math.min(100, (Number(data.level_xp || 0) / Number(data.xp_per_level || 100)) * 100) + '%'; bar.appendChild(fill); intro.appendChild(bar);
+    const meta = el('div','pass-meta'); meta.appendChild(el('span',null,Number(data.xp || 0).toLocaleString() + ' XP')); meta.appendChild(el('span',null,Number(data.level_xp || 0) + ' / ' + season.xp_per_level + ' TO NEXT LEVEL')); intro.appendChild(meta);
+    const level = el('div','pass-level'); level.appendChild(el('strong',null,String(data.level || 1).padStart(2,'0'))); level.appendChild(el('span',null,'CURRENT LEVEL'));
+    hero.appendChild(intro); hero.appendChild(level); host.appendChild(hero);
+
+    const missions = el('section','pass-section'); missions.appendChild(el('h4',null,'MISSIONS'));
+    const missionGrid = el('div','pass-missions');
+    (data.missions || []).forEach(m => {
+      const card = el('article','pass-mission'); card.appendChild(el('strong',null,m.title));
+      card.appendChild(el('p',null,m.description || (m.cadence === 'daily' ? 'Resets each UTC day.' : 'Resets each UTC week.')));
+      const track = el('div','pass-progress'), done = el('i'); done.style.width = Math.min(100,(Number(m.progress || 0)/Math.max(1,Number(m.target || 1)))*100)+'%'; track.appendChild(done); card.appendChild(track);
+      card.appendChild(el('small',null,(m.progress || 0)+' / '+m.target+' · '+m.xp_reward+' XP · '+m.cadence.toUpperCase()));
+      missionGrid.appendChild(card);
+    });
+    if (!(data.missions || []).length) missionGrid.appendChild(el('p','pass-note','No missions have been published for this season yet.'));
+    missions.appendChild(missionGrid); host.appendChild(missions);
+
+    const rewards = data.rewards || [];
+    const tracks = el('section','pass-section'); tracks.appendChild(el('h4',null,'SEASON REWARDS'));
+    const grid = el('div','pass-tracks');
+    ['free','premium'].forEach(trackName => {
+      const panel = el('div','pass-track'+(trackName === 'premium' ? ' premium' : ''));
+      panel.appendChild(el('h5',null,trackName === 'free' ? 'FREE TRACK' : 'VAULT+ TRACK'));
+      if (trackName === 'premium' && !data.premium_unlocked) {
+        const lock = el('div','pass-lock','Unlock the additional reward track for '+Number(season.premium_price_credits || 0).toLocaleString()+' in-game Vault Credits.');
+        panel.appendChild(lock);
+        const unlock = btn(vaultPass.unlocking ? 'Unlocking…' : 'Unlock Vault+', 'sm primary', async () => {
+          if (vaultPass.unlocking) return;
+          const cost = Number(season.premium_price_credits || 0);
+          if (!(await ask('Unlock Vault+?', 'This spends '+cost+' in-game Vault Credits from your balance. It does not charge real money. Continue?', 'Unlock'))) return;
+          vaultPass.unlocking = true; paintPass();
+          try {
+            const result = await cloud.rpc('unlock_vault_pass_premium',{p_season_id:season.id});
+            if (!result || !result.ok) throw new Error(result && result.code === 'insufficient_credits' ? 'Not enough Vault Credits. You need '+result.needed+' more.' : 'Vault+ could not be unlocked.');
+            await Promise.all([loadVaultPass(),shopLoad(true)]);
+          } catch(e) { vaultPass.error = e.message; }
+          finally { vaultPass.unlocking = false; paintPass(); }
+        });
+        unlock.disabled = vaultPass.unlocking; panel.appendChild(unlock);
+      } else if (trackName === 'premium') {
+        panel.appendChild(el('p','pass-note','Vault+ unlocked for this season.'));
+      }
+      const list = rewards.filter(r => r.track === trackName);
+      if (!list.length) panel.appendChild(el('p','pass-note','Rewards will appear here when published.'));
+      list.forEach(reward => {
+        const row = el('div','pass-reward'); row.appendChild(el('span','pass-rlevel','LV '+reward.level));
+        const copy = el('div'); copy.appendChild(el('strong',null,reward.label)); if (reward.description) copy.appendChild(el('small',null,reward.description)); row.appendChild(copy);
+        let action;
+        if (reward.claimed) action = el('span','label','CLAIMED');
+        else if (reward.level > data.level) action = el('span','label','LOCKED');
+        else if (trackName === 'premium' && !data.premium_unlocked) action = el('span','label','VAULT+');
+        else action = passRewardAction(reward,data);
+        if (action) row.appendChild(action);
+        panel.appendChild(row);
+      });
+      grid.appendChild(panel);
+    });
+    tracks.appendChild(grid); host.appendChild(tracks);
+    host.appendChild(el('p','pass-note','Season progress is based on your saved daily game records. Archive replays do not count. Reward claims are recorded once by the database. Existing game records can still be edited by their account owner, so this pass is not an anti-cheat system.'));
+  }
+  async function openVaultPass() {
+    paintPass(); if (!dlgs.dPass.open) openModal(dlgs.dPass);
+    await loadVaultPass(); paintPass();
+  }
+  $('#navPass').addEventListener('click', openVaultPass);
 
   /* ---- reward feedback: credits are granted by the database when the finished daily is saved; after that sync we re-read the balance ---- */
   function shopWatch() { if (sUser() && shop.balance != null) { shop.watch = shop.balance; shop.reward = ''; } }
