@@ -1,7 +1,8 @@
 # Stage 10.8 — Cinematic Visual Overhaul
 
 **Branch:** `stage-10-8-cinematic-overhaul`  
-**Base:** `stage-10-7-visual-identity`  
+**Development parent:** `stage-10-7-visual-identity`  
+**Review target:** `main`  
 **Scope:** Player-facing presentation and Vault Pass reward presentation only.
 
 ## Art direction
@@ -25,7 +26,8 @@ A cinematic hybrid identity combining colorful live-service game energy with a p
 - No Supabase schema or data changes.
 - No production database calls or migration execution.
 - No changes to player balances, inventory, purchase, reward-claim or account contracts.
-- No merge to the base branch and no Netlify deployment.
+- No merge to the base branch and no Netlify production deployment.
+- PR #8 targets `main` so the connected Netlify project can create a Deploy Preview; this commit is intended to retrigger the PR deployment event.
 
 ## Validation
 
