@@ -3326,7 +3326,7 @@ const VaultCloud = (function () {
   $('#navShop').addEventListener('click', openShop);
 
   /* ---- item detail + purchase ---- */
-  function openItem(id) { shop.cur = id; shop.msg = ''; shop.warn = false; paintItem(); if (!dlgs.dItem.open) openModal(dlgs.dItem); if (sUser() && !shop.buying) shopLoad(true).then(paintAll); }
+  function openItem(id) { const returnToShop = !!dlgs.dShop.open; if (returnToShop) dlgs.dShop.close(); shop.cur = id; shop.msg = ''; shop.warn = false; paintItem(); if (!dlgs.dItem.open) openModal(dlgs.dItem); if (returnToShop) dlgs.dItem.addEventListener('close', () => { if (!dlgs.dShop.open) openModal(dlgs.dShop); }, { once:true }); if (sUser() && !shop.buying) shopLoad(true).then(paintAll); }
   function paintItem() {
     const it = itemOf(shop.cur), b = $('#itemB'); if (!it) return; b.textContent = ''; $('#tdItem').textContent = 'Item preview'; b.appendChild(preview(it, true));
     b.appendChild(el('h3', 'item-name', it.name)); const m = el('div', 'item-meta'); [catOf(it), SLOT_NAME[it.slot]].forEach(t => m.appendChild(el('span', null, t))); m.appendChild(el('span','shop-rarity '+rarityOf(it),rarityOf(it).toUpperCase())); b.appendChild(m);
