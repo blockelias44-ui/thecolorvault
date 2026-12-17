@@ -492,6 +492,7 @@ body.vcs-active{overflow:hidden}
 }
 
 </style>
+<link rel="stylesheet" href="shop-v2.css">
 <script>try{var c=JSON.parse(localStorage.getItem('vault.cosmetics.v1')||'null'),a=JSON.parse(localStorage.getItem('vault.auth.v1')||sessionStorage.getItem('vault.auth.v1')||'null');if(c&&a&&a.user&&a.user.id===c.uid)for(var k in c.eq)document.documentElement.dataset[k]=c.eq[k]}catch(e){}</script>
 </head>
 <body>
@@ -2188,6 +2189,7 @@ const VaultCloud = (function () {
     b.appendChild(f); c.appendChild(b); return c;
   }
   function paintShop() {
+    if (window.VaultShopV2) { window.VaultShopV2.paint($('#shopB'), window.__VAULT_SHOP_API__); return; }
     const d = dlgs.dShop, b = $('#shopB'), keep = b.parentNode.scrollTop, u = sUser(); b.textContent = '';
     const head = el('div', 'shop-head'), t = el('div'); t.appendChild(el('h3', null, 'Make the vault yours.')); t.appendChild(el('p', null, 'Cosmetic only. Earned by playing, never required to play.')); head.appendChild(t);
     const bal = el('div', 'bal'); bal.appendChild(el('span', 'label', 'Vault Credits')); bal.appendChild(el('span', 'num', u && shop.balance != null ? String(shop.balance) : '–')); head.appendChild(bal); b.appendChild(head);
@@ -2207,7 +2209,7 @@ const VaultCloud = (function () {
     const act = el('div', 'actions'); act.appendChild(btn(u ? 'Open inventory' : 'Sign in to build a collection', '', () => { dlgs.dShop.close(); if (u) prof(); else acct('signin'); })); b.appendChild(act);
     b.parentNode.scrollTop = keep;
   }
-  function openShop() { paintShop(); if (!dlgs.dShop.open) openModal(dlgs.dShop); shopLoad(!!sUser()).then(paintAll); }
+  function openShop() { if (window.VaultShopV2) window.VaultShopV2.reset(); paintShop(); if (!dlgs.dShop.open) openModal(dlgs.dShop); shopLoad(!!sUser()).then(paintAll); }
   $('#navShop').addEventListener('click', openShop);
 
   /* ---- item detail + purchase ---- */
@@ -2263,6 +2265,10 @@ const VaultCloud = (function () {
     paintAll();
   }
 
+  /* Vault Shop v2 (shop-v2.js) renders the storefront; all state, balances, purchases and equips stay in this closure and on the server. */
+  window.__VAULT_SHOP_API__ = { shop, itemOf, isOwned, isEquipped, preview, doBuy, doEquip, sUser, catOf, SLOT_NAME,
+    signIn: signInFromShop, retry: () => { shopLoad(true).then(paintAll); } };
+
   shopOnAuth();
 
   $('#navAcct').addEventListener('click', () => { if (!cloudOn()) acct('config'); else if (cloud.user()) prof(); else acct('signin'); });
@@ -2301,5 +2307,6 @@ const VaultCloud = (function () {
 })();
 </script>
 <script src="vault-studio.js"></script>
+<script src="shop-v2.js"></script>
 </body>
 </html>

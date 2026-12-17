@@ -1,0 +1,100 @@
+/* THE VAULT SHOP v2. Rule: dark surface = light text, bright surface = dark text. All rules namespaced .vs2 */
+@import url("https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap");
+dialog#dShop.shop{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;padding:0;background:#0A0C12;overflow:hidden;display:flex;flex-direction:column}
+dialog#dShop.shop::backdrop{background:#05060A}
+dialog#dShop.shop .dlg-h{flex:0 0 auto;background:#0A0C12;border-bottom:1px solid #1E2333;padding-block:8px}
+dialog#dShop.shop .dlg-h h2{color:#F2F4FA;font:600 13px/1 "Chakra Petch",var(--font-sans);letter-spacing:.2em}
+dialog#dShop.shop .dlg-h .x{color:#F2F4FA}
+dialog#dShop.shop #shopB{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0;overscroll-behavior:contain}
+.vs2{--vs-ink:#F2F4FA;--vs-ink2:#B4BBD0;--vs-line:#262C42;--vs-card:#121626;--vs-card2:#1A2036;--vs-hot:#FFD23F;--vs-on-hot:#0B0D14;--rc:#9AA7B1;
+  color:var(--vs-ink);text-transform:none;letter-spacing:0;text-align:left;font:400 15px/1.5 var(--font-sans);max-width:1240px;margin:0 auto;padding:16px clamp(12px,3vw,28px) 56px;
+  background:radial-gradient(900px 420px at 85% -80px,#2B1B5C55,transparent),radial-gradient(700px 380px at -10% 0,#0E3B5A55,transparent)}
+.vs2 *{box-sizing:border-box;letter-spacing:0;text-transform:none}
+.vs2 h1,.vs2 h2,.vs2 h3,.vs2 h4{font-family:"Chakra Petch",var(--font-sans);margin:0;color:var(--vs-ink);font-weight:700}
+.vs2 p{margin:0}
+.vs2 button{font:600 13px/1 "Chakra Petch",var(--font-sans);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;min-height:40px;padding:0 16px;border-radius:8px;border:1px solid #3A4262;background:#1A2036;color:var(--vs-ink)}
+.vs2 button:hover{background:#242C48;border-color:#59639A}
+.vs2 button:focus-visible,.vs2 input:focus-visible,.vs2 select:focus-visible{outline:2px solid var(--vs-hot);outline-offset:2px}
+.vs2 button.pri{background:var(--vs-hot);border-color:var(--vs-hot);color:var(--vs-on-hot)}
+.vs2 button.pri:hover{background:#FFE07A;color:var(--vs-on-hot)}
+.vs2 button:disabled{background:#1A1F31;border-color:#2A3150;color:#9EA6BF;cursor:not-allowed}
+.vs2 button.pri:disabled{background:#3A3F55;border-color:#3A3F55;color:#D5DAEA}
+/* header */
+.vs2 .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:6px 0 14px}
+.vs2 .hd h1{font-size:clamp(24px,5vw,36px);letter-spacing:.04em;line-height:1}
+.vs2 .live{display:inline-flex;align-items:center;gap:6px;margin-left:12px;vertical-align:middle;font:700 11px/1 "Chakra Petch";letter-spacing:.14em;color:#FFB3B3;border:1px solid #6B2A3A;border-radius:99px;padding:5px 9px;background:#2A0E18}
+.vs2 .live i{width:7px;height:7px;border-radius:50%;background:#FF4D6D;display:inline-block}
+.vs2 .bal{display:flex;align-items:baseline;gap:10px;background:var(--vs-card);border:1px solid var(--vs-line);border-radius:12px;padding:8px 14px}
+.vs2 .bal small{font:600 10px/1 "Chakra Petch";letter-spacing:.16em;color:var(--vs-ink2)}
+.vs2 .bal b{font:700 24px/1 "Chakra Petch";color:var(--vs-hot)}
+.vs2 .note{background:var(--vs-card);border:1px solid var(--vs-line);border-radius:10px;padding:10px 14px;margin:0 0 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:var(--vs-ink2)}
+.vs2 .note.err{border-color:#7A3340;color:#FFC9D0}
+/* sections */
+.vs2 section{margin-top:30px}
+.vs2 .sh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.vs2 .sh h2{font-size:clamp(18px,3vw,24px);letter-spacing:.06em;text-transform:uppercase}
+.vs2 .sh span{color:var(--vs-ink2);font-size:13px}
+.vs2 .empty{border:1px dashed #333B5C;border-radius:12px;padding:18px;color:var(--vs-ink2);background:#0E1120}
+/* rarity */
+.vs2 [data-r=common]{--rc:#9AA7B1}.vs2 [data-r=rare]{--rc:#3FA7FF}.vs2 [data-r=epic]{--rc:#B66BFF}.vs2 [data-r=legendary]{--rc:#FFB020}.vs2 [data-r=mythic]{--rc:#FF4FA3}
+.vs2 .rb{display:inline-block;font:700 10px/1 "Chakra Petch";letter-spacing:.14em;text-transform:uppercase;padding:5px 8px;border-radius:5px;background:var(--rc);color:#0B0D14}
+.vs2 [data-r=mythic] .rb{background:linear-gradient(90deg,#FF4FA3,#FFB020)}
+/* featured carousel */
+.vs2 .car{position:relative}
+.vs2 .trk{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:18px;gap:0}
+.vs2 .trk::-webkit-scrollbar{display:none}
+.vs2 .slide{flex:0 0 100%;scroll-snap-align:center;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);min-height:clamp(340px,52vh,520px);border:1px solid color-mix(in srgb,var(--rc) 55%,#1E2333);border-radius:18px;overflow:hidden;
+  background:radial-gradient(600px 400px at 30% 40%,color-mix(in srgb,var(--rc) 28%,transparent),transparent),linear-gradient(135deg,#10142A,#0A0C16)}
+.vs2 .slide .art{display:flex;align-items:center;justify-content:center;padding:clamp(14px,3vw,36px);min-width:0}
+.vs2 .slide .art .pv{width:100%;max-width:440px;margin:0;box-shadow:0 20px 60px #0009}
+.vs2 .slide .info{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:clamp(16px,3vw,40px);background:linear-gradient(90deg,#0A0C1600,#0A0C16CC);min-width:0}
+.vs2 .tag{font:700 11px/1 "Chakra Petch";letter-spacing:.18em;color:var(--vs-on-hot);background:var(--vs-hot);padding:5px 9px;border-radius:5px;align-self:flex-start}
+.vs2 .slide h3{font-size:clamp(26px,4.4vw,46px);line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere}
+.vs2 .sub{color:var(--vs-ink2);font-size:14px}
+.vs2 .price{font:700 28px/1 "Chakra Petch";color:var(--vs-hot)}
+.vs2 .acts{display:flex;gap:10px;flex-wrap:wrap}
+.vs2 .arw{position:absolute;top:50%;translate:0 -50%;width:44px;height:44px;padding:0;border-radius:50%;background:#0A0C16E6;font-size:20px}
+.vs2 .arw.l{left:10px}.vs2 .arw.r{right:10px}
+.vs2 .dots{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.vs2 .dots button{min-height:0;width:26px;height:8px;padding:0;border-radius:4px;background:#2B3250;border:0}
+.vs2 .dots button[aria-current=true]{background:var(--vs-hot)}
+/* rows + cards */
+.vs2 .row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 12px;scrollbar-color:#3A4262 transparent}
+.vs2 .row>.card{flex:0 0 clamp(168px,42vw,214px);scroll-snap-align:start}
+.vs2 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.vs2 .card{display:flex;flex-direction:column;background:var(--vs-card);border:1px solid color-mix(in srgb,var(--rc) 50%,#262C42);border-radius:14px;overflow:hidden;min-width:0;text-align:left;padding:0;min-height:0;height:auto;position:relative}
+.vs2 .card:hover{background:var(--vs-card2);border-color:var(--rc)}
+.vs2 .card .thumb{pointer-events:none;padding:10px;background:linear-gradient(160deg,color-mix(in srgb,var(--rc) 22%,#0E1120),#0A0C16);display:flex;justify-content:center}
+.vs2 .card .thumb .pv{width:100%;margin:0;max-height:150px;overflow:hidden}
+.vs2 .card .cb{display:flex;flex-direction:column;gap:6px;padding:10px 12px 12px}
+.vs2 .card h4{font-size:15px;overflow-wrap:anywhere;color:var(--vs-ink)}
+.vs2 .card .m{display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--vs-ink2);font-size:12px}
+.vs2 .card .pr{font:700 14px/1 "Chakra Petch";color:var(--vs-hot)}
+.vs2 .card .own{font:700 11px/1 "Chakra Petch";letter-spacing:.1em;color:#0B0D14;background:#7FE0A8;border-radius:4px;padding:4px 6px}
+.vs2 .card .was{color:var(--vs-ink2);text-decoration:line-through;margin-left:6px;font-weight:500}
+.vs2 .card .cd{font:600 12px/1.2 var(--font-mono);color:#FFD6A0}
+.vs2 [data-r=mythic].card,.vs2 [data-r=legendary].card{box-shadow:0 0 0 1px color-mix(in srgb,var(--rc) 40%,transparent),0 8px 28px color-mix(in srgb,var(--rc) 22%,transparent)}
+@media(prefers-reduced-motion:no-preference){.vs2 [data-r=mythic].card .rb{background-size:200% 100%;animation:vsh 3.2s linear infinite}@keyframes vsh{to{background-position:200% 0}}}
+/* bundles */
+.vs2 .bun{flex:0 0 clamp(250px,70vw,340px);text-align:left;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:linear-gradient(150deg,#1A1440,#0C1224);border:1px solid #3A4262;height:auto}
+.vs2 .bun .strip{display:flex;gap:6px;pointer-events:none}.vs2 .bun .strip .pv{flex:1 1 0;min-width:0;margin:0;max-height:88px;overflow:hidden}
+.vs2 .bun h4{font-size:18px}.vs2 .bun small{color:var(--vs-ink2);font-size:12px}
+.vs2 .pill{align-self:flex-start;font:700 10px/1 "Chakra Petch";letter-spacing:.12em;color:#FFE9B0;border:1px solid #7A6A30;border-radius:99px;padding:5px 8px}
+/* explore */
+.vs2 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.vs2 .tabs button{flex:0 0 auto;min-height:36px;border-radius:99px}
+.vs2 .tabs button[aria-selected=true]{background:var(--vs-hot);border-color:var(--vs-hot);color:var(--vs-on-hot)}
+.vs2 .tools{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 14px}
+.vs2 .tools input,.vs2 .tools select{min-height:40px;border-radius:8px;border:1px solid #3A4262;background:#0E1120;color:var(--vs-ink);padding:0 12px;font:400 14px var(--font-sans)}
+.vs2 .tools input{flex:1 1 200px;min-width:0}.vs2 .tools input::placeholder{color:#9EA6BF}
+/* detail */
+.vs2 .det{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(14px,3vw,36px);margin-top:10px}
+.vs2 .det .stage{display:flex;align-items:center;justify-content:center;padding:clamp(14px,3vw,36px);border-radius:18px;border:1px solid color-mix(in srgb,var(--rc) 55%,#1E2333);background:radial-gradient(500px 360px at 50% 40%,color-mix(in srgb,var(--rc) 30%,transparent),transparent),#0A0C16;min-width:0}
+.vs2 .det .stage .pv{width:100%;max-width:520px;margin:0}
+.vs2 .det .side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.vs2 .det h1{font-size:clamp(28px,5vw,44px);text-transform:uppercase;line-height:1.05;overflow-wrap:anywhere}
+.vs2 .kv{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--vs-line);padding-top:10px;color:var(--vs-ink2)}.vs2 .kv b{color:var(--vs-ink)}
+.vs2 .msg{min-height:20px;color:#FFE08A}.vs2 .msg.w{color:#FFC1C9}
+.vs2 .back{align-self:flex-start;margin-bottom:6px}
+.vs2 .parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:14px}
+@media(max-width:760px){.vs2 .slide{grid-template-columns:1fr;min-height:0}.vs2 .slide .info{background:#0A0C16CC}.vs2 .det{grid-template-columns:1fr}.vs2 .arw{display:none}}
