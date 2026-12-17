@@ -3185,8 +3185,125 @@
     }
     body.appendChild(seasonPanel);
 
+    // Always show a visual pass preview, even before the first season exists.
+    // Preview-only sample content is never written to Supabase and cannot be claimed.
+    const previewSeason = st.passSeasons.find(x => x.id === st.selectedPassSeasonId) || st.passSeasons[0] || {
+      name: 'The First Vault',
+      description: 'A new season of daily challenges, exclusive cosmetics and rewards.',
+      max_level: 30,
+      xp_per_level: 100,
+      premium_price_credits: 250
+    };
+    const previewRewards = st.passSeasons.length
+      ? st.passRewards.filter(x => x.season_id === previewSeason.id)
+      : [
+          { level: 1, track: 'free', label: '25 Vault Credits', description: 'A starting boost' },
+          { level: 3, track: 'premium', label: 'Midnight Theme', description: 'An exclusive board atmosphere' },
+          { level: 5, track: 'free', label: '50 Vault Credits', description: 'Keep your progress moving' },
+          { level: 8, track: 'premium', label: 'Aurora Symbols', description: 'A seasonal icon collection' },
+          { level: 10, track: 'free', label: 'Profile Frame', description: 'Show your season progress' }
+        ];
+    const previewMissions = st.passSeasons.length
+      ? st.passMissions.filter(x => x.season_id === previewSeason.id && x.active)
+      : [
+          { cadence: 'daily', title: 'Crack the Daily Vault', description: 'Win today’s puzzle', target_count: 1, xp_reward: 25, progress: 0 },
+          { cadence: 'daily', title: 'Perfect Precision', description: 'Earn a PERFECT rank', target_count: 1, xp_reward: 35, progress: 0 },
+          { cadence: 'weekly', title: 'A Week of Wins', description: 'Complete 5 daily vaults', target_count: 5, xp_reward: 100, progress: 2 }
+        ];
+    const preview = el('section', 'vcs-panel');
+    preview.style.cssText = 'margin-top:16px;padding:18px;background:#111820;border:1px solid #39434d';
+    const previewTop = el('div');
+    previewTop.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px';
+    previewTop.appendChild(el('h3', 'vcs-sec-h', 'PLAYER VIEW · PASS PREVIEW'));
+    const previewTag = el('span', 'vcs-meta', st.passSeasons.length ? 'BASED ON SELECTED SEASON' : 'SAMPLE PREVIEW · NOT SAVED');
+    previewTop.appendChild(previewTag);
+    preview.appendChild(previewTop);
+    const hero = el('div');
+    hero.style.cssText = 'padding:22px;border:1px solid #46515c;background:linear-gradient(115deg,#202c39,#171d25 65%,#30291f);position:relative;overflow:hidden';
+    hero.appendChild(el('div', null, 'THE VAULT  /  SEASONAL ACCESS')).style.cssText = 'font:10px/1.4 monospace;letter-spacing:.2em;color:#d4b77d';
+    const heroTitle = el('h2', null, previewSeason.name || 'The First Vault');
+    heroTitle.style.cssText = 'font:400 30px/1.1 Georgia,serif;color:#f1eee7;margin:12px 0 7px';
+    hero.appendChild(heroTitle);
+    const heroDesc = el('p', null, previewSeason.description || 'Complete daily vaults and missions to progress through the season.');
+    heroDesc.style.cssText = 'font-size:12px;line-height:1.6;color:#c0c6cc;max-width:560px;margin:0';
+    hero.appendChild(heroDesc);
+    const progWrap = el('div');
+    progWrap.style.cssText = 'display:flex;justify-content:space-between;gap:10px;margin-top:22px;color:#c7cbd0;font:10px monospace;letter-spacing:.08em';
+    progWrap.append(el('span', null, 'LEVEL 04  /  ' + (previewSeason.max_level || 30)), el('span', null, '325 / ' + (previewSeason.xp_per_level || 100) + ' XP'));
+    hero.appendChild(progWrap);
+    const prog = el('div');
+    prog.style.cssText = 'height:7px;background:#343d46;margin-top:8px;overflow:hidden';
+    const progFill = el('div');
+    progFill.style.cssText = 'height:100%;width:68%;background:linear-gradient(90deg,#9d8357,#e2c991)';
+    prog.appendChild(progFill); hero.appendChild(prog);
+    preview.appendChild(hero);
+
+    const missionHead = el('div');
+    missionHead.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px';
+    missionHead.appendChild(el('h4', null, 'MISSIONS'));
+    missionHead.appendChild(el('span', null, 'DAILY  /  WEEKLY'));
+    missionHead.style.color = '#c9cdd2';
+    missionHead.querySelector('h4').style.cssText = 'font:600 10px monospace;letter-spacing:.18em;margin:0';
+    missionHead.querySelector('span').style.cssText = 'font:9px monospace;letter-spacing:.12em;color:#89939d';
+    preview.appendChild(missionHead);
+    const missionGrid = el('div');
+    missionGrid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px';
+    previewMissions.slice(0,4).forEach(m => {
+      const card = el('article');
+      card.style.cssText = 'padding:13px;border:1px solid #39434d;background:#1a222b;color:#edf0f2';
+      const tag = el('div', null, String(m.cadence || 'daily').toUpperCase() + ' MISSION');
+      tag.style.cssText = 'font:9px monospace;letter-spacing:.14em;color:#c8aa73';
+      card.appendChild(tag);
+      const title = el('strong', null, m.title || 'Complete a vault');
+      title.style.cssText = 'display:block;font-size:12px;margin:9px 0 4px';
+      card.appendChild(title);
+      const desc = el('p', null, m.description || 'Make progress in the daily game.');
+      desc.style.cssText = 'font-size:10px;color:#aeb7c0;margin:0 0 12px';
+      card.appendChild(desc);
+      const foot = el('div', null, (m.progress || 0) + ' / ' + (m.target_count || 1) + '  ·  +' + (m.xp_reward || 25) + ' XP');
+      foot.style.cssText = 'font:10px monospace;color:#e3c88f';
+      card.appendChild(foot); missionGrid.appendChild(card);
+    });
+    preview.appendChild(missionGrid);
+
+    const trackTitle = el('h4', null, 'REWARD TRACK');
+    trackTitle.style.cssText = 'font:600 10px monospace;letter-spacing:.18em;color:#c9cdd2;margin:22px 0 10px';
+    preview.appendChild(trackTitle);
+    const tracks = el('div');
+    tracks.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px';
+    ['free','premium'].forEach(trackName => {
+      const panel = el('div');
+      panel.style.cssText = 'padding:14px;border:1px solid ' + (trackName === 'premium' ? '#796746' : '#39434d') + ';background:' + (trackName === 'premium' ? '#26231e' : '#1a222b');
+      const heading = el('h5', null, trackName === 'free' ? 'FREE TRACK' : 'VAULT+ TRACK');
+      heading.style.cssText = 'font:600 10px monospace;letter-spacing:.15em;color:' + (trackName === 'premium' ? '#e2c991' : '#c9cdd2') + ';margin:0 0 10px';
+      panel.appendChild(heading);
+      const items = previewRewards.filter(x => x.track === trackName);
+      if (!items.length) panel.appendChild(el('p', null, 'Rewards will appear here as you add them.'));
+      items.slice(0,5).forEach(reward => {
+        const row = el('div');
+        row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #39434d';
+        const level = el('span', null, 'LV ' + reward.level);
+        level.style.cssText = 'font:10px monospace;color:#c8aa73;min-width:36px';
+        const copy = el('div');
+        const label = el('strong', null, reward.label || 'Season reward');
+        label.style.cssText = 'display:block;font-size:11px;color:#edf0f2';
+        const detail = el('small', null, reward.description || 'Unlock this reward as you progress.');
+        detail.style.cssText = 'display:block;font-size:10px;color:#9da7b0;margin-top:3px';
+        copy.append(label,detail); row.append(level,copy); panel.appendChild(row);
+      });
+      if (trackName === 'premium') {
+        const price = el('p', null, 'Vault+ · ' + Number(previewSeason.premium_price_credits || 250).toLocaleString() + ' Vault Credits');
+        price.style.cssText = 'font:10px monospace;color:#e2c991;margin:12px 0 0';
+        panel.appendChild(price);
+      }
+      tracks.appendChild(panel);
+    });
+    preview.appendChild(tracks);
+    preview.appendChild(el('p', 'vcs-meta', 'Preview only. Sample progress and sample rewards are illustrative; nothing here is published, claimed or saved.'));
+    body.appendChild(preview);
+
     if (!st.passSeasons.length) {
-      body.appendChild(el('p', 'vcs-muted', 'Create a season first. Then add its reward levels and missions.'));
+      body.appendChild(el('p', 'vcs-muted', 'Create a season above to configure its real reward levels and missions. This sample preview is only here to show the player experience.'));
       return;
     }
     const activeSeason = st.passSeasons.find(x => x.id === st.selectedPassSeasonId) || st.passSeasons[0];
