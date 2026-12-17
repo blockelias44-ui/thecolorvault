@@ -620,6 +620,141 @@ body.vcs-active{overflow:hidden}
 .pass-note{padding:12px;border:1px solid var(--border);color:var(--ink-muted);font-size:10px;text-transform:none;letter-spacing:0}
 @media(max-width:600px){.pass-hero{grid-template-columns:1fr}.pass-level{text-align:left}.pass-tracks{grid-template-columns:1fr}.pass-reward{grid-template-columns:34px minmax(0,1fr) auto}}
 
+
+/* ===== Stage 10.7 — The Vault visual identity ===== */
+:root{
+  --vault-paper:color-mix(in srgb,var(--ink) 88%,var(--ink-secondary));
+  --vault-rule:color-mix(in srgb,var(--border) 78%,transparent);
+  --vault-gold:color-mix(in srgb,var(--accent) 82%,#f0dfb8);
+  --vault-display:var(--font-serif);
+  --vault-interface:var(--font-sans);
+  --vault-data:var(--font-mono);
+}
+body{letter-spacing:.075em}
+.site-header{position:relative;padding-top:clamp(16px,2.8vh,28px);gap:10px}
+.site-header:after{content:"";display:block;width:min(100%,520px);height:1px;background:linear-gradient(90deg,transparent,var(--vault-rule) 14%,var(--vault-rule) 86%,transparent);margin-top:5px}
+.brand{gap:12px}
+.brand svg{width:25px;height:25px;color:var(--vault-gold)}
+.wordmark{font-size:14px;letter-spacing:.34em}
+.descriptor{font-size:8px;letter-spacing:.28em}
+.site-header nav{gap:clamp(14px,2.3vw,28px)}
+.site-header nav button{position:relative;font-size:9px;letter-spacing:.15em}
+.site-header nav button:hover{border-bottom-color:var(--vault-gold)}
+h1{font-size:clamp(23px,4.2vh,34px);letter-spacing:.015em}
+.tagline{letter-spacing:.2em}
+.game main{gap:clamp(14px,2.3vh,26px)}
+.vault{box-shadow:0 12px 34px rgba(0,0,0,.12)}
+.pos{transition:background var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
+.btn{letter-spacing:.15em}
+.btn.primary{box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.site-footer{font-size:9px}
+dialog{box-shadow:0 24px 80px rgba(0,0,0,.32)}
+.dlg-h{padding:18px 22px}
+.dlg-h h2{font-size:10px;letter-spacing:.22em}
+.dlg-b{padding:22px}
+.dlg h3{font-size:9px;letter-spacing:.18em}
+
+/* Player shop: editorial merchandising, not a grid of generic app cards. */
+#dShop .shop-head{padding:8px 0 20px;gap:22px}
+#dShop .shop-head h3{font:400 clamp(30px,5vw,43px)/1 var(--vault-display);letter-spacing:-.015em;text-transform:none}
+#dShop .shop-head .eyebrow{font-size:8px;letter-spacing:.25em}
+#dShop .shop-head p{font-size:12px;max-width:400px}
+#dShop .shop-balance{border:0;border-left:1px solid var(--accent);background:transparent;padding:4px 0 4px 16px}
+#dShop .shop-balance .num{font-size:30px}
+#dShop .shop-tabs{border-bottom:1px solid var(--vault-rule);gap:clamp(18px,3vw,34px);margin-top:22px}
+#dShop .shop-tabs button{padding:0 0 11px;font-size:9px;letter-spacing:.17em}
+#dShop .shop-tabs button[aria-pressed=true],#dShop .shop-tabs button.active{border-bottom-color:var(--vault-gold);color:var(--ink)}
+#dShop .shop-controls{margin:18px 0 8px}
+#dShop .shop-search input,#dShop .shop-sort select{background:var(--surface);border-color:var(--vault-rule);min-height:42px}
+#dShop .feat.vault-featured{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);border:1px solid color-mix(in srgb,var(--accent) 42%,var(--border));background:var(--surface);min-height:260px}
+#dShop .feat.vault-featured:before{content:"";position:absolute;inset:12px auto 12px 12px;width:1px;background:var(--accent);opacity:.5;z-index:1}
+#dShop .feat.vault-featured:after{background:linear-gradient(90deg,transparent 58%,color-mix(in srgb,var(--accent) 5%,transparent));}
+#dShop .feat.vault-featured .fb2{padding:clamp(18px,3vw,32px)}
+#dShop .shop-feature-kicker{background:transparent;border:1px solid var(--accent);color:var(--vault-gold);font-size:8px;letter-spacing:.22em}
+#dShop .feat.vault-featured h4{font:400 clamp(24px,3vw,34px)/1.08 var(--vault-display);letter-spacing:0;text-transform:none}
+#dShop .feat.vault-featured p{max-width:340px;text-transform:none;letter-spacing:.01em;line-height:1.65}
+#dShop .pgrid{gap:18px;padding:8px 2px 20px}
+#dShop .pgrid .card{border:1px solid var(--vault-rule);background:transparent;scroll-snap-align:start;transition:border-color 180ms ease,transform 180ms ease}
+#dShop .pgrid .card:hover{border-color:color-mix(in srgb,var(--accent) 70%,var(--border));transform:translateY(-2px)}
+#dShop .card .pv{min-height:184px;background:var(--surface);border-bottom:1px solid var(--vault-rule)}
+#dShop .card .cb{padding:16px 16px 18px;gap:9px}
+#dShop .card .cb h4{font:400 21px/1.12 var(--vault-display);letter-spacing:0;text-transform:none}
+#dShop .card .cb p{font-size:11px;line-height:1.6;text-transform:none;letter-spacing:.01em}
+#dShop .shop-flag{font-size:7px;letter-spacing:.16em}
+#dShop .card .cf{border-top:1px solid var(--vault-rule);padding-top:12px;margin-top:8px}
+#dShop .price{font:500 10px/1.3 var(--vault-data);letter-spacing:.04em}
+#dShop .terms{border-top:1px solid var(--vault-rule);border-bottom:1px solid var(--vault-rule);border-radius:0}
+#dShop .pack-symbol-tile{border-radius:2px;background:var(--bg);border-color:var(--vault-rule)}
+#dShop .pack-preview-title{letter-spacing:.22em}
+#dShop .pack-preview-caption{font-size:7px;letter-spacing:.24em}
+
+/* Vault Pass: season identity and progression are the focal point. */
+.pass-hero{position:relative;isolation:isolate;overflow:hidden;grid-template-columns:minmax(0,1fr) auto;min-height:220px;padding:clamp(22px,4vw,38px);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border));background:var(--surface);gap:24px}
+.pass-hero:before{content:"";position:absolute;z-index:-1;right:7%;top:50%;width:180px;height:180px;transform:translateY(-50%) rotate(45deg);border:1px solid color-mix(in srgb,var(--accent) 18%,transparent);box-shadow:0 0 0 18px color-mix(in srgb,var(--accent) 3%,transparent),0 0 0 38px color-mix(in srgb,var(--accent) 2%,transparent)}
+.pass-kicker{font-size:8px;letter-spacing:.25em}
+.pass-hero h3{font-size:clamp(30px,5vw,44px);line-height:1.02;max-width:560px}
+.pass-hero p{font-size:12px;line-height:1.65}
+.pass-level strong{font:400 42px/1 var(--vault-display);color:var(--vault-gold)}
+.pass-progress{height:5px;border:0;background:color-mix(in srgb,var(--ink-muted) 20%,var(--bg))}
+.pass-progress i{background:var(--vault-gold)}
+.pass-meta{font-size:9px;letter-spacing:.12em}
+.pass-section{margin:30px 0}
+.pass-section h4{padding-bottom:11px;border-bottom:1px solid var(--vault-rule);font-size:9px;letter-spacing:.22em}
+.pass-missions{gap:0;border-top:1px solid var(--vault-rule)}
+.pass-mission{background:transparent;border:0;border-bottom:1px solid var(--vault-rule);padding:16px 12px}
+.pass-mission strong{font:400 19px/1.15 var(--vault-display);letter-spacing:0}
+.pass-mission p{font-size:11px;line-height:1.55}
+.pass-track{background:transparent;border:1px solid var(--vault-rule);padding:18px}
+.pass-track.premium{background:color-mix(in srgb,var(--accent) 5%,var(--surface));border-color:color-mix(in srgb,var(--accent) 48%,var(--border))}
+.pass-track h5{font-size:8px;letter-spacing:.22em;padding-bottom:12px;border-bottom:1px solid var(--vault-rule)}
+.pass-reward{grid-template-columns:38px minmax(0,1fr) auto;padding:13px 0}
+.pass-reward strong{font:400 18px/1.12 var(--vault-display);letter-spacing:0}
+.pass-reward small{font-size:10px;line-height:1.45}
+.pass-lock,.pass-note{border-radius:0;background:transparent;line-height:1.6}
+.pass-lock{border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
+
+/* Creative Studio: a clear working instrument with a quiet editorial shell. */
+.vcs-shell{background:var(--bg)}
+.vcs-side{background:color-mix(in srgb,var(--surface) 88%,var(--bg));padding:28px 20px}
+.vcs-logo{font-size:25px;letter-spacing:-.01em}
+.vcs-nav{gap:3px}
+.vcs-nav-btn{padding:10px 12px;font-size:10px;letter-spacing:.1em}
+.vcs-main{background:var(--bg)}
+.vcs-topbar{padding:18px clamp(20px,3vw,42px);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px)}
+.vcs-page-title{font-size:29px;letter-spacing:-.01em}
+.vcs-body{padding:28px clamp(20px,3vw,42px) 56px;gap:24px}
+.vcs-panel{background:transparent;border:0;border-top:1px solid var(--vault-rule);padding:20px 0 8px;gap:14px}
+.vcs-sec-h{font-size:10px;letter-spacing:.18em}
+.vcs-desc,.vcs-muted{max-width:760px;line-height:1.7}
+.vcs-kpi-grid{background:var(--vault-rule);border:0;gap:1px}
+.vcs-kpi{background:var(--surface);padding:18px}
+.vcs-kpi-val{font:400 28px/1 var(--vault-display);letter-spacing:0}
+.vcs-asset-card{background:transparent;border:1px solid var(--vault-rule)}
+.vcs-asset-card:hover{border-color:var(--accent)}
+.vcs-thumb{background:var(--surface);border-bottom:1px solid var(--vault-rule)}
+.vcs-card-meta{padding:13px 14px}
+.vcs-card-meta strong{font:400 17px/1.2 var(--vault-display);letter-spacing:0}
+.vcs-inspector{background:transparent;border:0;border-left:1px solid var(--vault-rule);padding:0 0 0 20px}
+.vcs-insp-preview{background:var(--surface);border:0;border-bottom:1px solid var(--vault-rule)}
+.vcs-list-btn{background:transparent;border-width:0 0 1px;border-radius:0;padding:13px 2px}
+.vcs-list-btn.active{background:transparent;border-color:var(--accent);color:var(--ink)}
+.vcs-theme-stage,.vcs-pv-frame{border-radius:0}
+.vcs-modal{border-radius:0;box-shadow:0 20px 70px rgba(0,0,0,.35)}
+@media(max-width:900px){
+ .vcs-side{padding:16px}
+ .vcs-inspector{border-left:0;border-top:1px solid var(--vault-rule);padding:18px 0 0;position:static}
+}
+@media(max-width:640px){
+ #dShop .feat.vault-featured{grid-template-columns:1fr}
+ .pass-hero{grid-template-columns:1fr}
+ .pass-level{text-align:left}
+ .vcs-topbar{padding:14px 16px}
+ .vcs-body{padding:18px 16px 36px}
+}
+@media(prefers-reduced-motion:reduce){
+ #dShop .pgrid .card:hover{transform:none}
+}
+
 </style>
 <script>try{var c=JSON.parse(localStorage.getItem('vault.cosmetics.v1')||'null'),a=JSON.parse(localStorage.getItem('vault.auth.v1')||sessionStorage.getItem('vault.auth.v1')||'null');if(c&&a&&a.user&&a.user.id===c.uid)for(var k in c.eq)document.documentElement.dataset[k]=c.eq[k]}catch(e){}</script>
 </head>
