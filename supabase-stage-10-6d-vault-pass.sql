@@ -142,7 +142,7 @@ returns integer
 language plpgsql
 stable
 security definer
-set search_path = public, private
+set search_path = ''
 as $$
 declare
   s public.vault_pass_seasons%rowtype;
@@ -215,7 +215,7 @@ returns jsonb
 language plpgsql
 stable
 security definer
-set search_path = public, private
+set search_path = ''
 as $$
 declare
   v_user uuid := auth.uid();
@@ -225,6 +225,8 @@ declare
   v_premium boolean := false;
   v_today date := (now() at time zone 'UTC')::date;
   v_week_start date := date_trunc('week', (now() at time zone 'UTC'))::date;
+  v_season_start date;
+  v_season_end date;
   v_missions jsonb;
   v_rewards jsonb;
 begin
@@ -239,6 +241,8 @@ begin
     return jsonb_build_object('season', null, 'xp', 0, 'level', 0, 'missions', '[]'::jsonb, 'rewards', '[]'::jsonb, 'premium_unlocked', false);
   end if;
 
+  v_season_start := (s.starts_at at time zone 'UTC')::date;
+  v_season_end := least(v_today, (s.ends_at at time zone 'UTC')::date);
   v_xp := private.vault_pass_xp(v_user, s.id);
   v_level := least(s.max_level, floor(v_xp::numeric / s.xp_per_level)::integer + 1);
   select coalesce(bool_or(premium_unlocked), false) into v_premium
@@ -250,6 +254,7 @@ begin
     'progress', least(m.target_count, (
       select count(*) from public.player_progress pp
       where pp.user_id = v_user and pp.kind = 'daily' and pp.status = 'won'
+        and pp.puzzle_date between v_season_start and v_season_end
         and (
           (m.cadence = 'daily' and pp.puzzle_date = v_today)
           or (m.cadence = 'weekly' and pp.puzzle_date >= v_week_start and pp.puzzle_date < v_week_start + 7)
@@ -262,6 +267,7 @@ begin
     )), 'completed', (
       select count(*) from public.player_progress pp
       where pp.user_id = v_user and pp.kind = 'daily' and pp.status = 'won'
+        and pp.puzzle_date between v_season_start and v_season_end
         and (
           (m.cadence = 'daily' and pp.puzzle_date = v_today)
           or (m.cadence = 'weekly' and pp.puzzle_date >= v_week_start and pp.puzzle_date < v_week_start + 7)
@@ -303,7 +309,7 @@ create or replace function public.claim_vault_pass_reward(p_reward_id text)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, private
+set search_path = ''
 as $$
 declare
   v_user uuid := auth.uid();
@@ -368,7 +374,7 @@ create or replace function public.unlock_vault_pass_premium(p_season_id text)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, private
+set search_path = ''
 as $$
 declare
   v_user uuid := auth.uid();
@@ -380,8 +386,6 @@ begin
   if not found or s.status <> 'active' or now() not between s.starts_at and s.ends_at then
     return jsonb_build_object('ok',false,'code','season_inactive');
   end if;
-  insert into public.vault_pass_players(user_id,season_id) values(v_user,s.id)
-  on conflict(user_id,season_id) do nothing;
   if exists(select 1 from public.vault_pass_players where user_id = v_user and season_id = s.id and premium_unlocked) then
     return jsonb_build_object('ok',true,'code','already_unlocked');
   end if;
@@ -395,9 +399,10 @@ begin
     insert into public.credit_transactions(user_id,amount,transaction_type,reason,related_puzzle_id)
     values(v_user,-s.premium_price_credits,'purchase','vault_pass_premium:' || s.id,null);
   end if;
-  update public.vault_pass_players
-  set premium_unlocked = true, premium_unlocked_at = now(), updated_at = now()
-  where user_id = v_user and season_id = s.id;
+  insert into public.vault_pass_players(user_id,season_id,premium_unlocked,premium_unlocked_at,updated_at)
+  values(v_user,s.id,true,now(),now())
+  on conflict(user_id,season_id) do update
+    set premium_unlocked = true, premium_unlocked_at = now(), updated_at = now();
   return jsonb_build_object('ok',true,'premium_unlocked',true);
 end;
 $$;
