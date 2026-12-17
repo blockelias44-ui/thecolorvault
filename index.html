@@ -3111,7 +3111,7 @@ const VaultCloud = (function () {
     const raw = String(it && (it.rarity || (it.preview_configuration && it.preview_configuration.rarity)) || '').toLowerCase();
     if (['common','rare','epic','legendary','mythic'].includes(raw)) return raw;
     const p = Number(it && it.price || 0);
-    return p >= 100 ? 'legendary' : p >= 80 ? 'epic' : p >= 55 ? 'rare' : 'common';
+    return p >= 100 ? 'mythic' : p >= 80 ? 'legendary' : p >= 60 ? 'epic' : p >= 40 ? 'rare' : 'common';
   }
   function shopWeekStart() {
     const now = new Date(), day = (now.getUTCDay()+6)%7;
@@ -3329,7 +3329,7 @@ const VaultCloud = (function () {
   function openItem(id) { shop.cur = id; shop.msg = ''; shop.warn = false; paintItem(); if (!dlgs.dItem.open) openModal(dlgs.dItem); if (sUser() && !shop.buying) shopLoad(true).then(paintAll); }
   function paintItem() {
     const it = itemOf(shop.cur), b = $('#itemB'); if (!it) return; b.textContent = ''; $('#tdItem').textContent = 'Item preview'; b.appendChild(preview(it, true));
-    b.appendChild(el('h3', 'item-name', it.name)); const m = el('div', 'item-meta'); [catOf(it), SLOT_NAME[it.slot], rarityOf(it).toUpperCase()].forEach(t => m.appendChild(el('span', null, t))); b.appendChild(m);
+    b.appendChild(el('h3', 'item-name', it.name)); const m = el('div', 'item-meta'); [catOf(it), SLOT_NAME[it.slot]].forEach(t => m.appendChild(el('span', null, t))); m.appendChild(el('span','shop-rarity '+rarityOf(it),rarityOf(it).toUpperCase())); b.appendChild(m);
     b.appendChild(el('p', null, it.description)); b.appendChild(el('p', 'hint', 'The preview applies this item to the game or profile you have now. Nothing changes until you equip it.'));
     const reqs = unlockLines(it); if (reqs.length) { const box = el('div', 'item-requirements'); box.appendChild(el('span', 'label', 'UNLOCK REQUIREMENTS')); const ul = el('ul', 'unlock-list'); reqs.forEach(x => ul.appendChild(el('li', null, x))); box.appendChild(ul); b.appendChild(box); }
     if (!shopAvailable(it) && !isOwned(it)) b.appendChild(el('p', 'itmsg warn', 'This item is not currently available.'));
