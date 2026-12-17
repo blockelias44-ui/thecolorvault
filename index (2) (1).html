@@ -3207,12 +3207,12 @@ const VaultCloud = (function () {
         slide.appendChild(copy);section.insertBefore(slide,controls);
         dots.querySelectorAll('button').forEach((x,n)=>x.setAttribute('aria-current',String(n===index)));
       };
-      const controls=el('div','shop-carousel-controls'),arrows=el('div','shop-carousel-arrows');
+      const carouselControls=el('div','shop-carousel-controls'),arrows=el('div','shop-carousel-arrows');
       const prev=btn('←','shop-carousel-arrow',()=>{index=(index-1+featuredItems.length)%featuredItems.length;shop.featuredIndex=index;renderSlide()});
       const next=btn('→','shop-carousel-arrow',()=>{index=(index+1)%featuredItems.length;shop.featuredIndex=index;renderSlide()});
-      arrows.appendChild(prev);arrows.appendChild(next);controls.appendChild(arrows);
+      arrows.appendChild(prev);arrows.appendChild(next);carouselControls.appendChild(arrows);
       const dots=el('div','shop-carousel-dots');featuredItems.forEach((it,n)=>{const dot=btn(String(n+1),'shop-carousel-dot',()=>{index=n;shop.featuredIndex=index;renderSlide()});dot.setAttribute('aria-label','Show featured item '+(n+1));dots.appendChild(dot)});
-      controls.appendChild(dots);section.appendChild(controls);b.appendChild(section);renderSlide();
+      carouselControls.appendChild(dots);section.appendChild(carouselControls);b.appendChild(section);renderSlide();
     }
     const jumpNav=el('nav','shop-jump-nav');jumpNav.setAttribute('aria-label','Shop sections');
     CATS.forEach(c=>{const x=btn(c[1],'shop-jump-link',()=>{const target=document.getElementById('shop-cat-'+c[0]);if(target)target.scrollIntoView({behavior:'smooth',block:'start'})});jumpNav.appendChild(x)});
@@ -3259,7 +3259,7 @@ const VaultCloud = (function () {
     });b.appendChild(tabs);
     const controls=el('div','shop-toolbar'),searchWrap=el('label','shop-search shop-search-new');
     searchWrap.appendChild(el('span','sr','Search shop items'));const search=el('input');search.type='search';search.placeholder='Search the collection…';search.value=shop.search;
-    search.setAttribute('aria-label','Search shop items');search.addEventListener('input',()=>{shop.search=search.value;paintShopResults(results)});
+    search.setAttribute('aria-label','Search shop items');search.addEventListener('input',()=>{shop.search=search.value;paintCollection()});
     searchWrap.appendChild(search);controls.appendChild(searchWrap);
     const filters=el('div','chips shop-filters shop-filters-new');filters.setAttribute('role','group');filters.setAttribute('aria-label','Filter shop items');
     [['all','ALL'],['unowned','TO COLLECT'],['owned','OWNED']].forEach(o=>{const x=el('button',null,o[1]);x.type='button';x.setAttribute('aria-pressed',String(shop.filter===o[0]));
@@ -3281,8 +3281,6 @@ const VaultCloud = (function () {
       if(!list.length){results.appendChild(el('div','shop-empty','No items match these filters.'));return;}
       const grid=el('div','pgrid');list.forEach(it=>grid.appendChild(cardEl(it)));results.appendChild(grid);
     };
-    const paintShopResultsOriginal=paintShopResults;
-    paintShopResults=paintCollection;
     paintCollection();
     const utilities=el('div','shop-utilities'),how=el('details','terms shop-utility');how.appendChild(el('summary',null,'HOW TO EARN VAULT CREDITS'));
     const earn=el('div','shop-utility-content');EARN.forEach(r=>earn.appendChild(kv(r[0],r[1]+' credits')));
