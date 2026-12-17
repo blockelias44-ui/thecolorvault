@@ -334,7 +334,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .game[data-scene="home"] .hub-live span,.game[data-scene="home"] .hub-footer b{color:#fff}
 @media(max-width:900px){
  .game[data-scene="home"] .hub-tile{min-height:250px}
- .game[data-scene="home"] .hub-tile-art{inset-bottom:108px!important}
+ .game[data-scene="home"] .hub-tile-art{inset:0 0 108px 0!important}
 }
 @media(max-width:620px){
  .game[data-scene="home"] .vault-hero-copy{max-width:100%!important}
