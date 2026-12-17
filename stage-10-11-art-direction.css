@@ -1,0 +1,289 @@
+/* THE COLOR VAULT — Stage 10.11: original arcade-heist art direction
+   A deliberate visual system: ink, cobalt, acid-lime, coral and warm paper.
+   Flat graphic surfaces, bold silhouettes and hard-edged depth; no generic glass cards. */
+:root{
+  --bg:#f3efdf;--surface:#fffaf0;--surface-raised:#e5e9f4;
+  --ink:#101d38;--ink-secondary:#34435e;--ink-muted:#68738a;
+  --border:#1a2a49;--accent:#d9ff43;--accent-hover:#c7ef24;
+  --on-accent:#101d38;--success:#2b9c68;--danger:#e34e4e;
+  --vault-gold:#d9ff43;--vault-edge:#182847;--vault-amber:#d9ff43;
+  --radius:12px;--hair:2px solid #1a2a49;
+  color-scheme:light;
+}
+html,body{background:#e8e4d7;color:#101d38}
+body{font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif}
+.game{background:#f3efdf;color:#101d38;min-height:100dvh}
+.game[data-scene="home"]{background:#f3efdf}
+.site-header{
+  width:min(1500px,calc(100% - 48px));max-width:1500px;margin:0 auto;
+  padding:18px 0 14px;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"brand nav" "descriptor nav";
+  align-items:center;gap:4px 24px;border-bottom:2px solid #172746
+}
+.brand{grid-area:brand;gap:10px;justify-content:flex-start}
+.brand svg{width:34px;height:34px;padding:5px;background:#d9ff43;color:#101d38;border:2px solid #101d38;border-radius:9px}
+.wordmark{font-weight:1000;font-size:17px;letter-spacing:-.06em;margin:0;color:#101d38}
+.descriptor{grid-area:descriptor;text-align:left;color:#53617a;font:800 8px/1.2 ui-monospace,monospace;letter-spacing:.18em}
+.site-header nav{grid-area:nav;display:flex;justify-content:flex-end;align-items:center;gap:7px;flex-wrap:wrap}
+.site-header nav button{
+  padding:9px 12px;border:2px solid transparent;border-radius:8px;color:#243452;
+  font:900 10px/1 ui-rounded,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;
+  background:transparent;transition:transform .16s,background .16s,border-color .16s
+}
+.site-header nav button:hover{color:#101d38;background:#d9ff43;border-color:#101d38;transform:translateY(-2px)}
+.site-header nav #navShop,.site-header nav #navPass{background:#101d38;color:#fffaf0;border-color:#101d38}
+.site-header nav #navShop:hover,.site-header nav #navPass:hover{background:#d9ff43;color:#101d38}
+.game[data-scene="home"] main{
+  width:min(1500px,calc(100% - 48px));max-width:1500px;margin:0 auto;padding:24px 0 32px;
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "hub";gap:22px;align-content:start
+}
+.game[data-scene="home"] .vault-hero{
+  min-height:clamp(410px,52vh,590px);max-height:640px;border:3px solid #101d38;border-radius:18px;
+  background:#2856e8;box-shadow:8px 8px 0 #101d38;overflow:hidden;isolation:isolate
+}
+.game[data-scene="home"] .vault-hero:before{
+  content:"";position:absolute;inset:0;z-index:-1;opacity:.2;pointer-events:none;
+  background-image:linear-gradient(135deg,transparent 0 48%,#101d38 48% 49%,transparent 49% 100%);
+  background-size:46px 46px
+}
+.game[data-scene="home"] .vault-hero:after{
+  content:"";position:absolute;inset:auto 0 0;height:22%;z-index:0;pointer-events:none;
+  background:linear-gradient(0deg,rgba(16,29,56,.2),transparent)
+}
+.game[data-scene="home"] .vault-hero-copy{max-width:54%;padding:clamp(28px,5vw,68px);z-index:3}
+.game[data-scene="home"] .vault-hero-eyebrow{color:#e2ff75;font:1000 10px/1.2 ui-monospace,monospace;letter-spacing:.16em}
+.game[data-scene="home"] .vault-hero-eyebrow i{width:8px;height:8px;background:#ff704f;border:2px solid #101d38;border-radius:50%}
+.game[data-scene="home"] .meta{color:#dfe7ff;font-weight:800}
+.game[data-scene="home"] .vault-hero h1{
+  color:#fffaf0;font:1000 clamp(54px,7vw,100px)/.86 ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;
+  letter-spacing:-.085em;text-transform:uppercase;max-width:720px;text-shadow:4px 5px 0 #101d38
+}
+.game[data-scene="home"] .tagline{color:#f9f0d7;font:800 clamp(13px,1.3vw,17px)/1.4 ui-rounded,system-ui,sans-serif;letter-spacing:.01em}
+.game[data-scene="home"] .vault-hero-status{color:#e7edff;font-weight:900}
+.game[data-scene="home"] .vault-home-foot{color:#dbe4ff;font-weight:900}
+.game[data-scene="home"] .vault-home-foot i{background:#d9ff43}
+.game[data-scene="home"] .vault-enter{
+  min-height:58px;padding:0 28px;background:#d9ff43;color:#101d38;border:3px solid #101d38;
+  border-radius:10px;box-shadow:5px 5px 0 #101d38;font:1000 13px/1 ui-rounded,system-ui,sans-serif;
+  letter-spacing:.08em;text-transform:uppercase;transition:transform .14s,box-shadow .14s,background .14s
+}
+.game[data-scene="home"] .vault-enter:hover{transform:translate(3px,3px);box-shadow:2px 2px 0 #101d38;background:#f0ff9a;filter:none}
+.game[data-scene="home"] .vault-scene{width:min(57%,780px);right:-1%;top:50%;transform:translateY(-50%);opacity:1;filter:none;z-index:1}
+.vault-scene svg{width:100%;height:auto;overflow:visible}
+.vault-scene-caption{color:#101d38;background:#d9ff43;border:2px solid #101d38;border-radius:8px;padding:8px 12px;box-shadow:3px 3px 0 #101d38}
+.vault-scene-caption span,.vault-scene-caption strong{color:#101d38}
+.game-hub{gap:14px}
+.hub-heading{align-items:end;padding:4px 2px}
+.hub-kicker{color:#2856e8;font:1000 10px/1.2 ui-monospace,monospace;letter-spacing:.12em}
+.hub-heading h2{color:#101d38;font:1000 clamp(27px,3vw,40px)/.95 ui-rounded,system-ui,sans-serif;letter-spacing:-.065em}
+.hub-live{color:#263654;font-weight:900}
+.hub-live i,.hub-footer i{background:#39b878;box-shadow:none;border:2px solid #101d38}
+.hub-live span{color:#68738a}
+.hub-grid{grid-template-columns:1.45fr 1fr 1fr 1fr;gap:14px}
+.hub-tile{
+  min-height:230px;border:3px solid #101d38;border-radius:15px;padding:0;color:#101d38;
+  box-shadow:5px 5px 0 #101d38;transition:transform .15s,box-shadow .15s;isolation:isolate
+}
+.hub-tile:hover{transform:translate(3px,3px);box-shadow:2px 2px 0 #101d38;border-color:#101d38}
+.hub-tile:before{display:none}
+.hub-tile:after{inset:0;opacity:1;transform:none!important;transition:none}
+.hub-play:after{background:#d9ff43}
+.hub-shop:after{background:#ff765c}
+.hub-pass:after{background:#ffd05c}
+.hub-progress:after{background:#8ad9e8}
+.hub-tile-art{inset:0 0 54px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hub-tile-art svg{width:75%;height:100%;max-height:165px;overflow:visible}
+.hub-tile-copy{padding:16px;gap:6px}
+.hub-tile-copy small{color:#101d38;font:1000 9px/1.2 ui-monospace,monospace;letter-spacing:.1em}
+.hub-tile-copy strong{color:#101d38;font:1000 clamp(21px,2.2vw,29px)/.95 ui-rounded,system-ui,sans-serif;letter-spacing:-.07em}
+.hub-tile-copy em{color:#243452;font:700 11px/1.35 ui-rounded,system-ui,sans-serif}
+.hub-tile-copy b{color:#101d38;font:1000 9px/1.2 ui-monospace,monospace;letter-spacing:.06em}
+.hub-footer{border-top:2px solid #172746;color:#53617a;font-weight:900}
+.hub-footer b{color:#101d38}
+.game[data-scene="play"]{background:#f3efdf}
+.game[data-scene="play"] main{width:min(1420px,calc(100% - 48px));margin:0 auto}
+.game[data-scene="play"] .site-header{width:min(1420px,calc(100% - 48px));max-width:1420px}
+.game main{gap:16px}
+.game[data-scene="play"] main>section[aria-label="Combination board"],
+.game[data-scene="play"] main>section[aria-label="Colors"],
+.game[data-scene="play"] main>div,
+.game[data-scene="play"] main>section.history{
+  background:#fffaf0;border:2px solid #172746;border-radius:14px;box-shadow:4px 4px 0 #172746;padding:14px
+}
+.vault{background:#e8edf8;border:3px solid #172746;border-radius:12px;box-shadow:inset 0 0 0 3px #fffaf0}
+.pos{border-left:2px solid #c5ccdc}
+.pos:hover:not(:disabled){background:#dce5fa}
+.pos.selected{background:#d9ff43;box-shadow:inset 0 0 0 2px #172746}
+.swatches{gap:10px;flex-wrap:wrap}
+.swatch{background:#f3efdf;border:2px solid #172746;border-radius:10px;box-shadow:2px 2px 0 #172746;padding:9px 6px}
+.swatch:hover:not(:disabled){background:#fff;border-color:#172746;transform:translateY(-2px)}
+.swatch .g{width:24px;height:24px}
+.swatch .nm{color:#243452;font-weight:900}
+.counter-row{color:#34435e;font-weight:900}
+.status{color:#53617a}
+.rows{border-top:2px solid #c5ccdc}
+.row{border-bottom:1px solid #c5ccdc}
+.row .hd{width:23px;height:23px}
+.btn{
+  min-height:44px;padding:0 17px;border:2px solid #101d38;border-radius:9px;background:#fffaf0;color:#101d38;
+  box-shadow:3px 3px 0 #101d38;font:1000 10px/1 ui-rounded,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;
+  transition:transform .13s,box-shadow .13s,background .13s
+}
+.btn:hover{background:#e4eaf8;border-color:#101d38;transform:translate(2px,2px);box-shadow:1px 1px 0 #101d38}
+.btn.primary{background:#d9ff43;border-color:#101d38;color:#101d38}
+.btn.primary:hover{background:#efff9c;border-color:#101d38}
+.btn.sm{min-height:36px;border-radius:8px}
+nav button{font-weight:900}
+.site-footer{border-top:2px solid #172746;color:#53617a}
+dialog{
+  color:#101d38;background:#fffaf0;border:3px solid #101d38;border-radius:16px;
+  box-shadow:9px 9px 0 rgba(16,29,56,.35)
+}
+dialog::backdrop{background:rgba(16,29,56,.68);backdrop-filter:blur(3px)}
+.dlg-h{padding:17px 20px;background:#2856e8;border-bottom:3px solid #101d38;color:#fffaf0}
+.dlg-h h2{font:1000 15px/1 ui-rounded,system-ui,sans-serif;letter-spacing:-.025em;text-transform:uppercase;color:#fffaf0}
+.x{border:2px solid #fffaf0;border-radius:8px;color:#fffaf0;font-weight:900}
+.x:hover{background:#d9ff43;color:#101d38;border-color:#101d38}
+.dlg-b{padding:22px}
+.dlg h3{color:#2856e8;font-weight:1000;letter-spacing:.06em}
+.dlg p,.dlg li,.dlg small{color:#34435e}
+.dlg b{color:#101d38;font-weight:900}
+.tool,.opt,.shop-note,.pass-note{border:2px solid #c8cfdf;border-radius:10px;background:#f5f2e8}
+.fld input,.fld textarea,.shop-search input,.shop-sort select{background:#fff;border:2px solid #172746;border-radius:8px;color:#101d38}
+.fld input:focus-visible,.fld textarea:focus-visible{outline:3px solid #d9ff43}
+.grid{border:2px solid #172746;border-radius:10px;overflow:hidden;background:#172746}
+.grid>div{background:#fffaf0}
+.num{color:#101d38;font-weight:1000}
+.cal-title{font:1000 26px/1 ui-rounded,system-ui,sans-serif;letter-spacing:-.06em}
+.calg{border:2px solid #172746;border-radius:10px;overflow:hidden}
+.cc{background:#fffaf0;color:#101d38}
+.cc.today{box-shadow:inset 0 0 0 3px #2856e8}
+.cc.sel{background:#d9ff43;box-shadow:inset 0 0 0 2px #101d38}
+.shop-head h3{font:1000 clamp(27px,4vw,40px)/.95 ui-rounded,system-ui,sans-serif;letter-spacing:-.07em;color:#101d38}
+.bal .num{font-weight:1000;color:#2856e8}
+.shop-note{background:#e9edfa;border:2px solid #172746}
+.tabs{gap:18px;border-bottom:2px solid #172746}
+.tabs button{font-weight:1000;color:#68738a;letter-spacing:.06em}
+.tabs button[aria-selected=true],.tabs button[aria-pressed=true]{color:#101d38;border-bottom:4px solid #2856e8}
+.feat{
+  grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:0;
+  border:3px solid #101d38;border-radius:16px;overflow:hidden;background:#ff765c;
+  box-shadow:5px 5px 0 #101d38;margin:18px 0
+}
+.feat .pv{min-height:300px;border:0;border-right:3px solid #101d38;background:#2856e8}
+.feat .fb2{padding:clamp(18px,3vw,34px);gap:12px}
+.shop-feature-kicker{display:inline-flex;align-self:flex-start;background:#d9ff43;color:#101d38;border:2px solid #101d38;border-radius:5px;padding:7px 9px;font:1000 9px/1 ui-monospace,monospace;letter-spacing:.08em}
+.feat h4,.card h4,.item-name{font:1000 25px/.98 ui-rounded,system-ui,sans-serif;letter-spacing:-.06em;color:#101d38}
+.feat p{color:#243452;font-weight:700}
+.feat .price{font:1000 16px/1 ui-monospace,monospace;color:#101d38}
+.pgrid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,270px);grid-template-columns:none;gap:14px;overflow-x:auto;padding:6px 5px 16px;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain}
+.pgrid .card{
+  scroll-snap-align:start;border:3px solid #101d38;border-radius:13px;overflow:hidden;background:#fffaf0;
+  box-shadow:4px 4px 0 #101d38;transition:transform .15s,box-shadow .15s
+}
+.pgrid .card:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 #101d38}
+.card .pv{border:0;border-bottom:3px solid #101d38;background:#e4eaf8;min-height:180px}
+.cb{padding:14px;gap:9px}
+.cb p{color:#53617a;font-weight:600}
+.cat{color:#2856e8;font-weight:1000;letter-spacing:.08em}
+.price{font-weight:1000;color:#101d38}
+.shop-controls{grid-template-columns:minmax(0,1fr) 220px}
+.shop-filters button,.chips button{border:2px solid #172746;border-radius:8px;background:#fffaf0;color:#243452;font-weight:1000}
+.shop-filters button[aria-pressed=true],.chips button[aria-pressed=true]{background:#d9ff43;color:#101d38;border-color:#101d38}
+.shop-flag{border:2px solid #172746;border-radius:5px;color:#2856e8;font-weight:1000}
+.item-name{font-size:30px}
+#itemB>.pv{border:3px solid #101d38;border-radius:14px;background:#e4eaf8}
+.pass-hero{
+  border:3px solid #101d38;border-radius:15px;background:#2856e8;color:#fffaf0;
+  padding:clamp(20px,3vw,34px);box-shadow:5px 5px 0 #101d38
+}
+.pass-kicker{color:#d9ff43;font-weight:1000}
+.pass-hero h3{font:1000 clamp(30px,5vw,48px)/.92 ui-rounded,system-ui,sans-serif;letter-spacing:-.07em;color:#fffaf0}
+.pass-hero p{color:#e2e9ff;font-weight:700}
+.pass-level strong{color:#d9ff43;font-weight:1000;font-size:48px}
+.pass-level span{color:#e2e9ff;font-weight:900}
+.pass-progress{height:12px;border:2px solid #101d38;border-radius:8px;background:#172746;overflow:hidden}
+.pass-progress i{background:#d9ff43}
+.pass-meta{color:#e2e9ff;font-weight:900}
+.pass-section h4{font:1000 13px/1 ui-rounded,system-ui,sans-serif;color:#2856e8;letter-spacing:.04em}
+.pass-mission{border:2px solid #172746;border-radius:11px;background:#fffaf0;box-shadow:3px 3px 0 #172746}
+.pass-mission strong{font-weight:1000;color:#101d38}
+.pass-mission p{color:#53617a}
+.pass-mission small{color:#2856e8;font-weight:1000}
+.pass-tracks{gap:14px}
+.pass-track{border:3px solid #172746;border-radius:13px;background:#fffaf0;box-shadow:4px 4px 0 #172746;padding:16px}
+.pass-track.premium{border-color:#101d38;background:#fff0c8}
+.pass-track h5{font-weight:1000;color:#2856e8;letter-spacing:.07em}
+.pass-reward{grid-template-columns:52px minmax(0,1fr) auto;border-top:2px solid #d6dbea;gap:12px}
+.pass-reward-art{width:48px;height:48px;border:2px solid #172746;border-radius:9px;background:#e5eafa;overflow:hidden}
+.pass-reward strong{font-weight:1000;color:#101d38}
+.pass-rlevel{font-weight:1000;color:#2856e8}
+.pass-reward-state{font:1000 8px/1 ui-monospace,monospace;color:#68738a}
+.pass-lock{border:2px dashed #172746;border-radius:9px;background:#fff8e6;color:#34435e}
+.pass-note{border:2px solid #c8cfdf;border-radius:9px;color:#53617a}
+.pass-credit-emblem{color:#2856e8}
+.pass-credit-value{font-weight:1000;color:#101d38}
+#dShop[open],#dPass[open]{width:min(1280px,calc(100vw - 42px));max-width:1280px;max-height:92dvh;border:3px solid #101d38;border-radius:16px;background:#fffaf0}
+#dShop .dlg-h,#dPass .dlg-h{padding:18px 22px;background:#2856e8;border-bottom:3px solid #101d38}
+#dShop .dlg-b,#dPass .dlg-b{padding:22px}
+#dShop .shop-head,#dPass .pass-hero{border-radius:14px}
+.site-footer .sig{color:#53617a;font-weight:900}
+:focus-visible{outline:3px solid #2856e8;outline-offset:3px}
+@media(max-width:980px){
+  .site-header{grid-template-columns:1fr;grid-template-areas:"brand" "descriptor" "nav";justify-items:center;gap:8px}
+  .descriptor{text-align:center}
+  .site-header nav{justify-content:center}
+  .hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hub-play{grid-column:span 2}
+  .game[data-scene="home"] .vault-hero-copy{max-width:62%}
+  .game[data-scene="home"] .vault-scene{width:56%;right:-4%}
+}
+@media(max-width:620px){
+  .site-header,.game[data-scene="play"] .site-header{width:calc(100% - 22px);padding-top:12px}
+  .site-header nav{gap:4px}
+  .site-header nav button{padding:8px 9px;font-size:9px}
+  .game[data-scene="home"] main,.game[data-scene="play"] main{width:calc(100% - 22px)}
+  .game[data-scene="home"] main{padding:14px 0 22px;gap:18px}
+  .game[data-scene="home"] .vault-hero{min-height:560px;max-height:none;box-shadow:5px 5px 0 #101d38}
+  .game[data-scene="home"] .vault-hero-copy{max-width:100%;padding:24px 20px}
+  .game[data-scene="home"] .vault-hero h1{font-size:clamp(48px,13vw,68px);max-width:95%}
+  .game[data-scene="home"] .vault-scene{width:92%;right:-14%;top:auto;bottom:2%;transform:none;opacity:.94}
+  .game[data-scene="home"] .vault-scene-caption{right:4%;bottom:4%;font-size:8px}
+  .hub-heading{align-items:flex-start;flex-direction:column;gap:9px}
+  .hub-grid{gap:10px}
+  .hub-tile{min-height:190px;box-shadow:3px 3px 0 #101d38}
+  .hub-tile-art{inset:0 0 48px}
+  .hub-tile-art svg{width:82%;max-height:130px}
+  .hub-tile-copy{padding:11px;gap:5px}
+  .hub-tile-copy strong{font-size:18px}
+  .hub-tile-copy em{font-size:9px}
+  .hub-tile-copy b{font-size:7px}
+  .hub-footer{font-size:7px;letter-spacing:.04em;flex-wrap:wrap}
+  .game[data-scene="play"] main{padding:12px 0}
+  .game[data-scene="play"] main>section[aria-label="Combination board"],
+  .game[data-scene="play"] main>section[aria-label="Colors"],
+  .game[data-scene="play"] main>div,
+  .game[data-scene="play"] main>section.history{padding:10px;box-shadow:3px 3px 0 #172746}
+  .swatches{gap:5px}
+  .swatch{width:calc((100vw - 50px - (var(--ns,6) - 1)*5px)/var(--ns,6));padding:8px 2px}
+  .swatch .g{width:21px;height:21px}
+  .actions{gap:8px}
+  .btn{padding:0 10px;font-size:9px}
+  #dShop[open],#dPass[open]{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0}
+  #dShop .dlg-h,#dPass .dlg-h{padding:14px}
+  #dShop .dlg-b,#dPass .dlg-b{padding:12px}
+  .feat{grid-template-columns:1fr}
+  .feat .pv{min-height:230px;border-right:0;border-bottom:3px solid #101d38}
+  .feat .fb2{padding:16px}
+  .shop-controls{grid-template-columns:1fr}
+  .shop-sort{justify-content:space-between}
+  .pgrid{grid-auto-columns:minmax(205px,78vw)}
+  .pass-tracks{grid-template-columns:1fr}
+  .pass-hero{grid-template-columns:1fr}
+  .pass-level{text-align:left}
+  .pass-reward{grid-template-columns:44px minmax(0,1fr);gap:9px}
+  .pass-reward>button,.pass-reward>.pass-reward-state{grid-column:2}
+}
+@media(prefers-reduced-motion:reduce){
+  .hub-tile,.hub-tile:after,.vault-enter,.btn,.pgrid .card{transition:none!important}
+  .hub-tile:hover,.vault-enter:hover,.btn:hover,.pgrid .card:hover{transform:none;box-shadow:3px 3px 0 #101d38}
+}

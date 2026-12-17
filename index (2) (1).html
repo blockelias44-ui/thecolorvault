@@ -349,6 +349,82 @@ dialog.item{width:min(560px,96vw)}
 @media (max-width:640px){.feat{grid-template-columns:1fr}.feat .pv{border-right:0;border-bottom:var(--hair)}.feat .fb2{padding:0 var(--s4) var(--s4)}.bal{text-align:left}nav{gap:var(--s3) var(--s4)}.pgrid{grid-template-columns:1fr 1fr;gap:var(--s3)}.cb{padding:var(--s3)}}
 @media (max-width:420px){.pgrid{grid-template-columns:1fr}}
 
+/* ===== Stage 10.6C — player-facing Vault Shop ===== */
+.pgrid{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 18px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.pgrid .card{flex:0 0 clamp(230px,27vw,280px);scroll-snap-align:start}
+.card .pv{min-height:174px}
+.card .cb{flex:1}
+.pack-pv{background:radial-gradient(ellipse at 50% 20%,color-mix(in srgb,var(--accent) 16%,var(--surface)),var(--bg) 72%)}
+.icon-pack-preview{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.pack-preview-title{font:500 9px/1 var(--font-mono);letter-spacing:.18em;color:var(--ink-secondary)}
+.pack-symbol-grid{display:grid;grid-template-columns:repeat(3,44px);gap:9px}
+.pack-symbol-tile{width:44px;height:44px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--accent) 36%,var(--border));background:color-mix(in srgb,var(--surface) 82%,transparent);border-radius:8px;padding:8px}
+.pack-symbol-tile img{width:100%;height:100%;object-fit:contain}
+.pack-symbol-tile .dot{width:100%;height:100%}
+.pack-preview-caption{font:500 8px/1 var(--font-sans);letter-spacing:.2em;color:var(--accent)}
+.icon-pack-preview.large .pack-symbol-grid{grid-template-columns:repeat(3,58px);gap:12px}
+.icon-pack-preview.large .pack-symbol-tile{width:58px;height:58px;padding:10px}
+.shop-feature-kicker{display:inline-flex;align-self:flex-start;background:var(--accent);color:var(--on-accent,#17140C);padding:7px 10px;font:700 8px/1 var(--font-sans);letter-spacing:.2em}
+.offer-until{font:500 9px/1.4 var(--font-mono);letter-spacing:.12em;color:var(--accent)}
+.feat.vault-featured{position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 48%,var(--border));background:radial-gradient(ellipse at 15% 50%,color-mix(in srgb,var(--accent) 17%,transparent),transparent 58%),linear-gradient(115deg,var(--surface-raised),var(--surface) 70%);min-height:250px}
+.feat.vault-featured:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 55%,color-mix(in srgb,var(--accent) 6%,transparent))}
+.feat.vault-featured .pv{background:transparent}
+.feat.vault-featured .fb2{position:relative;z-index:1}
+.shop-tabs{display:flex;overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding-bottom:4px}
+.shop-tabs::-webkit-scrollbar{display:none}
+@media(max-width:640px){.pgrid .card{flex-basis:78vw}.feat.vault-featured{min-height:0}.feat.vault-featured .fb2{padding:16px}}
+@media(max-width:420px){.pgrid .card{flex-basis:84vw}}
+
+.shop-head{align-items:center;padding:var(--s2) 0 var(--s4);border-bottom:var(--hair)}
+.shop-head .eyebrow{display:block;color:var(--accent);font:500 9px/1.5 var(--font-sans);letter-spacing:.24em;margin-bottom:8px}
+.shop-head h3{font-size:clamp(28px,4vw,38px);letter-spacing:.01em}
+.shop-head p{max-width:460px;margin:8px 0 0;color:var(--ink-secondary);font-size:12px;line-height:1.6}
+.shop-balance{min-width:140px;padding:12px 16px;border:var(--hair);background:var(--bg);text-align:left}
+.shop-balance .label{font-size:9px;letter-spacing:.18em;color:var(--ink-muted)}
+.shop-balance .num{display:block;font:400 28px/1.2 var(--font-mono);color:var(--accent)}
+.shop-tabs{gap:clamp(16px,3vw,34px);margin-top:var(--s5)}
+.shop-tabs button{font-size:9px;letter-spacing:.14em}
+.shop-controls{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:var(--s3);margin:var(--s4) 0 var(--s2)}
+.shop-search input,.shop-sort select{width:100%;min-height:44px;background:var(--bg);border:var(--hair);border-radius:var(--radius);color:var(--ink);font:400 12px/1.4 var(--font-sans);padding:0 13px;letter-spacing:.02em}
+.shop-search input::placeholder{color:var(--ink-muted)}
+.shop-sort{display:flex;align-items:center;gap:10px}
+.shop-sort .label{white-space:nowrap;font-size:9px;letter-spacing:.15em}
+.shop-filters{margin:var(--s3) 0 var(--s4)}
+.shop-filters button{border-radius:2px}
+.shop-results-head{display:flex;justify-content:space-between;align-items:center;min-height:28px;margin-bottom:var(--s3)}
+.shop-results-head .hint{margin:0}
+.shop-flag{display:inline-flex;align-self:flex-start;border:1px solid var(--border);padding:5px 7px;color:var(--ink-muted);font:500 8px/1 var(--font-sans);letter-spacing:.12em;text-transform:uppercase}
+.shop-flag.owned{color:var(--success);border-color:color-mix(in srgb,var(--success) 50%,var(--border))}
+.shop-flag.equipped{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,var(--border))}
+.shop-flag.requirement{color:var(--ink-secondary)}
+.unlock-list{margin:0;padding:0 0 0 15px;color:var(--ink-muted);font:400 10px/1.6 var(--font-sans);letter-spacing:.02em;text-transform:none}
+.unlock-list li+li{margin-top:2px}
+.card{transition:border-color var(--t-fast) var(--ease)}
+.card:hover{border-color:var(--ink-muted)}
+.card .pv{min-height:166px}
+.card .cb{gap:10px}
+.card h4{font-size:21px}
+.card .cf{border-top:var(--hair);margin-top:6px;padding-top:12px}
+.item-requirements{border:var(--hair);padding:var(--s3);margin:var(--s3) 0}
+.item-requirements .label{display:block;margin-bottom:8px}
+.item-requirements .unlock-list{font-size:11px}
+.shop-results{min-height:120px}
+@media(max-width:640px){
+ .shop-controls{grid-template-columns:1fr}
+ .shop-sort{display:grid;grid-template-columns:54px minmax(0,1fr)}
+ .shop-balance{min-width:0}
+ .shop-head{align-items:flex-start}
+ .shop-tabs{gap:20px}
+ .shop-tabs button{font-size:8px;letter-spacing:.1em}
+ .card .pv{min-height:136px}
+}
+@media(max-width:420px){
+ .pgrid{grid-template-columns:1fr}
+ .shop-filters{gap:6px}
+ .shop-filters button{font-size:9px;padding:0 10px}
+}
+
+
 /* Vault themes: palette only; the six puzzle colors keep their identity (Ivory darkens them to hold contrast on a light page) */
 [data-theme=vault]{--bg:#111315;--surface:#191C1F;--surface-raised:#22272B;--ink:#E8E6DF;--ink-secondary:#A7AAAC;--ink-muted:#868D91;--border:#343A3E;--accent:#D0A85C;--accent-hover:#E2BC75;--on-accent:#17140C;--success:#739B83;--danger:#B76E6E;--crimson:#C94E4E;--amber:#D89B45;--emerald:#4C9978;--azure:#5286C0;--violet:#9275B8;--ivory:#E3DED1;--teal:#3E9CA6}
 [data-theme=obsidian]{--bg:#09090A;--surface:#111113;--surface-raised:#1B1B1E;--ink:#EDEBE5;--ink-secondary:#B1B2B5;--ink-muted:#8C8E92;--border:#2F2F33;--accent:#CDBB8A;--accent-hover:#DDCDA0;--on-accent:#17140C;--success:#739B83;--danger:#B76E6E;--crimson:#C94E4E;--amber:#D89B45;--emerald:#4C9978;--azure:#5286C0;--violet:#9275B8;--ivory:#E3DED1;--teal:#3E9CA6}
@@ -491,8 +567,687 @@ body.vcs-active{overflow:hidden}
   .vcs-body{padding:var(--s4)}
 }
 
+
+/* ===== Stage 10.6D · Vault Pass ===== */
+.pass-hero{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end;padding:22px;border:1px solid var(--border);background:#1b2229;text-align:left}
+.pass-kicker{font:500 9px/1 var(--font-mono);letter-spacing:.22em;color:#c7a86c}
+.pass-hero h3{font:400 clamp(24px,5vw,36px)/1.1 var(--font-serif);text-transform:none;letter-spacing:0;margin:10px 0}
+.pass-hero p{max-width:520px;color:var(--ink-secondary);font-size:11px;letter-spacing:.04em;text-transform:none}
+.pass-level{min-width:100px;text-align:right}.pass-level strong{display:block;font:400 34px/1 var(--font-mono);color:#e4c78c}.pass-level span{font-size:9px;color:var(--ink-muted);letter-spacing:.16em}
+.pass-progress{height:7px;background:#30383f;border:1px solid #48515a;margin-top:18px;overflow:hidden}.pass-progress i{display:block;height:100%;background:#c9ad76}
+.pass-meta{display:flex;justify-content:space-between;gap:12px;color:var(--ink-muted);font:10px/1.5 var(--font-mono);margin-top:7px}
+.pass-section{margin:22px 0;text-align:left}.pass-section h4{font:500 10px/1 var(--font-sans);letter-spacing:.2em;color:var(--ink-secondary);margin-bottom:12px}
+.pass-missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px}
+.pass-mission{padding:14px;border:1px solid var(--border);background:var(--surface);text-align:left}
+.pass-mission strong{display:block;font-size:12px;letter-spacing:.04em;margin-bottom:4px}.pass-mission p{font-size:10px;color:var(--ink-muted);text-transform:none;letter-spacing:0}
+.pass-mission .pass-progress{height:4px;margin-top:12px}.pass-mission small{display:block;color:var(--accent);font:10px/1.5 var(--font-mono);margin-top:7px}
+.pass-tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pass-track{border:1px solid var(--border);background:var(--surface);padding:14px;text-align:left;min-width:0}
+.pass-track.premium{border-color:#806a43;background:#211f1a}
+.pass-track h5{font:500 10px/1 var(--font-sans);letter-spacing:.2em;margin-bottom:12px;color:var(--accent)}
+.pass-reward{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--border)}
+.pass-reward:first-of-type{border-top:0}
+.pass-reward .pass-rlevel{font:11px/1 var(--font-mono);color:var(--ink-muted)}
+.pass-reward strong{display:block;font-size:11px;letter-spacing:.03em}.pass-reward small{display:block;font-size:9px;color:var(--ink-muted);text-transform:none;letter-spacing:0;margin-top:3px}
+.pass-reward button{font-size:9px;padding:7px 9px;min-width:68px}
+.pass-lock{padding:13px;border:1px dashed #806a43;color:#c7b38a;font-size:10px;text-transform:none;letter-spacing:.02em;margin-bottom:10px}
+.pass-note{padding:12px;border:1px solid var(--border);color:var(--ink-muted);font-size:10px;text-transform:none;letter-spacing:0}
+@media(max-width:600px){.pass-hero{grid-template-columns:1fr}.pass-level{text-align:left}.pass-tracks{grid-template-columns:1fr}.pass-reward{grid-template-columns:34px minmax(0,1fr) auto}}
+
+
+/* ===== Stage 10.7 — The Vault visual identity ===== */
+:root{
+  --vault-paper:color-mix(in srgb,var(--ink) 88%,var(--ink-secondary));
+  --vault-rule:color-mix(in srgb,var(--border) 78%,transparent);
+  --vault-gold:color-mix(in srgb,var(--accent) 82%,#f0dfb8);
+  --vault-display:var(--font-serif);
+  --vault-interface:var(--font-sans);
+  --vault-data:var(--font-mono);
+}
+body{letter-spacing:.075em}
+.site-header{position:relative;padding-top:clamp(16px,2.8vh,28px);gap:10px}
+.site-header:after{content:"";display:block;width:min(100%,520px);height:1px;background:linear-gradient(90deg,transparent,var(--vault-rule) 14%,var(--vault-rule) 86%,transparent);margin-top:5px}
+.brand{gap:12px}
+.brand svg{width:25px;height:25px;color:var(--vault-gold)}
+.wordmark{font-size:14px;letter-spacing:.34em}
+.descriptor{font-size:8px;letter-spacing:.28em}
+.site-header nav{gap:clamp(14px,2.3vw,28px)}
+.site-header nav button{position:relative;font-size:9px;letter-spacing:.15em}
+.site-header nav button:hover{border-bottom-color:var(--vault-gold)}
+h1{font-size:clamp(23px,4.2vh,34px);letter-spacing:.015em}
+.tagline{letter-spacing:.2em}
+.game main{gap:clamp(14px,2.3vh,26px)}
+.vault{box-shadow:0 12px 34px rgba(0,0,0,.12)}
+.pos{transition:background var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
+.btn{letter-spacing:.15em}
+.btn.primary{box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.site-footer{font-size:9px}
+dialog{box-shadow:0 24px 80px rgba(0,0,0,.32)}
+.dlg-h{padding:18px 22px}
+.dlg-h h2{font-size:10px;letter-spacing:.22em}
+.dlg-b{padding:22px}
+.dlg h3{font-size:9px;letter-spacing:.18em}
+
+/* Player shop: editorial merchandising, not a grid of generic app cards. */
+#dShop .shop-head{padding:8px 0 20px;gap:22px}
+#dShop .shop-head h3{font:400 clamp(30px,5vw,43px)/1 var(--vault-display);letter-spacing:-.015em;text-transform:none}
+#dShop .shop-head .eyebrow{font-size:8px;letter-spacing:.25em}
+#dShop .shop-head p{font-size:12px;max-width:400px}
+#dShop .shop-balance{border:0;border-left:1px solid var(--accent);background:transparent;padding:4px 0 4px 16px}
+#dShop .shop-balance .num{font-size:30px}
+#dShop .shop-tabs{border-bottom:1px solid var(--vault-rule);gap:clamp(18px,3vw,34px);margin-top:22px}
+#dShop .shop-tabs button{padding:0 0 11px;font-size:9px;letter-spacing:.17em}
+#dShop .shop-tabs button[aria-pressed=true],#dShop .shop-tabs button.active{border-bottom-color:var(--vault-gold);color:var(--ink)}
+#dShop .shop-controls{margin:18px 0 8px}
+#dShop .shop-search input,#dShop .shop-sort select{background:var(--surface);border-color:var(--vault-rule);min-height:42px}
+#dShop .feat.vault-featured{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);border:1px solid color-mix(in srgb,var(--accent) 42%,var(--border));background:var(--surface);min-height:260px}
+#dShop .feat.vault-featured:before{content:"";position:absolute;inset:12px auto 12px 12px;width:1px;background:var(--accent);opacity:.5;z-index:1}
+#dShop .feat.vault-featured:after{background:linear-gradient(90deg,transparent 58%,color-mix(in srgb,var(--accent) 5%,transparent));}
+#dShop .feat.vault-featured .fb2{padding:clamp(18px,3vw,32px)}
+#dShop .shop-feature-kicker{background:transparent;border:1px solid var(--accent);color:var(--vault-gold);font-size:8px;letter-spacing:.22em}
+#dShop .feat.vault-featured h4{font:400 clamp(24px,3vw,34px)/1.08 var(--vault-display);letter-spacing:0;text-transform:none}
+#dShop .feat.vault-featured p{max-width:340px;text-transform:none;letter-spacing:.01em;line-height:1.65}
+#dShop .pgrid{gap:18px;padding:8px 2px 20px}
+#dShop .pgrid .card{border:1px solid var(--vault-rule);background:transparent;scroll-snap-align:start;transition:border-color 180ms ease,transform 180ms ease}
+#dShop .pgrid .card:hover{border-color:color-mix(in srgb,var(--accent) 70%,var(--border));transform:translateY(-2px)}
+#dShop .card .pv{min-height:184px;background:var(--surface);border-bottom:1px solid var(--vault-rule)}
+#dShop .card .cb{padding:16px 16px 18px;gap:9px}
+#dShop .card .cb h4{font:400 21px/1.12 var(--vault-display);letter-spacing:0;text-transform:none}
+#dShop .card .cb p{font-size:11px;line-height:1.6;text-transform:none;letter-spacing:.01em}
+#dShop .shop-flag{font-size:7px;letter-spacing:.16em}
+#dShop .card .cf{border-top:1px solid var(--vault-rule);padding-top:12px;margin-top:8px}
+#dShop .price{font:500 10px/1.3 var(--vault-data);letter-spacing:.04em}
+#dShop .terms{border-top:1px solid var(--vault-rule);border-bottom:1px solid var(--vault-rule);border-radius:0}
+#dShop .pack-symbol-tile{border-radius:2px;background:var(--bg);border-color:var(--vault-rule)}
+#dShop .pack-preview-title{letter-spacing:.22em}
+#dShop .pack-preview-caption{font-size:7px;letter-spacing:.24em}
+
+/* Vault Pass: season identity and progression are the focal point. */
+.pass-hero{position:relative;isolation:isolate;overflow:hidden;grid-template-columns:minmax(0,1fr) auto;min-height:220px;padding:clamp(22px,4vw,38px);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border));background:var(--surface);gap:24px}
+.pass-hero:before{content:"";position:absolute;z-index:-1;right:7%;top:50%;width:180px;height:180px;transform:translateY(-50%) rotate(45deg);border:1px solid color-mix(in srgb,var(--accent) 18%,transparent);box-shadow:0 0 0 18px color-mix(in srgb,var(--accent) 3%,transparent),0 0 0 38px color-mix(in srgb,var(--accent) 2%,transparent)}
+.pass-kicker{font-size:8px;letter-spacing:.25em}
+.pass-hero h3{font-size:clamp(30px,5vw,44px);line-height:1.02;max-width:560px}
+.pass-hero p{font-size:12px;line-height:1.65}
+.pass-level strong{font:400 42px/1 var(--vault-display);color:var(--vault-gold)}
+.pass-progress{height:5px;border:0;background:color-mix(in srgb,var(--ink-muted) 20%,var(--bg))}
+.pass-progress i{background:var(--vault-gold)}
+.pass-meta{font-size:9px;letter-spacing:.12em}
+.pass-section{margin:30px 0}
+.pass-section h4{padding-bottom:11px;border-bottom:1px solid var(--vault-rule);font-size:9px;letter-spacing:.22em}
+.pass-missions{gap:0;border-top:1px solid var(--vault-rule)}
+.pass-mission{background:transparent;border:0;border-bottom:1px solid var(--vault-rule);padding:16px 12px}
+.pass-mission strong{font:400 19px/1.15 var(--vault-display);letter-spacing:0}
+.pass-mission p{font-size:11px;line-height:1.55}
+.pass-track{background:transparent;border:1px solid var(--vault-rule);padding:18px}
+.pass-track.premium{background:color-mix(in srgb,var(--accent) 5%,var(--surface));border-color:color-mix(in srgb,var(--accent) 48%,var(--border))}
+.pass-track h5{font-size:8px;letter-spacing:.22em;padding-bottom:12px;border-bottom:1px solid var(--vault-rule)}
+.pass-reward{grid-template-columns:38px minmax(0,1fr) auto;padding:13px 0}
+.pass-reward strong{font:400 18px/1.12 var(--vault-display);letter-spacing:0}
+.pass-reward small{font-size:10px;line-height:1.45}
+.pass-lock,.pass-note{border-radius:0;background:transparent;line-height:1.6}
+.pass-lock{border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
+
+/* Creative Studio: a clear working instrument with a quiet editorial shell. */
+.vcs-shell{background:var(--bg)}
+.vcs-side{background:color-mix(in srgb,var(--surface) 88%,var(--bg));padding:28px 20px}
+.vcs-logo{font-size:25px;letter-spacing:-.01em}
+.vcs-nav{gap:3px}
+.vcs-nav-btn{padding:10px 12px;font-size:10px;letter-spacing:.1em}
+.vcs-main{background:var(--bg)}
+.vcs-topbar{padding:18px clamp(20px,3vw,42px);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px)}
+.vcs-page-title{font-size:29px;letter-spacing:-.01em}
+.vcs-body{padding:28px clamp(20px,3vw,42px) 56px;gap:24px}
+.vcs-panel{background:transparent;border:0;border-top:1px solid var(--vault-rule);padding:20px 0 8px;gap:14px}
+.vcs-sec-h{font-size:10px;letter-spacing:.18em}
+.vcs-desc,.vcs-muted{max-width:760px;line-height:1.7}
+.vcs-kpi-grid{background:var(--vault-rule);border:0;gap:1px}
+.vcs-kpi{background:var(--surface);padding:18px}
+.vcs-kpi-val{font:400 28px/1 var(--vault-display);letter-spacing:0}
+.vcs-asset-card{background:transparent;border:1px solid var(--vault-rule)}
+.vcs-asset-card:hover{border-color:var(--accent)}
+.vcs-thumb{background:var(--surface);border-bottom:1px solid var(--vault-rule)}
+.vcs-card-meta{padding:13px 14px}
+.vcs-card-meta strong{font:400 17px/1.2 var(--vault-display);letter-spacing:0}
+.vcs-inspector{background:transparent;border:0;border-left:1px solid var(--vault-rule);padding:0 0 0 20px}
+.vcs-insp-preview{background:var(--surface);border:0;border-bottom:1px solid var(--vault-rule)}
+.vcs-list-btn{background:transparent;border-width:0 0 1px;border-radius:0;padding:13px 2px}
+.vcs-list-btn.active{background:transparent;border-color:var(--accent);color:var(--ink)}
+.vcs-theme-stage,.vcs-pv-frame{border-radius:0}
+.vcs-modal{border-radius:0;box-shadow:0 20px 70px rgba(0,0,0,.35)}
+@media(max-width:900px){
+ .vcs-side{padding:16px}
+ .vcs-inspector{border-left:0;border-top:1px solid var(--vault-rule);padding:18px 0 0;position:static}
+}
+@media(max-width:640px){
+ #dShop .feat.vault-featured{grid-template-columns:1fr}
+ .pass-hero{grid-template-columns:1fr}
+ .pass-level{text-align:left}
+ .vcs-topbar{padding:14px 16px}
+ .vcs-body{padding:18px 16px 36px}
+}
+@media(prefers-reduced-motion:reduce){
+ #dShop .pgrid .card:hover{transform:none}
+}
+
+
+/* ===== Stage 10.8 — Cinematic game presentation ===== */
+:root{
+  --vault-night:var(--bg);
+  --vault-panel:color-mix(in srgb,var(--surface) 92%,#111820);
+  --vault-edge:color-mix(in srgb,var(--accent) 26%,var(--border));
+  --vault-amber:color-mix(in srgb,var(--accent) 88%,#f0d7a2);
+}
+html{background:var(--vault-night)}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 50% -18%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 52%),
+    radial-gradient(ellipse at 4% 42%,rgba(38,70,91,.16),transparent 35%),
+    linear-gradient(180deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 88%,#1b2b35) 52%,var(--bg) 100%);
+  text-align:left;
+}
+body:before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.22;
+  background-image:linear-gradient(rgba(210,190,150,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(210,190,150,.045) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:linear-gradient(180deg,black,transparent 92%);
+}
+.game{
+  position:relative;z-index:1;isolation:isolate;overflow:clip;
+  width:100%;height:auto;min-height:100svh;
+  grid-template-rows:auto 1fr auto;
+}
+.site-header{
+  width:min(1480px,calc(100% - 64px));max-width:none;margin:0 auto;
+  padding:22px 0 18px;flex-direction:row;justify-content:space-between;
+  align-items:center;gap:24px;border-bottom:1px solid var(--vault-edge);
+}
+.site-header:after{display:none}
+.brand{gap:13px}
+.brand svg{width:30px;height:30px;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--accent) 35%,transparent))}
+.wordmark{font-size:15px;letter-spacing:.3em}
+.descriptor{font-size:8px;letter-spacing:.22em}
+.site-header nav{gap:clamp(10px,1.6vw,23px);align-items:center}
+.site-header nav button{
+  padding:10px 0;font-size:9px;letter-spacing:.12em;color:var(--ink-secondary);
+  border-bottom:1px solid transparent;white-space:nowrap;
+}
+.site-header nav button:hover,.site-header nav button.on{color:var(--vault-amber);border-bottom-color:var(--vault-amber)}
+.site-header nav button svg{width:16px;height:16px;vertical-align:middle}
+.site-footer{
+  width:min(1480px,calc(100% - 64px));max-width:none;margin:0 auto;
+  padding:16px 0 20px;border-top:1px solid var(--vault-edge);justify-content:space-between;
+}
+.game main{
+  width:min(1480px,calc(100% - 64px));max-width:none;margin:0 auto;
+  display:grid;grid-template-columns:minmax(0,.92fr) minmax(380px,1.08fr);
+  grid-template-areas:"hero hero" "board history" "palette history" "controls history";
+  align-items:stretch;justify-content:stretch;gap:16px;
+  padding:24px 0 36px;min-height:0;
+}
+.game main>section,.game main>div{width:auto;min-width:0}
+.game main>section[aria-label="Today"]{grid-area:hero}
+.game main>section[aria-label="Combination board"]{grid-area:board}
+.game main>section[aria-label="Colors"]{grid-area:palette}
+.game main>div{grid-area:controls}
+.game main>section.history{grid-area:history}
+.vault-hero{
+  position:relative;isolation:isolate;overflow:hidden;min-height:245px;
+  display:flex;align-items:center;padding:clamp(24px,4vw,48px);
+  border:1px solid var(--vault-edge);
+  background:
+    radial-gradient(ellipse at 78% 48%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 39%),
+    linear-gradient(112deg,color-mix(in srgb,var(--surface) 98%,#111a22),color-mix(in srgb,var(--surface) 80%,#18232b));
+  box-shadow:0 24px 70px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035);
+}
+.vault-hero:after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,transparent 0%,transparent 55%,rgba(8,12,16,.22) 100%);
+}
+.vault-hero-copy{position:relative;z-index:2;max-width:720px}
+.vault-hero-eyebrow{
+  display:flex;align-items:center;gap:10px;margin-bottom:16px;
+  color:var(--vault-amber);font:500 8px/1 var(--font-mono);letter-spacing:.24em;
+}
+.vault-hero-eyebrow i,.vault-status-light{
+  display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:var(--success);box-shadow:0 0 12px color-mix(in srgb,var(--success) 75%,transparent);
+}
+.vault-hero .meta{font-size:10px;letter-spacing:.12em;color:var(--ink-secondary)}
+.vault-hero h1{
+  max-width:690px;margin:12px 0 9px;text-align:left;
+  font:400 clamp(36px,5.2vw,64px)/.98 var(--vault-display);
+  letter-spacing:-.025em;text-transform:none;
+  text-shadow:0 8px 34px rgba(0,0,0,.25);
+}
+.vault-hero h1 em{color:var(--vault-amber)}
+.vault-hero .tagline{font-size:10px;letter-spacing:.16em;text-align:left;color:var(--ink-secondary)}
+.vault-hero .rules{margin:16px 0 0;text-align:left}
+.vault-hero-status{
+  display:flex;align-items:center;gap:9px;margin-top:22px;
+  color:var(--ink-muted);font:500 8px/1 var(--font-mono);letter-spacing:.16em;
+}
+.vault-hero-status b{color:var(--accent);font-weight:400}
+.vault-scene{
+  position:absolute;z-index:1;right:2%;top:50%;width:min(42%,520px);
+  transform:translateY(-50%);pointer-events:none;opacity:.94;
+}
+.vault-scene svg{display:block;width:100%;height:auto;overflow:visible}
+@keyframes vaultAmbient{0%,100%{opacity:.76;transform:translateY(-50%) scale(.99)}50%{opacity:1;transform:translateY(-50%) scale(1.015)}}
+.vault-scene{animation:vaultAmbient 9s ease-in-out infinite}
+.vault-scene-caption{
+  position:absolute;right:2%;bottom:3%;display:flex;flex-direction:column;gap:5px;
+  color:var(--ink-muted);font:500 7px/1 var(--font-mono);letter-spacing:.2em;text-align:right;
+}
+.vault-scene-caption strong{color:var(--vault-amber);font-weight:500}
+.vault-hero .meta,.vault-hero h1,.vault-hero .tagline{position:relative;z-index:2}
+.game main>section[aria-label="Combination board"],
+.game main>section[aria-label="Colors"],
+.game main>div,
+.game main>section.history{
+  position:relative;overflow:hidden;border:1px solid var(--vault-edge);
+  background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 97%,#17222a),var(--vault-panel));
+  box-shadow:0 18px 48px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.025);
+}
+.game main>section[aria-label="Combination board"]{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:20px;min-height:235px;padding:26px;
+  background:
+    radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 58%),
+    linear-gradient(145deg,var(--vault-panel),var(--surface));
+}
+.game main>section[aria-label="Combination board"]:before{
+  content:"COMBINATION MATRIX";position:absolute;top:17px;left:20px;
+  color:var(--ink-muted);font:500 8px/1 var(--font-mono);letter-spacing:.2em;
+}
+.game main>section[aria-label="Combination board"]:after{
+  content:"LIVE INPUT";position:absolute;right:20px;top:17px;
+  color:color-mix(in srgb,var(--accent) 65%,var(--ink-muted));
+  font:500 8px/1 var(--font-mono);letter-spacing:.16em;
+}
+.vault{
+  position:relative;margin-top:12px;padding:7px;
+  background:linear-gradient(145deg,#252d33,#0d1217);
+  border:1px solid color-mix(in srgb,var(--accent) 42%,var(--border));
+  box-shadow:0 12px 34px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.08),inset 0 -2px rgba(0,0,0,.5);
+}
+.vault .pos{border-color:rgba(220,205,174,.13);background:rgba(4,8,12,.26)}
+.vault .pos:hover:not(:disabled){background:rgba(218,184,121,.1)}
+.vault .pos.selected{background:rgba(218,184,121,.12);box-shadow:inset 0 0 0 1px var(--vault-amber)}
+.vault .pos.selected:after{background:var(--vault-amber)}
+.game main>section[aria-label="Colors"]{padding:20px 22px}
+.game main>section[aria-label="Colors"]:before{
+  content:"AVAILABLE SYMBOLS";display:block;margin-bottom:14px;text-align:left;
+  color:var(--ink-muted);font:500 8px/1 var(--font-mono);letter-spacing:.2em;
+}
+.swatches{flex-wrap:wrap;justify-content:flex-start;gap:8px}
+.swatch{width:clamp(48px,6vw,66px);min-height:64px;border-color:var(--vault-edge);background:rgba(0,0,0,.12)}
+.swatch .g{width:24px;height:24px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))}
+.swatch .nm{font-size:8px;letter-spacing:.1em}
+.swatch[aria-pressed=true],.swatch.selected{border-color:var(--vault-amber);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.game main>div{
+  padding:20px 22px;text-align:left;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 97%,#18232b),var(--vault-panel));
+}
+.counter-row{justify-content:flex-start;margin:0 0 8px;font-size:10px}
+.status{min-height:16px;margin:0 0 14px;text-align:left}
+.actions{justify-content:flex-start;flex-wrap:wrap}
+.btn{border-color:var(--vault-edge);background:rgba(0,0,0,.14)}
+.btn.primary{background:linear-gradient(135deg,var(--vault-amber),var(--accent));border-color:var(--vault-amber);box-shadow:0 5px 20px color-mix(in srgb,var(--accent) 18%,transparent)}
+.tools{justify-content:flex-start;flex-wrap:wrap}
+.game main>section.history{
+  max-width:none;min-height:0;margin:0;padding:24px;
+  display:flex;flex-direction:column;text-align:left;
+}
+.history:before{
+  content:"VAULT ATTEMPT LOG";display:block;margin-bottom:18px;
+  color:var(--ink-muted);font:500 8px/1 var(--font-mono);letter-spacing:.2em;
+}
+.rows{flex:1;min-height:230px;max-height:58vh;overflow-y:auto;border-top:1px solid var(--vault-edge)}
+.row{min-height:48px;padding:10px 0}
+.row .hd{width:23px;height:23px}
+.row .n{left:2px}
+.fb{right:2px}
+.key{justify-content:flex-start;margin-top:16px}
+.site-footer .sig{font-size:8px;letter-spacing:.16em}
+#dPass{width:min(1160px,96vw);max-height:94dvh;border:1px solid var(--vault-edge);background:color-mix(in srgb,var(--bg) 90%,#0d1319)}
+#dPass .dlg-h{padding:18px 24px;background:color-mix(in srgb,var(--surface) 90%,#111a22);border-bottom:1px solid var(--vault-edge)}
+#dPass .dlg-h h2{color:var(--vault-amber)}
+#dPass .dlg-b{padding:clamp(16px,3vw,30px);overflow-y:auto}
+#dPass .pass-hero{
+  min-height:310px;padding:clamp(24px,4vw,48px);
+  border:1px solid color-mix(in srgb,var(--accent) 52%,var(--border));
+  background:
+    radial-gradient(ellipse at 76% 50%,color-mix(in srgb,var(--accent) 19%,transparent),transparent 38%),
+    linear-gradient(112deg,color-mix(in srgb,var(--surface) 94%,#151f28) 0%,color-mix(in srgb,var(--bg) 92%,#111820) 58%,color-mix(in srgb,var(--surface) 88%,#1d1b18) 100%);
+  box-shadow:inset 0 1px rgba(255,255,255,.04),0 22px 55px rgba(0,0,0,.22);
+}
+#dPass .pass-hero:before{
+  width:230px;height:230px;right:9%;
+  border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);
+  box-shadow:0 0 0 14px rgba(218,184,121,.035),0 0 0 36px rgba(218,184,121,.025),0 0 65px rgba(218,184,121,.1);
+}
+#dPass .pass-hero:after{
+  content:"";position:absolute;z-index:-1;inset:0;
+  background:linear-gradient(90deg,transparent 35%,rgba(7,11,15,.2)),repeating-linear-gradient(90deg,transparent 0 54px,rgba(220,190,140,.035) 55px);
+}
+#dPass .pass-kicker{color:var(--vault-amber)}
+#dPass .pass-hero h3{font-size:clamp(36px,6vw,58px);letter-spacing:-.025em}
+#dPass .pass-level strong{font-size:58px}
+#dPass .pass-section{margin:30px 0}
+#dPass .pass-section h4{font-size:9px;color:var(--vault-amber);border-bottom-color:var(--vault-edge)}
+#dPass .pass-tracks{grid-template-columns:1fr;gap:16px}
+#dPass .pass-track{
+  display:block;padding:18px 20px 8px;
+  border:1px solid var(--vault-edge);
+  background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 94%,#111a21),var(--bg));
+}
+#dPass .pass-track.premium{border-color:color-mix(in srgb,var(--accent) 60%,var(--border));background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 9%,var(--surface)),var(--bg))}
+#dPass .pass-track h5{color:var(--vault-amber);font-size:9px}
+#dPass .pass-lock{display:inline-flex;align-items:center;min-height:40px;margin:0 12px 12px 0;padding:9px 13px}
+#dPass .pass-rewards-rail{
+  display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;
+  padding:8px 2px 18px;scroll-snap-type:x mandatory;
+  scrollbar-width:thin;scrollbar-color:var(--vault-edge) transparent;
+}
+#dPass .pass-reward{
+  flex:0 0 clamp(190px,20vw,230px);min-width:0;min-height:260px;
+  display:flex;flex-direction:column;align-items:stretch;gap:12px;
+  padding:10px;border:1px solid var(--vault-edge);
+  background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(0,0,0,.18));
+  scroll-snap-align:start;transition:transform 180ms ease,border-color 180ms ease,background 180ms ease;
+}
+#dPass .pass-reward:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 65%,var(--border))}
+#dPass .pass-reward-art{
+  height:126px;display:grid;place-items:center;overflow:hidden;
+  border:1px solid rgba(218,184,121,.17);
+  background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 68%),color-mix(in srgb,var(--bg) 88%,#0b1117);
+}
+#dPass .pass-reward-art .pv{width:100%;height:100%;min-height:0;padding:8px;border:0;background:transparent;--slot:25px;gap:8px}
+#dPass .pass-reward-art .pv .vault{padding:3px}
+#dPass .pass-reward-art .pv .pal{gap:6px}
+#dPass .pass-reward-art .pv .hd{width:12px;height:12px}
+#dPass .pass-credit-emblem{position:relative;width:78px;height:78px;display:grid;place-items:center;color:var(--vault-amber)}
+#dPass .pass-credit-emblem svg{width:78px;height:78px;filter:drop-shadow(0 0 12px rgba(218,184,121,.2))}
+#dPass .pass-credit-value{position:absolute;font:500 10px/1 var(--font-mono);letter-spacing:.04em}
+#dPass .pass-art-glyph{font:400 56px/1 var(--vault-display);color:var(--vault-amber);text-shadow:0 0 24px rgba(218,184,121,.35)}
+#dPass .pass-reward-copy{display:flex;flex-direction:column;gap:6px;text-align:left;flex:1}
+#dPass .pass-rlevel{font-size:8px;letter-spacing:.18em;color:var(--vault-amber)}
+#dPass .pass-reward-copy strong{font:400 19px/1.1 var(--vault-display);letter-spacing:0;text-transform:none}
+#dPass .pass-reward-copy small{font-size:10px;line-height:1.5;text-transform:none;letter-spacing:0;color:var(--ink-muted)}
+#dPass .pass-reward-state{font:500 8px/1 var(--font-mono);letter-spacing:.15em;color:var(--ink-muted);padding:10px 0 2px}
+#dPass .pass-reward-state.claimed{color:var(--success)}
+#dPass .pass-reward-state.premium-state{color:var(--vault-amber)}
+#dPass .pass-reward .btn{width:100%;margin-top:auto}
+#dPass .pass-note{border-color:var(--vault-edge);background:rgba(255,255,255,.02)}
+#dPass .pass-missions{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+#dPass .pass-mission{border:1px solid var(--vault-edge);background:linear-gradient(145deg,#141d25,#10161b);padding:16px}
+#dPass .pass-mission strong{font:400 19px/1.15 var(--vault-display)}
+@media(max-width:980px){
+  .site-header{width:calc(100% - 36px);flex-wrap:wrap}
+  .site-header nav{width:100%;justify-content:space-between;overflow-x:auto}
+  .game main{width:calc(100% - 36px);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .vault-scene{right:-2%;width:44%;opacity:.62}
+}
+@media(max-width:700px){
+  .site-header,.site-footer{width:calc(100% - 28px)}
+  .site-header{align-items:flex-start}
+  .site-header nav{gap:16px;justify-content:flex-start;padding-bottom:3px}
+  .game main{width:calc(100% - 28px);grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "board" "palette" "controls" "history";gap:12px;padding:14px 0 24px}
+  .vault-hero{min-height:220px;padding:22px 18px}
+  .vault-hero-copy{max-width:100%}
+  .vault-hero h1{font-size:clamp(34px,10vw,48px);max-width:82%}
+  .vault-scene{right:-14%;width:65%;opacity:.34}
+  .game main>section[aria-label="Combination board"]{min-height:210px;padding:24px 14px}
+  .game main>section[aria-label="Combination board"]:after{content:"LIVE INPUT"}
+  .game main>section[aria-label="Colors"],.game main>div,.game main>section.history{padding:16px}
+  .rows{max-height:360px;min-height:160px}
+  .site-footer{gap:10px;justify-content:space-between}
+  #dPass{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border:0}
+  #dPass .pass-hero{min-height:280px;padding:22px 18px}
+  #dPass .pass-hero:before{width:160px;height:160px;right:-2%;opacity:.7}
+  #dPass .pass-level strong{font-size:44px}
+  #dPass .pass-reward{flex-basis:190px}
+}
+@media(prefers-reduced-motion:reduce){
+  #dPass .pass-reward:hover{transform:none}
+  .vault-scene{animation:none}.vault-scene svg{animation:none}
+}
+
+
+/* ===== Stage 10.9 — Game-world title screen + live-service presentation ===== */
+.game[data-scene="home"] main{
+  min-height:clamp(580px,calc(100svh - 150px),900px);
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"hero";
+  align-items:stretch;
+  padding-top:clamp(18px,3vh,36px);
+  padding-bottom:clamp(24px,4vh,48px);
+}
+.game[data-scene="home"] main>section:not([aria-label="Today"]),
+.game[data-scene="home"] main>div{display:none}
+.game[data-scene="home"] .vault-hero{
+  min-height:clamp(560px,calc(100svh - 190px),820px);
+  align-items:center;
+  padding:clamp(28px,6vw,84px);
+  border-color:color-mix(in srgb,var(--vault-gold) 42%,var(--border));
+  background:
+    radial-gradient(ellipse at 74% 46%,rgba(198,151,77,.18),transparent 30%),
+    radial-gradient(ellipse at 76% 54%,rgba(66,111,143,.16),transparent 48%),
+    linear-gradient(110deg,rgba(8,13,18,.98) 0%,rgba(13,20,27,.92) 48%,rgba(10,15,20,.72) 100%);
+  box-shadow:0 32px 100px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.07);
+}
+.game[data-scene="home"] .vault-hero:before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+    linear-gradient(115deg,transparent 0 48%,rgba(218,184,121,.07) 48.1%,transparent 48.5%),
+    repeating-linear-gradient(90deg,transparent 0 84px,rgba(218,184,121,.035) 85px,transparent 86px),
+    radial-gradient(ellipse at 50% 100%,rgba(210,172,105,.09),transparent 52%);
+  mask-image:linear-gradient(90deg,transparent,black 35%,black);
+}
+.game[data-scene="home"] .vault-hero:after{
+  z-index:0;background:
+    linear-gradient(90deg,rgba(5,9,13,.12),transparent 45%,rgba(5,9,13,.08)),
+    linear-gradient(0deg,rgba(4,7,10,.42),transparent 34%);
+}
+.game[data-scene="home"] .vault-hero-copy{max-width:min(62%,780px);z-index:3}
+.game[data-scene="home"] .vault-hero-eyebrow{font-size:9px;letter-spacing:.3em;margin-bottom:24px}
+.game[data-scene="home"] .vault-hero h1{
+  max-width:760px;font-size:clamp(48px,7.2vw,96px);line-height:.91;
+  letter-spacing:-.045em;margin:20px 0 18px;
+}
+.game[data-scene="home"] .vault-hero .meta{font-size:11px;letter-spacing:.17em}
+.game[data-scene="home"] .vault-hero .tagline{font-size:12px;letter-spacing:.22em}
+.game[data-scene="home"] .vault-hero .rules{max-width:560px;font-size:11px}
+.game[data-scene="home"] .vault-hero-status{margin-top:30px;font-size:9px;letter-spacing:.2em}
+.game[data-scene="home"] .vault-scene{
+  width:min(59%,760px);right:0;opacity:1;
+  filter:drop-shadow(0 20px 55px rgba(0,0,0,.48));
+}
+.game[data-scene="home"] .vault-scene svg{filter:drop-shadow(0 0 26px rgba(211,174,108,.14))}
+.game[data-scene="home"] .vault-scene-caption{right:7%;bottom:8%;font-size:8px}
+.vault-enter{
+  display:inline-flex;align-items:center;justify-content:center;gap:18px;
+  min-height:58px;margin-top:30px;padding:0 28px;
+  border:1px solid #e0bd7d;background:linear-gradient(135deg,#e1c38e,#b58a4d);
+  color:#17130d;font:600 10px/1 var(--font-sans);letter-spacing:.24em;
+  text-transform:uppercase;cursor:pointer;
+  box-shadow:0 12px 32px rgba(184,139,71,.2),inset 0 1px rgba(255,255,255,.55);
+  transition:transform 180ms ease,box-shadow 180ms ease,filter 180ms ease;
+}
+.vault-enter:after{content:"→";font:400 18px/1 var(--font-mono)}
+.vault-enter:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 18px 42px rgba(184,139,71,.3),inset 0 1px rgba(255,255,255,.6)}
+.vault-enter:active{transform:translateY(0)}
+.vault-home-foot{
+  display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:24px;
+  color:var(--ink-muted);font:500 8px/1.5 var(--font-mono);letter-spacing:.16em;
+}
+.vault-home-foot span{display:inline-flex;align-items:center;gap:8px}
+.vault-home-foot i{width:5px;height:5px;border-radius:50%;background:var(--vault-gold);box-shadow:0 0 10px rgba(218,184,121,.5)}
+.game[data-scene="play"] .vault-hero{min-height:178px;padding:22px 28px}
+.game[data-scene="play"] .vault-hero-copy{max-width:66%}
+.game[data-scene="play"] .vault-hero h1{font-size:clamp(28px,3.8vw,46px);margin:7px 0}
+.game[data-scene="play"] .vault-hero-eyebrow{margin-bottom:8px}
+.game[data-scene="play"] .vault-hero-status{margin-top:10px}
+.game[data-scene="play"] .vault-scene{width:min(28%,330px);opacity:.62}
+.game[data-scene="play"] .vault-enter,.game[data-scene="play"] .vault-home-foot{display:none}
+.game[data-scene="play"] #navHome{color:var(--vault-amber);border-bottom-color:var(--vault-amber)}
+#navHome{font-size:9px;letter-spacing:.15em}
+#navHome:before{content:"⌂";font-size:14px;margin-right:6px;vertical-align:-1px}
+.site-header nav button{transition:color 160ms ease,border-color 160ms ease,text-shadow 160ms ease}
+.site-header nav button:hover{ text-shadow:0 0 16px color-mix(in srgb,var(--vault-gold) 38%,transparent) }
+#dShop[open],#dPass[open],#dItem[open]{
+  animation:vaultModalIn 240ms cubic-bezier(.2,0,0,1) both;
+  box-shadow:0 35px 120px rgba(0,0,0,.64),0 0 0 1px rgba(218,184,121,.06);
+}
+#dShop::backdrop,#dPass::backdrop,#dItem::backdrop{
+  background:rgba(3,6,9,.82);backdrop-filter:blur(10px);
+}
+@keyframes vaultModalIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+#dShop .shop-head{position:relative;isolation:isolate}
+#dShop .shop-head:after{
+  content:"";position:absolute;z-index:-1;right:0;top:-8px;width:42%;height:100%;
+  background:radial-gradient(ellipse at 70% 40%,rgba(205,165,99,.13),transparent 68%);
+  pointer-events:none;
+}
+#dShop .feat.vault-featured{box-shadow:inset 0 1px rgba(255,255,255,.05),0 22px 48px rgba(0,0,0,.2)}
+#dShop .feat.vault-featured .pv{position:relative;overflow:hidden}
+#dShop .feat.vault-featured .pv:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.08),transparent 35%,rgba(0,0,0,.18));
+}
+#dShop .pgrid .card{position:relative;overflow:hidden}
+#dShop .pgrid .card:after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(135deg,rgba(218,184,121,.09),transparent 46%);
+  transition:opacity 180ms ease;
+}
+#dShop .pgrid .card:hover:after{opacity:1}
+#dPass .pass-hero{position:relative}
+#dPass .pass-hero .pass-kicker{display:flex;align-items:center;gap:10px}
+#dPass .pass-hero .pass-kicker:before{content:"";width:22px;height:1px;background:var(--vault-gold)}
+#dPass .pass-reward{position:relative;overflow:hidden}
+#dPass .pass-reward:after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(135deg,rgba(218,184,121,.11),transparent 55%);
+  transition:opacity 180ms ease;
+}
+#dPass .pass-reward:hover:after{opacity:1}
+#dPass .pass-reward-art{position:relative}
+#dPass .pass-reward-art:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  border:1px solid rgba(218,184,121,.08);
+  background:linear-gradient(135deg,rgba(255,255,255,.06),transparent 38%,rgba(0,0,0,.15));
+}
+#dPass .pass-track.premium .pass-reward-art{border-color:rgba(218,184,121,.32)}
+@media(max-width:700px){
+  .game[data-scene="home"] main{min-height:calc(100svh - 160px);padding:12px 0 20px}
+  .game[data-scene="home"] .vault-hero{min-height:calc(100svh - 190px);padding:26px 20px;align-items:flex-start}
+  .game[data-scene="home"] .vault-hero-copy{max-width:100%;padding-top:12px}
+  .game[data-scene="home"] .vault-hero h1{font-size:clamp(42px,12vw,64px);max-width:88%}
+  .game[data-scene="home"] .vault-scene{width:88%;right:-24%;top:60%;opacity:.48}
+  .game[data-scene="home"] .vault-scene-caption{right:5%;bottom:5%}
+  .game[data-scene="home"] .vault-hero-status{max-width:240px;line-height:1.8}
+  .vault-enter{width:100%;margin-top:24px}
+  .vault-home-foot{gap:7px 14px}
+  .game[data-scene="play"] .vault-hero{min-height:170px;padding:18px 16px}
+  .game[data-scene="play"] .vault-hero-copy{max-width:78%}
+  .game[data-scene="play"] .vault-hero h1{font-size:clamp(25px,7vw,34px)}
+  .game[data-scene="play"] .vault-scene{width:42%;right:-9%;opacity:.4}
+}
+@media(prefers-reduced-motion:reduce){
+  .vault-enter,#dShop[open],#dPass[open],#dItem[open]{animation:none!important;transition:none!important}
+  .vault-enter:hover{transform:none}
+  #dShop .pgrid .card:hover:after,#dPass .pass-reward:hover:after{opacity:0}
+}
+
+
+/* ===== Stage 10.10 — Total game-hub overhaul ===== */
+.game{--hub-ink:#f4f1e9;--hub-muted:#a2aab0;--hub-line:rgba(255,255,255,.12)}
+.game[data-scene="home"]{background:
+ radial-gradient(ellipse at 82% 18%,rgba(51,106,135,.13),transparent 30%),
+ radial-gradient(ellipse at 18% 72%,rgba(164,112,54,.09),transparent 34%),
+ #080d12}
+.game[data-scene="home"] .site-header{max-width:1480px;margin:0 auto;width:calc(100% - 48px);border-bottom:1px solid var(--hub-line);padding:18px 0 14px}
+.game[data-scene="home"] .site-header:after{display:none}
+.game[data-scene="home"] main{width:min(1480px,calc(100% - 48px));margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "hub";gap:22px;min-height:0;padding:24px 0 36px}
+.game[data-scene="home"] .vault-hero{min-height:clamp(400px,54vh,600px);height:auto;max-height:650px;overflow:hidden;border:1px solid rgba(206,171,111,.26);border-radius:8px;position:relative}
+.game[data-scene="home"] .vault-hero-copy{max-width:54%;padding:clamp(26px,4vw,62px)}
+.game[data-scene="home"] .vault-hero h1{font-size:clamp(46px,6.3vw,86px);line-height:.98;letter-spacing:-.055em;text-transform:uppercase;max-width:680px}
+.game[data-scene="home"] .vault-hero .tagline{font-size:clamp(14px,1.3vw,18px);color:#c3c9cc;letter-spacing:.04em}
+.game[data-scene="home"] .vault-enter{min-height:54px;padding:0 28px;background:linear-gradient(135deg,#e7c98e,#a77b3e);color:#15110b;border:0;border-radius:3px;font-weight:900;letter-spacing:.13em;box-shadow:0 8px 30px rgba(195,147,73,.22);transition:transform .18s,filter .18s}
+.game[data-scene="home"] .vault-enter:hover{transform:translateY(-3px);filter:brightness(1.12)}
+.game[data-scene="home"] .vault-scene{width:min(56%,760px);right:-2%;opacity:1;filter:drop-shadow(0 20px 70px rgba(0,0,0,.4))}
+.game[data-scene="home"] .game-hub{grid-area:hub;display:grid;gap:14px;min-width:0}
+.hub-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;padding:4px 2px 2px}
+.hub-kicker{font:700 9px/1.4 var(--font-mono);letter-spacing:.2em;color:#c5a36d}
+.hub-heading h2{font:700 clamp(22px,2.4vw,30px)/1.1 var(--font-sans);letter-spacing:-.035em;color:#f4f1e9;margin:6px 0 0}
+.hub-live{display:flex;align-items:center;gap:9px;color:#c4cbd0;font:700 9px/1.4 var(--font-mono);letter-spacing:.1em;white-space:nowrap}
+.hub-live i,.hub-footer i{width:7px;height:7px;border-radius:50%;background:#76d6a5;box-shadow:0 0 13px rgba(118,214,165,.65)}
+.hub-live span{color:#7f8a92;margin-left:8px}
+.hub-grid{display:grid;grid-template-columns:1.55fr 1fr 1fr 1fr;gap:12px}
+.hub-tile{min-width:0;min-height:220px;position:relative;overflow:hidden;isolation:isolate;text-align:left;border:1px solid rgba(255,255,255,.12);border-radius:5px;padding:0;background:#111a22;color:#f4f1e9;cursor:pointer;display:flex;align-items:end;transition:transform .22s,border-color .22s,box-shadow .22s}
+.hub-tile:hover{transform:translateY(-5px);border-color:rgba(223,190,133,.6);box-shadow:0 18px 36px rgba(0,0,0,.3)}
+.hub-tile:focus-visible{outline:2px solid #e6c58d;outline-offset:3px}
+.hub-tile:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(5,9,13,.98),rgba(5,9,13,.55) 54%,rgba(5,9,13,.08))}
+.hub-tile:after{content:"";position:absolute;inset:0;z-index:-2;opacity:.9;transition:transform .5s}
+.hub-tile:hover:after{transform:scale(1.07)}
+.hub-play:after{background:radial-gradient(ellipse at 65% 28%,rgba(227,185,111,.38),transparent 36%),linear-gradient(135deg,#263f4c,#101820 55%,#5a4329)}
+.hub-shop:after{background:radial-gradient(circle at 50% 35%,rgba(102,174,205,.36),transparent 35%),linear-gradient(145deg,#24475b,#101b26 70%)}
+.hub-pass:after{background:radial-gradient(circle at 55% 35%,rgba(183,125,65,.4),transparent 38%),linear-gradient(145deg,#57412c,#1c1b20 72%)}
+.hub-progress:after{background:radial-gradient(circle at 50% 35%,rgba(110,104,181,.35),transparent 40%),linear-gradient(145deg,#292c4b,#121a25 75%)}
+.hub-tile-art{position:absolute;inset:0 0 48px;display:block;pointer-events:none;overflow:hidden}
+.hub-tile-copy{position:relative;z-index:2;display:grid;gap:7px;padding:18px;width:100%}
+.hub-tile-copy small{font:700 8px/1.3 var(--font-mono);letter-spacing:.18em;color:#d4b77e}
+.hub-tile-copy strong{font:900 clamp(19px,2vw,25px)/1 var(--font-sans);letter-spacing:-.035em}
+.hub-tile-copy em{font:400 11px/1.45 var(--font-sans);color:#c0c8ce;font-style:normal;letter-spacing:0}
+.hub-tile-copy b{font:800 8px/1.4 var(--font-mono);letter-spacing:.13em;margin-top:8px;color:#f0d7a2}
+.hub-tile-copy b i{font-style:normal;margin-left:7px;font-size:13px}
+.play-orb{position:absolute;width:130px;height:130px;border-radius:50%;top:6%;right:13%;background:radial-gradient(circle at 35% 30%,#fff0c7,#c99a52 18%,#5b4026 40%,#101a20 67%);box-shadow:0 0 35px rgba(225,181,105,.45),0 0 100px rgba(225,181,105,.24)}
+.play-ring{position:absolute;width:190px;height:190px;border:2px solid rgba(231,195,132,.48);border-radius:50%;top:-4%;right:7%;transform:rotateX(68deg);box-shadow:0 0 20px rgba(231,195,132,.15)}
+.play-floor{position:absolute;left:8%;right:4%;bottom:4%;height:44%;background:repeating-linear-gradient(90deg,transparent 0 35px,rgba(228,190,130,.18) 36px,transparent 37px),linear-gradient(0deg,rgba(225,183,112,.18),transparent);clip-path:polygon(35% 0,65% 0,100% 100%,0 100%)}
+.shop-cube{position:absolute;width:105px;height:105px;top:15%;left:50%;transform:translateX(-50%) rotate(30deg) skew(-7deg,-7deg);border:1px solid rgba(153,219,241,.8);background:linear-gradient(135deg,rgba(125,200,227,.38),rgba(18,47,65,.9));box-shadow:0 0 35px rgba(92,185,219,.28),inset 0 0 30px rgba(152,218,242,.2)}
+.shop-spark{position:absolute;top:8%;right:18%;font-size:35px;color:#b9eaff;text-shadow:0 0 25px #70c8e9}
+.pass-prism{position:absolute;width:118px;height:118px;top:9%;left:50%;transform:translateX(-50%) rotate(45deg);background:linear-gradient(135deg,rgba(247,220,165,.9),rgba(158,95,49,.24) 45%,rgba(29,31,37,.9));clip-path:polygon(50% 0,90% 25%,100% 70%,50% 100%,0 70%,10% 25%);filter:drop-shadow(0 0 25px rgba(220,162,91,.42))}
+.pass-star{position:absolute;top:12%;left:48%;color:#fff0c8;font-size:24px;text-shadow:0 0 22px #e4b46e}
+.progress-rings{position:absolute;width:150px;height:150px;left:50%;top:5%;transform:translateX(-50%);border:1px solid rgba(174,172,239,.65);border-radius:50%;box-shadow:0 0 0 12px rgba(174,172,239,.06),0 0 0 26px rgba(174,172,239,.05),0 0 40px rgba(150,145,228,.25)}
+.progress-core{position:absolute;width:42px;height:42px;left:50%;top:30%;transform:translateX(-50%) rotate(45deg);background:linear-gradient(135deg,#d9d4ff,#625c9f);box-shadow:0 0 30px rgba(150,145,228,.5)}
+.hub-footer{display:flex;justify-content:space-between;gap:16px;padding:11px 2px 0;border-top:1px solid var(--hub-line);color:#7f8b92;font:700 8px/1.4 var(--font-mono);letter-spacing:.14em}
+.hub-footer span{display:flex;align-items:center;gap:8px}.hub-footer b{color:#d8bd8a}
+.game[data-scene="play"] .game-hub{display:none}
+.game[data-scene="play"] main{width:min(1480px,calc(100% - 48px));margin:0 auto}
+.game[data-scene="play"] .site-header{max-width:1480px;margin:0 auto;width:calc(100% - 48px)}
+#dShop[open],#dPass[open]{width:min(1220px,calc(100vw - 42px));max-width:1220px;max-height:min(90dvh,940px);border:1px solid rgba(213,177,117,.3);border-radius:7px;background:#0d141b}
+#dShop .dlg-h,#dPass .dlg-h{padding:22px 26px;background:linear-gradient(90deg,#17232d,#111820);border-bottom:1px solid rgba(255,255,255,.1)}
+#dShop .dlg-h h2,#dPass .dlg-h h2{font-size:22px;letter-spacing:-.03em}
+#dShop .dlg-b,#dPass .dlg-b{padding:24px 26px 30px}
+#dShop .shop-head,#dPass .pass-hero{border-radius:5px;overflow:hidden}
+@media(max-width:980px){.hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hub-play{grid-column:span 2}.hub-tile{min-height:205px}}
+@media(max-width:620px){
+ .game[data-scene="home"] .site-header,.game[data-scene="home"] main,.game[data-scene="play"] .site-header,.game[data-scene="play"] main{width:calc(100% - 24px)}
+ .game[data-scene="home"] main{padding-top:12px;gap:16px}
+ .game[data-scene="home"] .vault-hero{min-height:500px;max-height:none}
+ .game[data-scene="home"] .vault-hero-copy{max-width:100%;padding:24px}
+ .game[data-scene="home"] .vault-scene{width:100%;right:-18%;top:6%;opacity:.48}
+ .game[data-scene="home"] .vault-hero h1{font-size:48px;max-width:90%}
+ .hub-heading{align-items:start;flex-direction:column}
+ .hub-live{font-size:8px}
+ .hub-grid{gap:8px}
+ .hub-tile{min-height:190px}
+ .hub-tile-copy{padding:13px;gap:6px}
+ .hub-tile-copy strong{font-size:18px}
+ .hub-tile-copy em{font-size:10px}
+ .hub-footer{font-size:7px;letter-spacing:.06em}
+ #dShop[open],#dPass[open]{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0}
+ #dShop .dlg-h,#dPass .dlg-h{padding:16px}
+ #dShop .dlg-b,#dPass .dlg-b{padding:14px}
+}
+@media(prefers-reduced-motion:reduce){.hub-tile,.hub-tile:after,.game[data-scene="home"] .vault-enter{transition:none}.hub-tile:hover{transform:none}}
+
 </style>
 <script>try{var c=JSON.parse(localStorage.getItem('vault.cosmetics.v1')||'null'),a=JSON.parse(localStorage.getItem('vault.auth.v1')||sessionStorage.getItem('vault.auth.v1')||'null');if(c&&a&&a.user&&a.user.id===c.uid)for(var k in c.eq)document.documentElement.dataset[k]=c.eq[k]}catch(e){}</script>
+<link rel="stylesheet" href="stage-10-11-art-direction.css">
+<link rel="stylesheet" href="stage-10-12-world-mascot-cleanup.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -500,19 +1255,104 @@ body.vcs-active{overflow:hidden}
 </defs></svg>
 
 <noscript><p style="padding:48px 20px;text-align:center">THE VAULT needs JavaScript to run.</p></noscript>
-<div class="game">
+<div class="game" data-scene="home">
 <header class="site-header col">
-  <div class="brand" role="img" aria-label="The Vault"><svg aria-hidden="true"><use href="#logo"/></svg><span class="wordmark">THE VAULT</span></div>
-  <span class="descriptor">DAILY LOGIC PUZZLE</span>
-  <nav aria-label="Primary"><button type="button" id="navAcct" aria-label="Sign in"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><circle cx="8" cy="5.5" r="2.75"/><path d="M2.5 14.5c.5-3 2.7-4.5 5.5-4.5s5 1.5 5.5 4.5"/></svg></button><button type="button" id="navCal" aria-label="Calendar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" rx="1"/><path d="M1.5 6.5h13M5 1v3M11 1v3"/></svg></button><button type="button" id="navShop" aria-label="Vault Shop" title="Vault Shop"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M2.5 5.25h11l-.75 8.75H3.25z"/><path d="M5.5 5.25V4a2.5 2.5 0 0 1 5 0v1.25"/></svg></button><button type="button" id="navStat">Statistics</button><button type="button" id="navHow">How to Play</button><button type="button" id="navSet">Settings</button></nav>
+  <div class="brand" role="img" aria-label="The Vault"><svg aria-hidden="true"><use href="#logo"/></svg><span class="wordmark">THE COLOR VAULT</span></div>
+  <span class="descriptor">DAILY COLOR-CODE GAME</span>
+  <nav aria-label="Primary"><button type="button" id="navHome" title="Return to game home">Base</button><button type="button" id="navAcct" aria-label="Sign in"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><circle cx="8" cy="5.5" r="2.75"/><path d="M2.5 14.5c.5-3 2.7-4.5 5.5-4.5s5 1.5 5.5 4.5"/></svg></button><button type="button" id="navCal" aria-label="Calendar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" rx="1"/><path d="M1.5 6.5h13M5 1v3M11 1v3"/></svg></button><button type="button" id="navShop" aria-label="Vault Shop" title="Vault Shop"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M2.5 5.25h11l-.75 8.75H3.25z"/><path d="M5.5 5.25V4a2.5 2.5 0 0 1 5 0v1.25"/></svg><span class="nav-button-label">Shop</span></button><button type="button" id="navPass" title="Vault Pass">Vault Pass</button><button type="button" id="navStat">Statistics</button><button type="button" id="navHow">How to Play</button><button type="button" id="navSet">Settings</button></nav>
 </header>
 
 <main class="col">
-  <section aria-label="Today">
-    <p class="meta" id="meta"></p>
-    <h1 id="title"></h1>
-    <p class="tagline">One vault. One day. One solution.</p>
-    <ul class="rules" id="rules" aria-label="Today's rules" hidden></ul>
+  <section aria-label="Today" class="vault-hero">
+    <div class="vault-hero-copy">
+      <span class="vault-hero-eyebrow">TODAY’S VAULT</span>
+      <p class="meta" id="meta"></p>
+      <h1 id="title"></h1>
+      <p class="tagline">Your daily challenge is ready.</p>
+      <ul class="rules" id="rules" aria-label="Today's rules" hidden></ul>
+      
+      <button class="vault-enter" id="enterVault" type="button">Enter Daily Vault</button>
+      <div class="vault-home-foot"><span><i></i> DAILY CHALLENGE</span><span><i></i> GLOBAL RESET</span><span><i></i> ONE SHARED CODE</span></div>
+    </div>
+    <div class="vault-scene" aria-hidden="true">
+      <svg viewBox="0 0 760 560" role="presentation" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <filter id="cvShadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="12" dy="15" stdDeviation="0" flood-color="#101d38" flood-opacity="1"/></filter>
+ <pattern id="cvDots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#101d38" opacity=".22"/></pattern>
+</defs>
+<g transform="translate(82 18)" filter="url(#cvShadow)">
+ <path d="M92 44 292 8 492 44 612 164 612 386 492 506 292 542 92 506 -28 386 -28 164Z" fill="#ff765c" stroke="#101d38" stroke-width="16" stroke-linejoin="round"/>
+ <path d="M112 70 292 38 472 70 580 178 580 372 472 480 292 512 112 480 4 372 4 178Z" fill="#2856e8" stroke="#101d38" stroke-width="12" stroke-linejoin="round"/>
+ <path d="M112 70 292 38 472 70 580 178 580 372 472 480 292 512 112 480 4 372 4 178Z" fill="url(#cvDots)"/>
+ <path d="M145 105 292 78 439 105 545 211 545 339 439 445 292 472 145 445 39 339 39 211Z" fill="#f3efdf" stroke="#101d38" stroke-width="12" stroke-linejoin="round"/>
+ <circle cx="292" cy="275" r="156" fill="#d9ff43" stroke="#101d38" stroke-width="14"/>
+ <circle cx="292" cy="275" r="126" fill="#ff765c" stroke="#101d38" stroke-width="10"/>
+ <circle cx="292" cy="275" r="99" fill="#2856e8" stroke="#101d38" stroke-width="10"/>
+ <circle cx="292" cy="275" r="73" fill="#d9ff43" stroke="#101d38" stroke-width="9"/>
+ <path d="M292 214 311 255 356 261 323 292 331 337 292 316 253 337 261 292 228 261 273 255Z" fill="#101d38" stroke="#101d38" stroke-width="5" stroke-linejoin="round"/>
+ <circle cx="292" cy="275" r="15" fill="#fffaf0" stroke="#101d38" stroke-width="6"/>
+ <g fill="#fffaf0" stroke="#101d38" stroke-width="7">
+  <circle cx="292" cy="104" r="13"/><circle cx="292" cy="446" r="13"/>
+  <circle cx="119" cy="275" r="13"/><circle cx="465" cy="275" r="13"/>
+  <circle cx="170" cy="153" r="10"/><circle cx="414" cy="153" r="10"/>
+  <circle cx="170" cy="397" r="10"/><circle cx="414" cy="397" r="10"/>
+ </g>
+ <path d="M22 184 58 148M526 402l36-36" stroke="#d9ff43" stroke-width="17" stroke-linecap="round"/>
+</g>
+<g stroke="#101d38" stroke-width="8" stroke-linejoin="round">
+ <path d="M610 54 650 14 694 58 654 98Z" fill="#d9ff43"/>
+ <path d="M34 410 75 369 117 411 76 452Z" fill="#ff765c"/>
+ <path d="M617 464h94v26h-94z" fill="#d9ff43"/>
+</g>
+</svg>
+      
+      <div class="vault-scene-caption"><span>THE VAULT</span><strong>SECURE // DAILY</strong></div>
+    </div>
+    <div class="vault-mascot" aria-label="Pip, the Vault's little lockkeeper">
+<svg viewBox="0 0 220 220" role="img" aria-label="Pip, a cheerful little vault robot">
+ <g stroke="#101d38" stroke-width="8" stroke-linejoin="round">
+  <path d="M56 77 69 37 96 53 124 53 151 37 164 77 181 98 181 160 157 185 63 185 39 160 39 98Z" fill="#2856e8"/>
+  <path d="M67 87 80 63 105 74 115 74 140 63 153 87" fill="#ff765c"/>
+  <rect x="61" y="91" width="98" height="66" rx="23" fill="#fffaf0"/>
+  <ellipse cx="91" cy="119" rx="8" ry="12" fill="#101d38" stroke="none"/>
+  <ellipse cx="129" cy="119" rx="8" ry="12" fill="#101d38" stroke="none"/>
+  <path d="M96 140q14 12 28 0" fill="none" stroke="#101d38" stroke-width="6" stroke-linecap="round"/>
+  <path d="M81 91 91 81M139 91l-10-10" fill="none" stroke="#d9ff43" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="110" cy="48" r="13" fill="#d9ff43"/>
+  <path d="M110 35V19" stroke-linecap="round"/>
+  <path d="M37 118 18 105M183 118l19-13" fill="none" stroke="#101d38" stroke-width="9" stroke-linecap="round"/>
+  <path d="M61 177 54 199h37l7-14M159 177l7 22h-37l-7-14" fill="#ff765c"/>
+  <path d="M73 157q37 17 74 0" fill="none" stroke="#d9ff43" stroke-width="7"/>
+ </g>
+ <path d="M181 42 193 18l9 23 18 8-18 8-9 23-12-23-18-8Z" fill="#d9ff43" stroke="#101d38" stroke-width="6" stroke-linejoin="round"/>
+</svg><span class="vault-mascot-tag">PIP // LOCKKEEPER</span></div>
+<div class="vault-world-stamp"><i></i> WELCOME TO THE COLOR VAULT // EST. DAILY</div>
+  </section>
+
+  <section class="game-hub" aria-label="Game hub">
+    <div class="hub-heading">
+      <div><span class="hub-kicker">THE VAULT // OPERATIONS</span><h2>Choose your next move.</h2></div>
+      <div class="hub-live"><i></i> LIVE DAILY CHALLENGE <span id="hubCountdown">RESET AT 00:00 UTC</span></div>
+    </div>
+    <div class="hub-grid">
+      <button class="hub-tile hub-play" type="button" data-hub-action="play">
+        <span class="hub-tile-art" aria-hidden="true"><svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#101d38" stroke-width="7" stroke-linejoin="round"><path d="M54 26 110 8l56 18v70l-56 34-56-34Z" fill="#fffaf0"/><circle cx="110" cy="66" r="43" fill="#2856e8"/><circle cx="110" cy="66" r="28" fill="#d9ff43"/><path d="M110 46v40m-14-20h28" stroke="#101d38" stroke-width="9" stroke-linecap="round"/><path d="m27 28 18-18 18 18-18 18Z" fill="#ff765c"/><path d="m162 112 19-19 19 19-19 19Z" fill="#ff765c"/></g></svg></span><span class="play-ring"></span><span class="play-floor"></span></span>
+        <span class="hub-tile-copy"><small>THE DAILY VAULT</small><strong>PLAY NOW</strong><em>Crack today's code. Earn progress.</em><b>ENTER THE VAULT <i>↗</i></b></span>
+      </button>
+      <button class="hub-tile hub-shop" type="button" data-hub-action="shop">
+        <span class="hub-tile-art" aria-hidden="true"><svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#101d38" stroke-width="7" stroke-linejoin="round"><path d="m46 42 46-22 46 22v57l-46 25-46-25Z" fill="#2856e8"/><path d="m92 20 46 22-46 25-46-25Z" fill="#fffaf0"/><path d="m92 67 46-25v57l-46 25Z" fill="#ff765c"/><path d="m153 28 9 23 25 1-19 16 6 24-21-13-21 13 6-24-19-16 25-1Z" fill="#d9ff43"/><circle cx="39" cy="117" r="13" fill="#ff765c"/></g></svg></span><span class="shop-spark">✦</span></span>
+        <span class="hub-tile-copy"><small>ROTATING COSMETICS</small><strong>THE SHOP</strong><em>Make your vault yours.</em><b>EXPLORE ITEMS <i>↗</i></b></span>
+      </button>
+      <button class="hub-tile hub-pass" type="button" data-hub-action="pass">
+        <span class="hub-tile-art" aria-hidden="true"><svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#101d38" stroke-width="7" stroke-linejoin="round"><path d="M67 12h86l17 18v91H50V30Z" fill="#2856e8"/><path d="M67 12v23H50" fill="none"/><path d="M80 48h60M80 67h42M80 86h60" stroke="#fffaf0" stroke-width="8" stroke-linecap="round"/><path d="m151 88 8 16 18 3-13 13 3 18-16-9-16 9 3-18-13-13 18-3Z" fill="#d9ff43"/><path d="M36 22 48 9l12 13-12 13Z" fill="#ff765c"/></g></svg></span><span class="pass-star">✦</span></span>
+        <span class="hub-tile-copy"><small>SEASONAL REWARDS</small><strong>VAULT PASS</strong><em>Unlock a new reward at every tier.</em><b>VIEW REWARDS <i>↗</i></b></span>
+      </button>
+      <button class="hub-tile hub-progress" type="button" data-hub-action="progress">
+        <span class="hub-tile-art" aria-hidden="true"><svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#101d38" stroke-width="7" stroke-linejoin="round"><path d="M34 113h151" stroke-linecap="round"/><path d="M54 110V75h28v35M96 110V49h28v61M138 110V25h28v85" fill="#2856e8"/><path d="m46 39 22-18 21 9 24-20 22 8 27-12" fill="none" stroke="#ff765c" stroke-width="9" stroke-linecap="round"/><circle cx="162" cy="18" r="11" fill="#d9ff43"/></g></svg></span><span class="progress-core"></span></span>
+        <span class="hub-tile-copy"><small>YOUR RECORD</small><strong>PROGRESS</strong><em>Track your runs and milestones.</em><b>VIEW STATS <i>↗</i></b></span>
+      </button>
+    </div>
+    <div class="hub-footer"><span><i></i> ONE DAILY VAULT. ONE SHARED CHALLENGE.</span><span>NEW CHALLENGE IN <b id="hubTimer">--:--:--</b></span></div>
   </section>
 
   <section aria-label="Combination board">
@@ -566,6 +1406,7 @@ body.vcs-active{overflow:hidden}
 <dialog id="dAcct" aria-labelledby="tdAcct"><div class="dlg-h"><h2 id="tdAcct">Account</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div><div class="dlg-b dlg" id="acctB"></div></dialog>
 <dialog id="dProf" aria-labelledby="tdProf"><div class="dlg-h"><h2 id="tdProf">Profile</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div><div class="dlg-b dlg" id="profB"></div></dialog>
 <dialog id="dShop" class="shop" aria-labelledby="tdShop"><div class="dlg-h"><h2 id="tdShop">Vault Shop</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div><div class="dlg-b dlg" id="shopB"></div></dialog>
+<dialog id="dPass" class="shop" aria-labelledby="tdPass"><div class="dlg-h"><h2 id="tdPass">Vault Pass</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div><div class="dlg-b dlg" id="passB"></div></dialog>
 <dialog id="dItem" class="item" aria-labelledby="tdItem"><div class="dlg-h"><h2 id="tdItem">Item preview</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div><div class="dlg-b dlg" id="itemB"></div></dialog>
 <dialog id="dStat" aria-labelledby="tdStat"><div class="dlg-h"><h2 id="tdStat">Statistics</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div><div class="dlg-b dlg" id="statB"></div></dialog>
 <p class="sr" id="live" aria-live="polite"></p>
@@ -1397,8 +2238,7 @@ const VaultCloud = (function () {
     [(archive ? 'ARCHIVE No. ' : 'DAILY No. ') + String(p.number).padStart(3, '0'), d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear() + ' UTC',
      'Difficulty: ' + p.difficulty, mods ? 'Modifier: ' + mods : null].forEach(t => { if (t) metaEl.appendChild(el('span', null, t)); });
     if (archive && metaEl.firstChild) metaEl.firstChild.classList.add('arch');
-    titleEl.textContent = NUM[P] + ' positions. ' + NUM[p.palette.length] + ' colors. ';
-    titleEl.appendChild(el('em', null, 'One order that holds.'));
+    titleEl.textContent = 'Crack today’s code.';
     rulesEl.textContent = '';
     L.rules(p).forEach(r => {
       const li = el('li'); li.appendChild(el('b', null, r.title)); li.appendChild(document.createTextNode(' ' + r.text + ' '));
@@ -2067,11 +2907,14 @@ const VaultCloud = (function () {
     lattice:'<path d="M20 4 36 20 20 36 4 20Z" fill="none" stroke-width="1.5"/><path d="M12 12 28 28M28 12 12 28" fill="none" stroke-width="1.5"/><rect x="17" y="17" width="6" height="6" stroke="none"/>' };
   const REASON = { daily_complete:'Daily vault completed', perfect_bonus:'Perfect rank bonus', three_vaults_bonus:'Three-vault bonus', streak_7:'7-day streak', streak_30:'30-day streak' };
   const EARN = [['Complete a daily vault', '10'], ['Every third daily vault completed', '15 bonus'], ['Reach a 7-day streak', '30'], ['Reach a 30-day streak', '100'], ['Achieve PERFECT rank', '10 bonus']];
-  const shop = { items:CATALOG.slice(), balance:null, inv:{}, tx:[], loaded:false, loading:null, error:'', uid:null, tab:'theme', invFilter:'all', cur:null, msg:'', warn:false, buying:false, watch:null, reward:'', myAv:'square' };
+  const shop = { items:CATALOG.slice(), balance:null, inv:{}, tx:[], loaded:false, loading:null, error:'', uid:null, tab:'theme', invFilter:'all', cur:null, msg:'', warn:false, buying:false, watch:null, reward:'', myAv:'square', search:'', filter:'all', sort:'recommended' };
+  const vaultPass = { data:null, loading:false, error:'', claiming:null, unlocking:false };
   const sUser = () => (cloud && cloud.user()) || null;
   const itemOf = id => shop.items.find(i => i.id === id) || null;
   const isOwned = it => !!it.is_default || !!shop.inv[it.id];
   const catOf = it => (CATS.find(c => c[0] === it.category) || ['', ''])[1];
+  const shopAvailable = it => !!it && it.available !== false && !it.archived && (!it.available_from || Date.parse(it.available_from) <= Date.now()) && (!it.available_until || Date.parse(it.available_until) >= Date.now());
+  const unlockLines = it => { const u = it && it.unlock_condition; if (!u || typeof u !== 'object' || Array.isArray(u)) return []; const a = []; if (Number.isInteger(Number(u.min_daily_wins)) && Number(u.min_daily_wins) > 0) a.push('Complete ' + Number(u.min_daily_wins) + ' daily vaults'); if (typeof u.required_item_id === 'string' && u.required_item_id.trim()) { const req = shop.items.find(x => x.id === u.required_item_id); a.push('Own ' + (req ? req.name : u.required_item_id)); } return a; };
   const equippedIn = slot => { const id = Object.keys(shop.inv).find(k => shop.inv[k].equipped && shop.inv[k].slot === slot); return id ? itemOf(id) : null; };
   const isEquipped = it => it.is_default ? !equippedIn(it.slot) : !!(shop.inv[it.id] && shop.inv[it.id].equipped);
   function eqValues() {
@@ -2106,7 +2949,7 @@ const VaultCloud = (function () {
         const [rows, st] = await Promise.all([cloud.rest('/rest/v1/shop_items?select=*&order=sort_order.asc').catch(() => null), cloud.rpc('get_shop_state', {})]);
         if (!sUser() || sUser().id !== u.id) return;           // the account changed while loading
         const now = Date.now();
-        if (rows && rows.length) shop.items = rows.filter(r => (!r.available_from || Date.parse(r.available_from) <= now) && (!r.available_until || Date.parse(r.available_until) >= now));
+        if (rows && rows.length) shop.items = rows;
         shop.balance = st.balance; shop.tx = st.transactions || []; shop.inv = {};
         (st.inventory || []).forEach(r => { shop.inv[r.item_id] = { slot:r.slot, equipped:!!r.equipped }; });
         shop.uid = u.id; shop.error = ''; applyCosmetics();
@@ -2134,7 +2977,41 @@ const VaultCloud = (function () {
     else if (it.slot === 'symbols' && it.is_default) delete m.iconset;
     return m;
   }
+  function iconPackPreview(it, big) {
+    const registry = window.VaultAssets && typeof window.VaultAssets.getAll === 'function' ? window.VaultAssets.getAll() : null;
+    const sets = registry && Array.isArray(registry.icon_sets) ? registry.icon_sets : [];
+    const setObj = sets.find(set => set.shop_item_id === it.id || set.id === it.id);
+    if (!setObj || !setObj.items) return null;
+    const assets = registry.assets || [];
+    const colors = ['crimson','amber','emerald','azure','violet','ivory','teal'];
+    const panel = el('div', 'icon-pack-preview' + (big ? ' large' : ''));
+    const title = el('span', 'pack-preview-title', setObj.name || it.name);
+    panel.appendChild(title);
+    const grid = el('div', 'pack-symbol-grid');
+    colors.forEach(color => {
+      const slot = 'sym_' + color, mapping = setObj.items, assetId = Array.isArray(mapping) ? ((mapping.find(entry => entry.slot_key === slot) || {}).asset_id) : mapping[slot];
+      const asset = assetId && assets.find(a => a.id === assetId);
+      const tile = el('span', 'pack-symbol-tile');
+      if (asset && asset.public_url) {
+        const img = document.createElement('img'); img.src = asset.public_url; img.alt = color + ' symbol'; img.loading = 'lazy'; tile.appendChild(img);
+      } else {
+        const dot = el('i', 'dot c-' + color); tile.appendChild(dot);
+      }
+      grid.appendChild(tile);
+    });
+    panel.appendChild(grid);
+    panel.appendChild(el('span', 'pack-preview-caption', '7 SYMBOLS INCLUDED'));
+    return panel;
+  }
+  // Preview-only markers deliberately bypass the globally equipped symbol renderer.
+  // The lower sample row must stay neutral instead of inheriting the player's active icon pack.
+  function previewDotEl(color, cls) {
+    const marker = el('span', cls + ' c-' + color);
+    marker.appendChild(el('i', 'dot'));
+    return marker;
+  }
   function preview(it, big) {
+    if (it.slot === 'symbols' && !it.is_default) { const pack = iconPackPreview(it, big); if (pack) { const shell = el('div', 'pv' + (big ? ' lg' : '') + ' pack-pv'); shell.setAttribute('role', 'img'); shell.setAttribute('aria-label', 'Preview of the symbols included in ' + it.name); shell.appendChild(pack); return shell; } }
     const w = el('div', 'pv' + (big ? ' lg' : '')); w.setAttribute('role', 'img'); w.setAttribute('aria-label', 'Preview of ' + it.name); const pva = pvAttrs(it); setAttrs(w, pva); if (window.VaultAssets && pva.theme) { const ct = window.VaultAssets.resolveTheme(pva.theme); if (ct) window.VaultAssets.applyThemeVariables(w, ct); }
     if (it.category === 'profile') {
       const p = el('div', 'pvp'), who = el('div', 'who'), nm = el('div');
@@ -2142,26 +3019,51 @@ const VaultCloud = (function () {
       p.appendChild(gridOf('c3', [sc('Completed', 24), sc('Streak', 7), sc('Perfect', 5)])); w.appendChild(p); return w;
     }
     const v = el('div', 'vault'); v.style.setProperty('--n', 4);
-    ['crimson', 'azure', 'emerald', 'amber'].forEach((c, i) => { const b = el('div', 'pos c-' + c + (big && i === 1 ? ' selected' : '')); b.appendChild(el('i', 'dot')); if (window.VaultAssets && typeof window.VaultAssets.applySymbolToElement === 'function') window.VaultAssets.applySymbolToElement(b, c); v.appendChild(b); }); w.appendChild(v);
+    ['crimson', 'azure', 'emerald', 'amber'].forEach((c, i) => { const b = el('div', 'pos c-' + c + (big && i === 1 ? ' selected' : '')); b.appendChild(el('i', 'dot')); v.appendChild(b); }); w.appendChild(v);
     if (big) {
-      const r = el('div', 'pvrow'); ['violet', 'ivory', 'crimson', 'azure'].forEach(c => r.appendChild(dotEl(c, 'hd')));
+      const r = el('div', 'pvrow'); ['violet', 'ivory', 'crimson', 'azure'].forEach(c => r.appendChild(previewDotEl(c, 'hd')));
       const f = el('span', 'fb'), a = el('span'), b = el('span'), o = el('i', 'o'); a.appendChild(el('i')); a.appendChild(document.createTextNode('2')); b.appendChild(o); b.appendChild(document.createTextNode('1')); f.appendChild(a); f.appendChild(b); r.appendChild(f); w.appendChild(r);
     }
-    const pal = el('div', 'pal'); ['crimson', 'amber', 'emerald', 'azure', 'violet', 'ivory'].forEach(c => pal.appendChild(dotEl(c, 'hd'))); w.appendChild(pal);
+    const pal = el('div', 'pal'); ['crimson', 'amber', 'emerald', 'azure', 'violet', 'ivory', 'teal'].forEach(c => pal.appendChild(previewDotEl(c, 'hd'))); w.appendChild(pal);
     return w;
+  }
+
+
+  function vaultMoment(title, subtitle, symbol) {
+    const layer = el('div', 'cv-reward-moment');
+    layer.setAttribute('role','dialog'); layer.setAttribute('aria-modal','true');
+    layer.setAttribute('aria-label', title + '. ' + subtitle);
+    const card = el('div','cv-reward-card');
+    card.appendChild(el('div','cv-reward-mark',symbol || '✦'));
+    card.appendChild(el('span','cv-reward-kicker','THE COLOR VAULT // UNLOCKED'));
+    card.appendChild(el('h2',null,title));
+    card.appendChild(el('p',null,subtitle));
+    const close = el('button','cv-reward-dismiss','LET’S GO');
+    close.type='button'; close.addEventListener('click',()=>layer.remove());
+    card.appendChild(close); layer.appendChild(card);
+    layer.addEventListener('click',e=>{if(e.target===layer)layer.remove();});
+    document.body.appendChild(layer); close.focus();
+    const onKey=e=>{if(e.key==='Escape'&&layer.isConnected){layer.remove();document.removeEventListener('keydown',onKey);}};
+    document.addEventListener('keydown',onKey);
+    close.addEventListener('click',()=>document.removeEventListener('keydown',onKey),{once:true});
   }
 
   /* ---- actions ---- */
   async function doBuy(it) {
     if (shop.buying) return;
+    if (isOwned(it)) { shop.msg = 'You already own this item.'; shop.warn = false; paintAll(); return; }
+    if (!shopAvailable(it)) { shop.msg = 'This item is not currently available.'; shop.warn = true; paintAll(); return; }
     const bal = shop.balance; if (!sUser() || bal == null) return;
+    if (bal < Number(it.price || 0)) { shop.msg = 'You need ' + (Number(it.price || 0) - bal) + ' more credits.'; shop.warn = false; paintAll(); return; }
     if (!(await ask('Confirm purchase', it.name + ' for ' + it.price + ' credits. Your balance goes from ' + bal + ' to ' + (bal - it.price) + '.', 'Purchase'))) return;
-    if (shop.buying) return; shop.buying = true; shop.msg = ''; paintAll();
+    if (shop.buying || isOwned(it)) return; shop.buying = true; shop.msg = ''; paintAll();
     try {
       const r = await cloud.rpc('purchase_item', { p_item:it.id }); shop.warn = !(r && r.ok);
-      if (r && r.ok) { shop.msg = it.name + ' has been added to your inventory.'; announce(shop.msg); }
+      if (r && r.ok) { shop.msg = it.name + ' has been added to your inventory.'; announce(shop.msg); vaultMoment('NEW ITEM!', it.name + ' is now in your collection.', '✦'); }
       else if (r && r.code === 'insufficient') shop.msg = 'You need ' + r.needed + ' more credits. Available: ' + r.balance + '.';
       else if (r && r.code === 'owned') shop.msg = 'You already own this item.';
+      else if (r && r.code === 'locked') shop.msg = 'This item is locked. Complete its listed unlock requirement before purchasing.';
+      else if (r && r.code === 'invalid_unlock_condition') shop.msg = 'This listing has an invalid unlock configuration. Please contact the Vault administrator.';
       else shop.msg = 'This item is not available right now.';
     } catch (e) { shop.warn = true; shop.msg = e.message || 'The purchase could not be completed.'; }
     shop.buying = false; try { await shopLoad(true); } catch (e) {} paintAll();
@@ -2178,47 +3080,237 @@ const VaultCloud = (function () {
   const signInFromShop = () => { dlgs.dItem.close(); dlgs.dShop.close(); if (dlgs.dProf.open) dlgs.dProf.close(); if (!cloudOn()) acct('config'); else acct('signin'); };
 
   /* ---- shop page ---- */
+
+  function rarityOf(it) {
+    const raw = String(it && (it.rarity || (it.preview_configuration && it.preview_configuration.rarity)) || '').toLowerCase();
+    if (['common','rare','epic','legendary','mythic'].includes(raw)) return raw;
+    const p = Number(it && it.price || 0);
+    return p >= 100 ? 'mythic' : p >= 80 ? 'legendary' : p >= 60 ? 'epic' : p >= 40 ? 'rare' : 'common';
+  }
+  function shopWeekStart() {
+    const now = new Date(), day = (now.getUTCDay()+6)%7;
+    const monday = new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()-day));
+    return monday;
+  }
+  function weeklyShopItems(list, count) {
+    const pool = list.filter(i=>!isOwned(i)).slice().sort((x,y)=>x.sort_order-y.sort_order);
+    if (!pool.length) return [];
+    const monday=shopWeekStart(), seed=Math.floor(monday.getTime()/604800000);
+    const start=((seed%pool.length)+pool.length)%pool.length;
+    return Array.from({length:Math.min(count,pool.length)},(_,n)=>pool[(start+n)%pool.length]);
+  }
+  function shopItemRow(title, kicker, items, id) {
+    if (!items.length) return null;
+    const section=el('section','shop-row-section'); section.id=id;
+    const head=el('div','shop-row-heading');
+    const copy=el('div'); copy.appendChild(el('span','shop-overline',kicker)); copy.appendChild(el('h4',null,title));
+    head.appendChild(copy); head.appendChild(el('span','shop-row-count',items.length+' ITEMS')); section.appendChild(head);
+    const rail=el('div','shop-horizontal-rail');
+    items.forEach(it=>rail.appendChild(cardEl(it)));
+    section.appendChild(rail); return section;
+  }
+  function openBundlePreview(bundle) {
+    const layer=el('div','shop-bundle-layer'), panel=el('section','shop-bundle-panel');
+    layer.setAttribute('role','presentation'); panel.setAttribute('role','dialog'); panel.setAttribute('aria-modal','true'); panel.setAttribute('aria-label',bundle.name);
+    const head=el('div','shop-bundle-head');
+    const title=el('div'); title.appendChild(el('span','shop-overline','CURATED COLLECTION')); title.appendChild(el('h3',null,bundle.name)); title.appendChild(el('p',null,bundle.description));
+    head.appendChild(title);
+    const close=btn('✕','shop-bundle-close',()=>layer.remove()); close.setAttribute('aria-label','Close bundle preview'); head.appendChild(close); panel.appendChild(head);
+    const list=el('div','shop-bundle-items'); let total=0;
+    bundle.items.forEach(it=>{
+      total+=Number(it.price)||0;
+      const row=el('article','shop-bundle-item');
+      const art=el('div','shop-bundle-art'); art.appendChild(preview(it,true)); row.appendChild(art);
+      const info=el('div','shop-bundle-info'); info.appendChild(el('span','shop-rarity '+rarityOf(it),rarityOf(it).toUpperCase())); info.appendChild(el('strong',null,it.name)); info.appendChild(el('small',null,Number(it.price).toLocaleString()+' VAULT CREDITS')); row.appendChild(info);
+      row.appendChild(btn('VIEW ITEM','sm',()=>{layer.remove();openItem(it.id)})); list.appendChild(row);
+    });
+    panel.appendChild(list);
+    const foot=el('div','shop-bundle-foot');
+    foot.appendChild(kv('Items in collection',String(bundle.items.length)));
+    foot.appendChild(kv('Combined individual price',total.toLocaleString()+' credits'));
+    foot.appendChild(el('p','hint','Bundle checkout and bundle savings will be enabled after the secure server-side bundle purchase flow is added. Each item can be previewed and purchased separately for now.'));
+    panel.appendChild(foot); layer.appendChild(panel);
+    layer.addEventListener('click',e=>{if(e.target===layer)layer.remove()});
+    document.addEventListener('keydown',function onEsc(e){if(e.key==='Escape'&&layer.isConnected){layer.remove();document.removeEventListener('keydown',onEsc)}});
+    document.body.appendChild(layer);
+  }
   function cardEl(it) {
-    const c = el('article', 'card'), own = isOwned(it), eq = isEquipped(it);
+    const c = el('article', 'card'), own = isOwned(it), eq = isEquipped(it), requirements = unlockLines(it); c.dataset.rarity = rarityOf(it);
+    c.dataset.owned = String(own); c.dataset.equipped = String(eq);
     const pv = el('button', 'cv'); pv.type = 'button'; pv.setAttribute('aria-label', 'Open ' + it.name + ' preview'); pv.appendChild(preview(it, false)); pv.addEventListener('click', () => openItem(it.id)); c.appendChild(pv);
-    const b = el('div', 'cb'); b.appendChild(el('span', 'cat', catOf(it) + ' · ' + SLOT_NAME[it.slot])); b.appendChild(el('h4', null, it.name)); b.appendChild(el('p', null, it.description));
-    const f = el('div', 'cf'), st = el('span', 'price' + (eq ? ' eq' : own ? ' own' : ''), eq ? 'Equipped' : own ? 'Owned' : it.price === 0 ? 'Free' : it.price + ' credits'); f.appendChild(st);
-    f.appendChild(own ? btn(eq ? (it.is_default ? 'In use' : 'Unequip') : 'Equip', '', () => doEquip(it, !eq)) : btn('Preview', '', () => openItem(it.id)));
+    const b = el('div', 'cb'); b.appendChild(el('span', 'cat', catOf(it) + ' · ' + SLOT_NAME[it.slot])); b.appendChild(el('span','shop-rarity '+rarityOf(it),rarityOf(it).toUpperCase()));
+    b.appendChild(el('span', 'shop-flag' + (eq ? ' equipped' : own ? ' owned' : requirements.length ? ' requirement' : ''), eq ? 'Equipped' : own ? 'In your collection' : requirements.length ? 'Unlock requirement' : 'Available'));
+    b.appendChild(el('h4', null, it.name)); b.appendChild(el('p', null, it.description));
+    if (requirements.length) { const req = el('ul', 'unlock-list'); requirements.forEach(x => req.appendChild(el('li', null, x))); b.appendChild(req); }
+    const f = el('div', 'cf'), st = el('span', 'price' + (eq ? ' eq' : own ? ' own' : ''), eq ? 'Equipped' : own ? 'Owned' : Number(it.price) === 0 ? 'Free' : Number(it.price).toLocaleString() + ' credits'); f.appendChild(st);
+    f.appendChild(own ? btn(eq ? (it.is_default ? 'In use' : 'Unequip') : 'Equip', '', () => doEquip(it, !eq)) : btn('View item', '', () => openItem(it.id)));
     if (own && eq && it.is_default) f.lastChild.disabled = true;
     b.appendChild(f); c.appendChild(b); return c;
   }
+  function paintShopResults(host) {
+    if (!host) return; host.textContent = '';
+    let list = shop.items.filter(i => shopAvailable(i) && i.category === shop.tab);
+    const q = shop.search.trim().toLowerCase();
+    if (q) list = list.filter(i => [i.name, i.description, catOf(i), SLOT_NAME[i.slot]].join(' ').toLowerCase().includes(q));
+    if (shop.filter === 'owned') list = list.filter(isOwned);
+    else if (shop.filter === 'unowned') list = list.filter(i => !isOwned(i));
+    if (shop.sort === 'price-low') list.sort((a,b) => Number(a.price)-Number(b.price) || a.sort_order-b.sort_order);
+    else if (shop.sort === 'price-high') list.sort((a,b) => Number(b.price)-Number(a.price) || a.sort_order-b.sort_order);
+    else if (shop.sort === 'name') list.sort((a,b) => a.name.localeCompare(b.name));
+    else list.sort((a,b) => a.sort_order-b.sort_order);
+    const summary = el('div', 'shop-results-head'); summary.appendChild(el('span', 'hint', list.length + (list.length === 1 ? ' item' : ' items')));
+    if (shop.search || shop.filter !== 'all') summary.appendChild(btn('Clear filters', 'sm', () => { shop.search = ''; shop.filter = 'all'; paintShop(); }));
+    host.appendChild(summary);
+    if (!list.length) { host.appendChild(el('div', 'shop-empty', q ? 'No items match your search.' : 'No items match these filters.')); return; }
+    const g = el('div', 'pgrid'); list.forEach(i => g.appendChild(cardEl(i))); host.appendChild(g);
+  }
   function paintShop() {
-    const d = dlgs.dShop, b = $('#shopB'), keep = b.parentNode.scrollTop, u = sUser(); b.textContent = '';
-    const head = el('div', 'shop-head'), t = el('div'); t.appendChild(el('h3', null, 'Make the vault yours.')); t.appendChild(el('p', null, 'Cosmetic only. Earned by playing, never required to play.')); head.appendChild(t);
-    const bal = el('div', 'bal'); bal.appendChild(el('span', 'label', 'Vault Credits')); bal.appendChild(el('span', 'num', u && shop.balance != null ? String(shop.balance) : '–')); head.appendChild(bal); b.appendChild(head);
-    if (!u) { const n = el('div', 'shop-note'); n.appendChild(el('p', null, 'You are browsing as a guest. Sign in to earn Vault Credits and keep your collection on every device.')); n.appendChild(btn('Sign in', 'sm', signInFromShop)); b.appendChild(n); }
-    if (u && !shop.loaded) { b.appendChild(el('div', 'shop-empty', 'Loading the shop…')); return; }
-    if (u && shop.error) { const n = el('div', 'shop-note'); const p = el('p', 'ferr', shop.error); p.setAttribute('role', 'alert'); n.appendChild(p); n.appendChild(btn('Try again', 'sm', () => { shop.loaded = false; paintShop(); shopLoad(true).then(paintAll); })); b.appendChild(n); }
-    const how = el('details', 'terms'), hs = el('summary', null, 'How credits are earned'); how.appendChild(hs);
-    const hl = el('div'); EARN.forEach(r => hl.appendChild(kv(r[0], r[1] + (r[1].length < 4 ? ' credits' : ' credits')))); hl.appendChild(el('p', 'hint', 'Credits are granted by the server when a daily vault is completed. Archive and practice replays do not earn credits, and each reward is paid once.')); how.appendChild(hl); b.appendChild(how);
-    if (u) { const hi = el('details', 'terms txl'), hs2 = el('summary', null, 'Credit history'); hi.appendChild(hs2); if (!shop.tx.length) hi.appendChild(el('p', null, 'No credits earned yet. Complete today’s vault to start.')); shop.tx.forEach(x => { const r = el('div', 'rec'); const nm = x.transaction_type === 'purchase' ? 'Purchased ' + ((itemOf(String(x.reason).slice(9)) || {}).name || 'item') : (REASON[x.reason] || 'Credits'); r.appendChild(el('span', null, fmtDate(String(x.created_at).slice(0, 10)).replace(' UTC', '') + ' · ' + nm + (x.related_puzzle_id && x.transaction_type === 'reward' && /^\d{4}-/.test(x.related_puzzle_id) ? '' : ''))); r.appendChild(el('b', null, (x.amount > 0 ? '+' : '') + x.amount)); hi.appendChild(r); }); b.appendChild(hi); }
-    const feat = shop.items.filter(i => !isOwned(i) && i.preview_configuration.featured)[0] || shop.items.filter(i => !isOwned(i)).sort((x, y) => x.price - y.price)[0];
-    if (feat) { const f = el('section', 'feat'); f.setAttribute('aria-label', 'Featured cosmetic'); const pvb = el('div'); pvb.appendChild(preview(feat, true)); pvb.firstChild.style.height = '100%'; f.appendChild(pvb);
-      const r = el('div', 'fb2'); r.appendChild(el('span', 'cat', 'Featured · ' + catOf(feat))); r.appendChild(el('h4', null, feat.name)); r.appendChild(el('p', null, feat.description)); r.appendChild(el('span', 'price', feat.price + ' credits')); const a = el('div', 'actions'); a.style.justifyContent = 'flex-start'; a.style.margin = '0'; a.appendChild(btn('View details', 'primary sm', () => openItem(feat.id))); r.appendChild(a); f.appendChild(r); b.appendChild(f); }
-    const tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Shop categories');
-    CATS.forEach(c => { const x = el('button', null, c[1]); x.type = 'button'; x.setAttribute('role', 'tab'); x.setAttribute('aria-selected', String(shop.tab === c[0])); x.addEventListener('click', () => { shop.tab = c[0]; paintShop(); }); tabs.appendChild(x); }); b.appendChild(tabs);
-    const list = shop.items.filter(i => i.category === shop.tab).sort((x, y) => x.sort_order - y.sort_order);
-    if (!list.length) b.appendChild(el('div', 'shop-empty', 'Nothing in this category yet.')); else { const g = el('div', 'pgrid'); list.forEach(i => g.appendChild(cardEl(i))); b.appendChild(g); }
-    const act = el('div', 'actions'); act.appendChild(btn(u ? 'Open inventory' : 'Sign in to build a collection', '', () => { dlgs.dShop.close(); if (u) prof(); else acct('signin'); })); b.appendChild(act);
-    b.parentNode.scrollTop = keep;
+    const d=dlgs.dShop,b=$('#shopB'),keep=b.parentNode.scrollTop,u=sUser();
+    b.textContent=''; b.classList.add('shop-redesign','shop-game-store');
+    const available=shop.items.filter(shopAvailable);
+    const featuredPool=available.filter(i=>!isOwned(i));
+    const featured=featuredPool.filter(i=>i.preview_configuration&&i.preview_configuration.featured).concat(featuredPool.filter(i=>!(i.preview_configuration&&i.preview_configuration.featured)));
+    const featuredItems=featured.slice(0,Math.min(5,featured.length));
+    const top=el('div','shop-topline');
+    const identity=el('div','shop-identity');
+    identity.appendChild(el('span','shop-overline','THE COLOR VAULT  /  EXCHANGE'));
+    identity.appendChild(el('h3',null,'THE SHOP'));
+    identity.appendChild(el('p',null,'Find your next look. Collect the pieces that make your vault yours.'));
+    top.appendChild(identity);
+    const wallet=el('div','shop-wallet');wallet.appendChild(el('span',null,'YOUR VAULT CREDITS'));
+    wallet.appendChild(el('strong',null,u&&shop.balance!=null?Number(shop.balance).toLocaleString():'—'));
+    wallet.appendChild(el('small',null,u?'READY TO SPEND':'SIGN IN TO SAVE CREDITS'));top.appendChild(wallet);b.appendChild(top);
+    if(!u){const guest=el('div','shop-guest'),copy=el('div');copy.appendChild(el('strong',null,'Build your collection.'));
+      copy.appendChild(el('p',null,'Sign in to earn Vault Credits, collect cosmetics and keep your items across devices.'));
+      guest.appendChild(copy);guest.appendChild(btn('SIGN IN','primary sm',signInFromShop));b.appendChild(guest);}
+    if(u&&!shop.loaded){b.appendChild(el('div','shop-empty','Loading your collection…'));return;}
+    if(u&&shop.error){const n=el('div','shop-guest'),p=el('p','ferr',shop.error);p.setAttribute('role','alert');n.appendChild(p);
+      n.appendChild(btn('TRY AGAIN','sm',()=>{shop.loaded=false;paintShop();shopLoad(true).then(paintAll)}));b.appendChild(n);}
+    if(featuredItems.length){
+      const section=el('section','shop-featured-stage'),heading=el('div','shop-row-heading');
+      const hcopy=el('div');hcopy.appendChild(el('span','shop-overline','HAND-PICKED FOR YOUR VAULT'));hcopy.appendChild(el('h4',null,'FEATURED DROPS'));
+      heading.appendChild(hcopy);heading.appendChild(el('span','shop-row-count','ROTATING COLLECTION'));section.appendChild(heading);
+      let index=Math.min(Number(shop.featuredIndex)||0,featuredItems.length-1);
+      const renderSlide=()=>{
+        const oldSlide=section.querySelector('.shop-featured-slide');if(oldSlide)oldSlide.remove();
+        const it=featuredItems[index],slide=el('div','shop-featured-slide'),art=el('div','shop-featured-art');
+        const artPreview=preview(it,true);artPreview.classList.add('shop-featured-preview');art.appendChild(artPreview);slide.appendChild(art);
+        const copy=el('div','shop-featured-copy');
+        const isLimited=!!(it.available_until&&Date.parse(it.available_until)>=Date.now());
+        copy.appendChild(el('span','shop-drop-tag',isLimited?'LIMITED DROP':'FEATURED ITEM'));
+        copy.appendChild(el('span','shop-drop-category',catOf(it).toUpperCase()+'  /  '+SLOT_NAME[it.slot].toUpperCase()));
+        copy.appendChild(el('span','shop-rarity '+rarityOf(it),rarityOf(it).toUpperCase()));
+        copy.appendChild(el('h3',null,it.name));copy.appendChild(el('p',null,it.description));
+        const price=el('div','shop-spotlight-price');price.appendChild(el('strong',null,Number(it.price).toLocaleString()));price.appendChild(el('span',null,'VAULT CREDITS'));copy.appendChild(price);
+        if(isLimited)copy.appendChild(el('small','shop-drop-until','AVAILABLE UNTIL '+new Date(it.available_until).toLocaleDateString(undefined,{day:'numeric',month:'short'}).toUpperCase()));
+        copy.appendChild(btn('VIEW ITEM  →','primary shop-feature-cta',()=>openItem(it.id)));
+        slide.appendChild(copy);section.insertBefore(slide,carouselControls);
+        dots.querySelectorAll('button').forEach((x,n)=>x.setAttribute('aria-current',String(n===index)));
+      };
+      const carouselControls=el('div','shop-carousel-controls'),arrows=el('div','shop-carousel-arrows');
+      const prev=btn('←','shop-carousel-arrow',()=>{index=(index-1+featuredItems.length)%featuredItems.length;shop.featuredIndex=index;renderSlide()});
+      const next=btn('→','shop-carousel-arrow',()=>{index=(index+1)%featuredItems.length;shop.featuredIndex=index;renderSlide()});
+      arrows.appendChild(prev);arrows.appendChild(next);carouselControls.appendChild(arrows);
+      const dots=el('div','shop-carousel-dots');featuredItems.forEach((it,n)=>{const dot=btn(String(n+1),'shop-carousel-dot',()=>{index=n;shop.featuredIndex=index;renderSlide()});dot.setAttribute('aria-label','Show featured item '+(n+1));dots.appendChild(dot)});
+      carouselControls.appendChild(dots);section.appendChild(carouselControls);b.appendChild(section);renderSlide();
+    }
+    const jumpNav=el('nav','shop-jump-nav');jumpNav.setAttribute('aria-label','Shop sections');
+    CATS.forEach(c=>{const x=btn(c[1],'shop-jump-link',()=>{const target=document.getElementById('shop-cat-'+c[0]);if(target)target.scrollIntoView({behavior:'smooth',block:'start'})});jumpNav.appendChild(x)});
+    b.appendChild(jumpNav);
+    const weekly=weeklyShopItems(available,4);
+    if(weekly.length){const section=shopItemRow('WEEKLY OFFERS','A FRESH ROTATION EVERY MONDAY',weekly,'shop-weekly');
+      if(section){const note=el('p','shop-rotation-note','ROTATES WEEKLY  ·  NEXT ROTATION '+new Date(shopWeekStart().getTime()+604800000).toLocaleDateString(undefined,{day:'numeric',month:'short',timeZone:'UTC'}).toUpperCase());section.appendChild(note);b.appendChild(section);}}
+    const limited=available.filter(i=>i.available_until&&Date.parse(i.available_until)>Date.now()).sort((x,y)=>Date.parse(x.available_until)-Date.parse(y.available_until));
+    const limitedSection=shopItemRow('LIMITED DROPS','AVAILABLE FOR A LIMITED TIME',limited,'shop-limited');
+    if(limitedSection)b.appendChild(limitedSection);
+    const bundles=[
+      {id:'themes',name:'THE WORLD COLLECTION',description:'Build a complete atmosphere with a coordinated set of vault themes.',items:available.filter(i=>i.category==='theme'&&!isOwned(i)).slice(0,3)},
+      {id:'boards',name:'THE ARCHITECT SET',description:'Give your vault board a complete visual identity.',items:available.filter(i=>i.category==='board'&&!isOwned(i)).slice(0,3)},
+      {id:'profile',name:'THE PROFILE UPGRADE',description:'Bring your player identity together with profile cosmetics.',items:available.filter(i=>i.category==='profile'&&!isOwned(i)).slice(0,3)}
+    ].filter(x=>x.items.length>=2);
+    if(bundles.length){
+      const section=el('section','shop-row-section');section.id='shop-bundles';
+      const head=el('div','shop-row-heading'),copy=el('div');copy.appendChild(el('span','shop-overline','CURATED COSMETIC SETS'));copy.appendChild(el('h4',null,'BUNDLES'));
+      head.appendChild(copy);head.appendChild(el('span','shop-row-count',bundles.length+' COLLECTIONS'));section.appendChild(head);
+      const rail=el('div','shop-bundle-rail');
+      bundles.forEach(bundle=>{
+        const card=el('article','shop-bundle-card'),art=el('div','shop-bundle-card-art');
+        bundle.items.slice(0,3).forEach(it=>{const mini=el('div','shop-bundle-mini');mini.appendChild(preview(it,false));art.appendChild(mini)});
+        card.appendChild(art);const info=el('div','shop-bundle-card-copy');info.appendChild(el('span','shop-overline',bundle.items.length+' ITEMS'));
+        info.appendChild(el('h5',null,bundle.name));info.appendChild(el('p',null,bundle.description));
+        const total=bundle.items.reduce((sum,it)=>sum+(Number(it.price)||0),0);
+        info.appendChild(el('strong',null,total.toLocaleString()+' CREDITS TOTAL'));
+        info.appendChild(btn('EXPLORE BUNDLE  →','primary sm',()=>openBundlePreview(bundle)));card.appendChild(info);rail.appendChild(card);
+      });
+      section.appendChild(rail);b.appendChild(section);
+    }
+    CATS.forEach(c=>{
+      const row=shopItemRow(c[1],'EXPLORE THE CATEGORY',available.filter(i=>i.category===c[0]).slice(0,8),'shop-cat-'+c[0]);
+      if(row)b.appendChild(row);
+    });
+    const allHead=el('div','shop-section-heading'),allCopy=el('div');allCopy.appendChild(el('span','shop-overline','BROWSE EVERYTHING'));
+    allCopy.appendChild(el('h4',null,'THE COLLECTION'));allHead.appendChild(allCopy);
+    allHead.appendChild(el('span','shop-item-total',available.length+' ITEMS'));b.appendChild(allHead);
+    const tabs=el('div','tabs shop-tabs shop-category-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Shop categories');
+    [['all','ALL ITEMS']].concat(CATS).forEach(c=>{
+      const count=c[0]==='all'?available.length:available.filter(i=>i.category===c[0]).length;
+      const x=el('button',null,c[1]+'  '+count);x.type='button';x.setAttribute('role','tab');x.setAttribute('aria-selected',String(shop.tab===c[0]));
+      x.addEventListener('click',()=>{shop.tab=c[0];paintShop()});tabs.appendChild(x);
+    });b.appendChild(tabs);
+    const controls=el('div','shop-toolbar'),searchWrap=el('label','shop-search shop-search-new');
+    searchWrap.appendChild(el('span','sr','Search shop items'));const search=el('input');search.type='search';search.placeholder='Search the collection…';search.value=shop.search;
+    search.setAttribute('aria-label','Search shop items');search.addEventListener('input',()=>{shop.search=search.value;paintCollection()});
+    searchWrap.appendChild(search);controls.appendChild(searchWrap);
+    const filters=el('div','chips shop-filters shop-filters-new');filters.setAttribute('role','group');filters.setAttribute('aria-label','Filter shop items');
+    [['all','ALL'],['unowned','TO COLLECT'],['owned','OWNED']].forEach(o=>{const x=el('button',null,o[1]);x.type='button';x.setAttribute('aria-pressed',String(shop.filter===o[0]));
+      x.addEventListener('click',()=>{shop.filter=o[0];paintShop()});filters.appendChild(x)});controls.appendChild(filters);
+    const sort=el('select');sort.setAttribute('aria-label','Sort shop items');
+    [['recommended','FEATURED'],['price-low','PRICE: LOW TO HIGH'],['price-high','PRICE: HIGH TO LOW'],['name','NAME: A TO Z']].forEach(o=>{const opt=el('option');opt.value=o[0];opt.textContent=o[1];sort.appendChild(opt)});
+    sort.value=shop.sort;sort.addEventListener('change',()=>{shop.sort=sort.value;paintShopResults(results)});controls.appendChild(sort);b.appendChild(controls);
+    const results=el('section','shop-results shop-results-new');results.setAttribute('aria-label','Shop items');b.appendChild(results);
+    const paintCollection=()=>{
+      results.textContent='';let list=available.filter(i=>shop.tab==='all'||i.category===shop.tab);
+      const q=shop.search.trim().toLowerCase();if(q)list=list.filter(i=>[i.name,i.description,catOf(i),SLOT_NAME[i.slot]].join(' ').toLowerCase().includes(q));
+      if(shop.filter==='owned')list=list.filter(isOwned);else if(shop.filter==='unowned')list=list.filter(i=>!isOwned(i));
+      if(shop.sort==='price-low')list.sort((x,y)=>Number(x.price)-Number(y.price)||x.sort_order-y.sort_order);
+      else if(shop.sort==='price-high')list.sort((x,y)=>Number(y.price)-Number(x.price)||x.sort_order-y.sort_order);
+      else if(shop.sort==='name')list.sort((x,y)=>x.name.localeCompare(y.name));else list.sort((x,y)=>x.sort_order-y.sort_order);
+      const summary=el('div','shop-results-head');summary.appendChild(el('span','hint',list.length+(list.length===1?' ITEM':' ITEMS')));
+      if(shop.search||shop.filter!=='all')summary.appendChild(btn('CLEAR FILTERS','sm',()=>{shop.search='';shop.filter='all';paintShop()}));
+      results.appendChild(summary);
+      if(!list.length){results.appendChild(el('div','shop-empty','No items match these filters.'));return;}
+      const grid=el('div','pgrid');list.forEach(it=>grid.appendChild(cardEl(it)));results.appendChild(grid);
+    };
+    paintCollection();
+    const utilities=el('div','shop-utilities'),how=el('details','terms shop-utility');how.appendChild(el('summary',null,'HOW TO EARN VAULT CREDITS'));
+    const earn=el('div','shop-utility-content');EARN.forEach(r=>earn.appendChild(kv(r[0],r[1]+' credits')));
+    earn.appendChild(el('p','hint','Credits are granted by the server when a daily vault is completed. Archive and practice replays do not earn credits.'));
+    how.appendChild(earn);utilities.appendChild(how);
+    if(u){const history=el('details','terms shop-utility txl');history.appendChild(el('summary',null,'CREDIT HISTORY'));
+      if(!shop.tx.length)history.appendChild(el('p',null,'No credits earned yet. Complete today’s vault to start.'));
+      shop.tx.forEach(x=>{const row=el('div','rec');const name=x.transaction_type==='purchase'?'Purchased '+((itemOf(String(x.reason).slice(9))||{}).name||'item'):(REASON[x.reason]||'Credits');
+        row.appendChild(el('span',null,fmtDate(String(x.created_at).slice(0,10)).replace(' UTC','')+' · '+name));row.appendChild(el('b',null,(x.amount>0?'+':'')+x.amount));history.appendChild(row)});
+      utilities.appendChild(history);}
+    b.appendChild(utilities);
+    const footer=el('div','shop-footer');footer.appendChild(el('span',null,'COSMETICS ONLY  ·  YOUR PUZZLE. YOUR STYLE.'));
+    footer.appendChild(btn(u?'MY COLLECTION  →':'SIGN IN TO SAVE YOUR COLLECTION  →','sm',()=>{dlgs.dShop.close();if(u)prof();else acct('signin')}));
+    b.appendChild(footer);b.parentNode.scrollTop=keep;
   }
   function openShop() { paintShop(); if (!dlgs.dShop.open) openModal(dlgs.dShop); shopLoad(!!sUser()).then(paintAll); }
   $('#navShop').addEventListener('click', openShop);
 
   /* ---- item detail + purchase ---- */
-  function openItem(id) { shop.cur = id; shop.msg = ''; shop.warn = false; paintItem(); if (!dlgs.dItem.open) openModal(dlgs.dItem); if (sUser() && !shop.buying) shopLoad(true).then(paintAll); }
+  function openItem(id) { const returnToShop = !!dlgs.dShop.open; if (returnToShop) dlgs.dShop.close(); shop.cur = id; shop.msg = ''; shop.warn = false; paintItem(); if (!dlgs.dItem.open) openModal(dlgs.dItem); if (returnToShop) dlgs.dItem.addEventListener('close', () => { if (!dlgs.dShop.open) openModal(dlgs.dShop); }, { once:true }); if (sUser() && !shop.buying) shopLoad(true).then(paintAll); }
   function paintItem() {
     const it = itemOf(shop.cur), b = $('#itemB'); if (!it) return; b.textContent = ''; $('#tdItem').textContent = 'Item preview'; b.appendChild(preview(it, true));
-    b.appendChild(el('h3', 'item-name', it.name)); const m = el('div', 'item-meta'); [catOf(it), SLOT_NAME[it.slot]].forEach(t => m.appendChild(el('span', null, t))); b.appendChild(m);
+    b.appendChild(el('h3', 'item-name', it.name)); const m = el('div', 'item-meta'); [catOf(it), SLOT_NAME[it.slot]].forEach(t => m.appendChild(el('span', null, t))); m.appendChild(el('span','shop-rarity '+rarityOf(it),rarityOf(it).toUpperCase())); b.appendChild(m);
     b.appendChild(el('p', null, it.description)); b.appendChild(el('p', 'hint', 'The preview applies this item to the game or profile you have now. Nothing changes until you equip it.'));
+    const reqs = unlockLines(it); if (reqs.length) { const box = el('div', 'item-requirements'); box.appendChild(el('span', 'label', 'UNLOCK REQUIREMENTS')); const ul = el('ul', 'unlock-list'); reqs.forEach(x => ul.appendChild(el('li', null, x))); box.appendChild(ul); b.appendChild(box); }
+    if (!shopAvailable(it) && !isOwned(it)) b.appendChild(el('p', 'itmsg warn', 'This item is not currently available.'));
     const u = sUser(), own = isOwned(it), eq = isEquipped(it), a = el('div', 'actions'), say = el('p', 'itmsg' + (shop.warn ? ' warn' : '')); say.setAttribute('role', 'status');
     b.appendChild(kv('Price', own ? (it.is_default ? 'Free' : 'Owned') : it.price + ' credits'));
     if (own) { a.appendChild(btn(eq ? (it.is_default ? 'Equipped' : 'Unequip') : 'Equip', eq && !it.is_default ? '' : 'primary', () => doEquip(it, !eq))); if (eq && it.is_default) a.lastChild.disabled = true; }
+    else if (!shopAvailable(it)) { say.textContent = 'This item is not currently available.'; const x = btn('Unavailable', '', () => {}); x.disabled = true; a.appendChild(x); }
     else if (!u) { say.textContent = 'Sign in to earn Vault Credits and unlock cosmetics.'; a.appendChild(btn('Sign in', 'primary', signInFromShop)); }
     else if (shop.balance == null) { say.textContent = shop.error || 'Loading your balance…'; }
     else {
@@ -2250,9 +3342,166 @@ const VaultCloud = (function () {
     if (shop.error) h.appendChild(el('p', 'ferr', shop.error));
   }
   function paintAll() {
-    if (dlgs.dShop.open) paintShop(); if (dlgs.dItem.open) paintItem();
+    if (dlgs.dShop.open) paintShop(); if (dlgs.dItem.open) paintItem(); if (dlgs.dPass.open) paintPass();
     if (invHost && invHost.isConnected) { paintInv(); const w = $('#profB .who .av'); if (w) w.replaceWith(shopAv(shop.myAv, 56, root.dataset.avatar)); }   // own profile only
   }
+
+
+  /* ---- Stage 10.6D: seasonal Vault Pass ---- */
+
+  async function loadVaultPass() {
+    if (!sUser() || !cloud) { vaultPass.data = null; vaultPass.error = ''; vaultPass.loading = false; return; }
+    if (vaultPass.loading) return;
+    vaultPass.loading = true; vaultPass.error = '';
+    try { vaultPass.data = await cloud.rpc('vault_pass_state', {}); }
+    catch (e) { const msg = String(e.message || ''); vaultPass.error = /vault_pass_state|does not exist|schema cache|404/i.test(msg) ? 'Vault Pass database setup is pending. The Stage 10.6D migration must be applied before seasons can appear.' : msg || 'The Vault Pass could not be loaded.'; vaultPass.data = null; }
+    finally { vaultPass.loading = false; }
+  }
+  function passRewardAction(reward, data) {
+    if (reward.claimed || reward.level > data.level || (reward.track === 'premium' && !data.premium_unlocked)) return null;
+    const b = btn('Claim', 'sm primary', async () => {
+      if (vaultPass.claiming) return;
+      vaultPass.claiming = reward.id; paintPass();
+      try {
+        const result = await cloud.rpc('claim_vault_pass_reward', { p_reward_id:reward.id });
+        if (!result || !result.ok) throw new Error(result && result.code === 'already_claimed' ? 'This reward has already been claimed.' : result && result.code === 'level_locked' ? 'Reach the required level first.' : result && result.code === 'premium_locked' ? 'Unlock the Vault+ track first.' : 'The reward could not be claimed.');
+        await Promise.all([loadVaultPass(), shopLoad(true)]); vaultMoment('REWARD UNLOCKED!', reward.title || reward.name || 'Your seasonal reward is ready.', '★');
+      } catch (e) { vaultPass.error = e.message; }
+      finally { vaultPass.claiming = null; paintPass(); }
+    });
+    b.disabled = vaultPass.claiming === reward.id;
+    return b;
+  }
+
+  function paintPassPreview(host) {
+    host.textContent = '';
+    const banner = el('div','pass-preview-banner','SEASON PREVIEW · SAMPLE CONTENT · NOT A LIVE SEASON');
+    host.appendChild(banner);
+    const hero = el('section','pass-hero pass-preview-hero');
+    const intro = el('div');
+    intro.appendChild(el('span','pass-kicker','THE COLOR VAULT · SEASON 01'));
+    intro.appendChild(el('h3',null,'Winter Operations'));
+    intro.appendChild(el('p',null,'A sample seasonal reward track showing how missions, XP and unlocks will appear. This preview does not grant items or change your account.'));
+    const bar=el('div','pass-progress'),fill=el('i');fill.style.width='42%';bar.appendChild(fill);intro.appendChild(bar);
+    const meta=el('div','pass-meta');meta.appendChild(el('span',null,'420 XP EARNED'));meta.appendChild(el('span',null,'420 / 1,000 TO NEXT LEVEL'));intro.appendChild(meta);
+    const level=el('div','pass-level');level.appendChild(el('strong',null,'04'));level.appendChild(el('span',null,'SAMPLE LEVEL'));hero.appendChild(intro);hero.appendChild(level);host.appendChild(hero);
+    const missions=el('section','pass-section');missions.appendChild(el('h4',null,'SAMPLE MISSIONS'));
+    const mg=el('div','pass-missions');
+    [['Daily Breaker','Complete today’s vault.','1 / 1 · 100 XP'],['Colour Collector','Make three daily attempts.','2 / 3 · 75 XP'],['Weekly Operator','Complete five vaults this week.','2 / 5 · 250 XP']].forEach((m,i)=>{const card=el('article','pass-mission');card.appendChild(el('strong',null,m[0]));card.appendChild(el('p',null,m[1]));const p=el('div','pass-progress'),f=el('i');f.style.width=[100,66,40][i]+'%';p.appendChild(f);card.appendChild(p);card.appendChild(el('small',null,m[2]));mg.appendChild(card);});
+    missions.appendChild(mg);host.appendChild(missions);
+    const rewards=el('section','pass-section');rewards.appendChild(el('h4',null,'REWARD TRACK PREVIEW'));
+    const grid=el('div','pass-tracks');
+    [['FREE TRACK',[['01','Vault Credits','100 credits','✦'],['02','Frost Signal','Profile icon','❄'],['04','Icebound','Colour theme','◆']]],['VAULT+ TRACK',[['01','Snowfall','Symbol pack','❄'],['03','Aurora Trail','Board effect','✧'],['05','Frostkeeper','Profile frame','◈']]]].forEach(([name,items],idx)=>{const panel=el('div','pass-track'+(idx?' premium':''));panel.appendChild(el('h5',null,name));items.forEach(item=>{const row=el('article','pass-reward'),art=el('div','pass-reward-art pass-preview-art',item[3]);row.appendChild(art);const copy=el('div','pass-reward-copy');copy.appendChild(el('span','pass-rlevel','LEVEL '+item[0]));copy.appendChild(el('strong',null,item[1]));copy.appendChild(el('small',null,item[2]));row.appendChild(copy);row.appendChild(el('span','pass-reward-state','PREVIEW'));panel.appendChild(row);});grid.appendChild(panel);});
+    rewards.appendChild(grid);host.appendChild(rewards);
+    host.appendChild(btn('Back to Vault Pass','sm',()=>paintPass()));
+  }
+
+  function paintPass() {
+    const host = $('#passB'); if (!host) return;
+    host.textContent = '';
+    const user = sUser();
+    host.appendChild(btn('Preview season layout', 'sm', () => paintPassPreview(host)));
+    if (!user) {
+      const note = el('div', 'pass-note', 'Sign in to track seasonal XP, complete missions and claim rewards across devices.');
+      host.appendChild(note);
+      host.appendChild(btn('Sign in', 'primary', () => { dlgs.dPass.close(); acct('signin'); }));
+      return;
+    }
+    if (vaultPass.loading) { host.appendChild(el('p', 'shop-empty', 'Loading your seasonal progress…')); return; }
+    if (vaultPass.error) {
+      const note = el('div', 'pass-note', vaultPass.error); note.setAttribute('role','alert'); host.appendChild(note);
+      host.appendChild(btn('Try again', 'sm', () => loadVaultPass().then(paintPass))); return;
+    }
+    const data = vaultPass.data || {};
+    const season = data.season;
+    if (!season) { host.appendChild(el('div', 'pass-note', 'There is no active season right now. Check back when the next Vault Pass begins.')); return; }
+    const hero = el('section', 'pass-hero');
+    const intro = el('div'); intro.appendChild(el('span','pass-kicker','THE VAULT · SEASONAL ACCESS'));
+    intro.appendChild(el('h3',null,season.name));
+    intro.appendChild(el('p',null,season.description || 'Complete daily vaults and missions to progress through the season.'));
+    const bar = el('div','pass-progress'), fill = el('i'); fill.style.width = Math.min(100, (Number(data.level_xp || 0) / Number(data.xp_per_level || 100)) * 100) + '%'; bar.appendChild(fill); intro.appendChild(bar);
+    const meta = el('div','pass-meta'); meta.appendChild(el('span',null,Number(data.xp || 0).toLocaleString() + ' XP')); meta.appendChild(el('span',null,Number(data.level_xp || 0) + ' / ' + season.xp_per_level + ' TO NEXT LEVEL')); intro.appendChild(meta);
+    const level = el('div','pass-level'); level.appendChild(el('strong',null,String(data.level || 1).padStart(2,'0'))); level.appendChild(el('span',null,'CURRENT LEVEL'));
+    hero.appendChild(intro); hero.appendChild(level); host.appendChild(hero);
+
+    const missions = el('section','pass-section'); missions.appendChild(el('h4',null,'MISSIONS'));
+    const missionGrid = el('div','pass-missions');
+    (data.missions || []).forEach(m => {
+      const card = el('article','pass-mission'); card.appendChild(el('strong',null,m.title));
+      card.appendChild(el('p',null,m.description || (m.cadence === 'daily' ? 'Resets each UTC day.' : 'Resets each UTC week.')));
+      const track = el('div','pass-progress'), done = el('i'); done.style.width = Math.min(100,(Number(m.progress || 0)/Math.max(1,Number(m.target || 1)))*100)+'%'; track.appendChild(done); card.appendChild(track);
+      card.appendChild(el('small',null,(m.progress || 0)+' / '+m.target+' · '+m.xp_reward+' XP · '+m.cadence.toUpperCase()));
+      missionGrid.appendChild(card);
+    });
+    if (!(data.missions || []).length) missionGrid.appendChild(el('p','pass-note','No missions have been published for this season yet.'));
+    missions.appendChild(missionGrid); host.appendChild(missions);
+
+    const rewards = data.rewards || [];
+    const tracks = el('section','pass-section'); tracks.appendChild(el('h4',null,'SEASON REWARDS'));
+    const grid = el('div','pass-tracks');
+    ['free','premium'].forEach(trackName => {
+      const panel = el('div','pass-track'+(trackName === 'premium' ? ' premium' : ''));
+      panel.appendChild(el('h5',null,trackName === 'free' ? 'FREE TRACK' : 'VAULT+ TRACK'));
+      if (trackName === 'premium' && !data.premium_unlocked) {
+        const lock = el('div','pass-lock','Unlock the additional reward track for '+Number(season.premium_price_credits || 0).toLocaleString()+' in-game Vault Credits.');
+        panel.appendChild(lock);
+        const unlock = btn(vaultPass.unlocking ? 'Unlocking…' : 'Unlock Vault+', 'sm primary', async () => {
+          if (vaultPass.unlocking) return;
+          const cost = Number(season.premium_price_credits || 0);
+          if (!(await ask('Unlock Vault+?', 'This spends '+cost+' in-game Vault Credits from your balance. It does not charge real money. Continue?', 'Unlock'))) return;
+          vaultPass.unlocking = true; paintPass();
+          try {
+            const result = await cloud.rpc('unlock_vault_pass_premium',{p_season_id:season.id});
+            if (!result || !result.ok) throw new Error(result && result.code === 'insufficient_credits' ? 'Not enough Vault Credits. You need '+result.needed+' more.' : 'Vault+ could not be unlocked.');
+            await Promise.all([loadVaultPass(),shopLoad(true)]);
+          } catch(e) { vaultPass.error = e.message; }
+          finally { vaultPass.unlocking = false; paintPass(); }
+        });
+        unlock.disabled = vaultPass.unlocking; panel.appendChild(unlock);
+      } else if (trackName === 'premium') {
+        panel.appendChild(el('p','pass-note','Vault+ unlocked for this season.'));
+      }
+      const list = rewards.filter(r => r.track === trackName);
+      if (!list.length) panel.appendChild(el('p','pass-note','Rewards will appear here when published.'));
+      const rail = el('div','pass-rewards-rail');
+      list.forEach(reward => {
+        const row = el('article','pass-reward');
+        const art = el('div','pass-reward-art'); art.setAttribute('aria-hidden','true');
+        if (reward.reward_type === 'shop_item') {
+          const rewardItem = itemOf(reward.reward_value);
+          if (rewardItem) art.appendChild(preview(rewardItem, false));
+          else art.appendChild(el('span','pass-art-glyph','◇'));
+        } else {
+          const emblem = el('div','pass-credit-emblem');
+          emblem.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="32" cy="32" r="20" fill="none" stroke="currentColor" stroke-opacity=".45"/><path d="M32 17v30M39 23c-2-3-12-4-14 1-3 7 15 5 14 12-1 6-12 7-17 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+          emblem.appendChild(el('span','pass-credit-value',Number(reward.reward_value || 0).toLocaleString()));
+          art.appendChild(emblem);
+        }
+        row.appendChild(art);
+        const copy = el('div','pass-reward-copy');
+        copy.appendChild(el('span','pass-rlevel','LEVEL '+String(reward.level).padStart(2,'0')));
+        copy.appendChild(el('strong',null,reward.label));
+        if (reward.description) copy.appendChild(el('small',null,reward.description));
+        row.appendChild(copy);
+        let action;
+        if (reward.claimed) action = el('span','pass-reward-state claimed','CLAIMED');
+        else if (reward.level > data.level) action = el('span','pass-reward-state','LOCKED');
+        else if (trackName === 'premium' && !data.premium_unlocked) action = el('span','pass-reward-state premium-state','VAULT+');
+        else action = passRewardAction(reward,data);
+        if (action) row.appendChild(action);
+        rail.appendChild(row);
+      });
+      panel.appendChild(rail);
+      grid.appendChild(panel);
+    });
+    tracks.appendChild(grid); host.appendChild(tracks);
+    host.appendChild(el('p','pass-note','Season progress is based on your saved daily game records. Archive replays do not count. Reward claims are recorded once by the database. Existing game records can still be edited by their account owner, so this pass is not an anti-cheat system.'));
+  }
+  async function openVaultPass() {
+    paintPass(); if (!dlgs.dPass.open) openModal(dlgs.dPass);
+    await loadVaultPass(); paintPass();
+  }
+  $('#navPass').addEventListener('click', openVaultPass);
 
   /* ---- reward feedback: credits are granted by the database when the finished daily is saved; after that sync we re-read the balance ---- */
   function shopWatch() { if (sUser() && shop.balance != null) { shop.watch = shop.balance; shop.reward = ''; } }
@@ -2301,5 +3550,53 @@ const VaultCloud = (function () {
 })();
 </script>
 <script src="vault-studio.js"></script>
+
+<script id="stage109-world">
+(function(){
+  var game=document.querySelector('.game');
+  var enter=document.getElementById('enterVault');
+  var home=document.getElementById('navHome');
+  if(!game||!enter||!home)return;
+  function showScene(scene){
+    game.dataset.scene=scene;
+    if(scene==='play'){
+      try{sessionStorage.setItem('vault.scene.v109','play')}catch(e){}
+      var board=document.querySelector('[aria-label="Combination board"]');
+      if(board)board.setAttribute('tabindex','-1');
+      window.setTimeout(function(){if(board)board.focus({preventScroll:true})},40);
+    }else{
+      try{sessionStorage.removeItem('vault.scene.v109')}catch(e){}
+      window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    }
+  }
+  enter.addEventListener('click',function(){showScene('play')});
+  home.addEventListener('click',function(){showScene('home')});
+  try{if(sessionStorage.getItem('vault.scene.v109')==='play')showScene('play')}catch(e){}
+})();
+</script>
+
+
+<script id="stage-10-10-hub">
+(()=> {
+ const actions={play:"enterVault",shop:"navShop",pass:"navPass",progress:"navStat"};
+ document.querySelectorAll("[data-hub-action]").forEach(button=>{
+  button.addEventListener("click",()=>{
+   const target=actions[button.dataset.hubAction];
+   if(target) document.getElementById(target)?.click();
+  });
+ });
+ const timer=document.getElementById("hubTimer");
+ const update=()=>{
+  const now=new Date(), next=new Date(now);
+  next.setUTCHours(24,0,0,0);
+  const ms=Math.max(0,next-now), h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),sec=Math.floor(ms%60000/1000);
+  const value=[h,m,sec].map(v=>String(v).padStart(2,"0")).join(":");
+  if(timer)timer.textContent=value;
+  const compact=document.getElementById("hubCountdown");
+  if(compact)compact.textContent="RESET IN "+value;
+ };
+ update();setInterval(update,1000);
+})();
+</script>
 </body>
 </html>

@@ -1,0 +1,1506 @@
+
+/* Stage 10.12 — world character, readable layout and collectible moments */
+:root{--cv-ink:#101d38;--cv-blue:#2856e8;--cv-lime:#d9ff43;--cv-coral:#ff765c;--cv-paper:#f3efdf}
+.vault-hero{position:relative;isolation:isolate}
+.vault-hero-copy{max-width:min(58%,760px)!important}
+.vault-hero h1{max-width:720px!important;text-wrap:balance;overflow-wrap:anywhere}
+.vault-hero .tagline,.vault-hero .rules{max-width:54ch;line-height:1.55}
+.vault-hero .vault-enter{position:relative;z-index:5}
+.vault-scene{pointer-events:none}
+.vault-mascot{
+ position:absolute;z-index:4;right:4%;bottom:4%;width:clamp(112px,17vw,205px);
+ display:grid;justify-items:center;gap:4px;pointer-events:none;
+ filter:drop-shadow(5px 6px 0 rgba(16,29,56,.85));animation:cvMascotFloat 4.2s ease-in-out infinite
+}
+.vault-mascot svg{width:100%;height:auto;overflow:visible}
+.vault-mascot-tag{
+ background:var(--cv-lime);border:2px solid var(--cv-ink);border-radius:5px;padding:5px 9px;
+ color:var(--cv-ink);font:1000 9px/1 ui-monospace,monospace;letter-spacing:.1em;
+}
+@keyframes cvMascotFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+.vault-world-stamp{
+ position:absolute;z-index:2;left:clamp(16px,3vw,34px);bottom:18px;
+ display:flex;align-items:center;gap:8px;color:#fffaf0;font:900 9px/1.2 ui-monospace,monospace;letter-spacing:.1em;
+}
+.vault-world-stamp i{display:block;width:8px;height:8px;background:var(--cv-lime);border:2px solid var(--cv-ink);border-radius:50%}
+.game[data-scene="home"] .vault-hero-copy{max-width:56%!important}
+.game[data-scene="home"] .vault-hero h1{max-width:700px!important}
+.game[data-scene="home"] .vault-scene{width:min(54%,720px);right:0}
+.game[data-scene="home"] .vault-mascot{right:5%;bottom:3%;width:clamp(116px,15vw,190px)}
+/* Clean legibility: constrain line lengths, prevent flex/grid children from forcing overflow. */
+.game,.game *{min-width:0}
+.dlg-b,.dlg,.shop,.pass-section,.shop-results{min-width:0;max-width:100%}
+.dlg p,.dlg li,.pass-mission p,.feat p,.cb p{overflow-wrap:anywhere;line-height:1.5}
+.shop-head{align-items:flex-start;gap:16px}
+.shop-head>div:first-child{max-width:68ch}
+.shop-head p{max-width:58ch;line-height:1.55}
+.bal{flex:0 0 auto}
+.feat{min-width:0}
+.feat .fb2{min-width:0;align-content:center}
+.feat h4,.feat p,.card h4{overflow-wrap:anywhere}
+.pgrid{grid-auto-columns:minmax(230px,270px);scrollbar-width:thin;scrollbar-color:var(--cv-blue) #e3e7f1}
+.pgrid .card{min-width:0}
+.card .pv{min-height:188px;display:grid;place-items:center}
+.card .cb{min-width:0}
+.card .cb p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tabs{display:flex;flex-wrap:wrap;gap:8px 18px}
+.tabs button{white-space:nowrap;min-height:40px}
+.shop-controls{min-width:0;align-items:end}
+.shop-search,.shop-sort{min-width:0}
+.shop-search input,.shop-sort select{width:100%;min-width:0;min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button,.shop-filters button{min-height:38px;padding:8px 12px}
+.pass-hero{grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:center}
+.pass-hero>div:first-child{min-width:0}
+.pass-hero h3{overflow-wrap:anywhere;text-wrap:balance}
+.pass-meta{display:flex;flex-wrap:wrap;gap:8px 18px}
+.pass-missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.pass-mission{min-width:0;padding:16px}
+.pass-mission strong{display:block;line-height:1.3;overflow-wrap:anywhere}
+.pass-mission p{margin:8px 0;line-height:1.5}
+.pass-mission small{display:block;line-height:1.45;overflow-wrap:anywhere}
+.pass-tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.pass-track{min-width:0}
+.pass-reward{min-width:0;align-items:center}
+.pass-reward strong{overflow-wrap:anywhere;line-height:1.3}
+.pass-reward button{white-space:nowrap}
+.hub-tile-copy strong{overflow-wrap:anywhere;text-wrap:balance}
+.hub-tile-copy em{line-height:1.4}
+.vault-home-foot{flex-wrap:wrap;gap:8px 16px}
+button,input,select,textarea{font:inherit}
+button{touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cv-blue)!important;outline-offset:3px!important}
+.cv-reward-moment{
+ position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;
+ background:rgba(16,29,56,.76);backdrop-filter:blur(5px);
+ animation:cvMomentIn .24s ease-out both
+}
+.cv-reward-card{
+ width:min(440px,100%);padding:30px 26px 26px;text-align:center;position:relative;overflow:hidden;
+ background:var(--cv-paper);border:4px solid var(--cv-ink);border-radius:20px;
+ box-shadow:10px 10px 0 var(--cv-lime);color:var(--cv-ink)
+}
+.cv-reward-card:before{
+ content:"";position:absolute;inset:0;opacity:.16;pointer-events:none;
+ background-image:radial-gradient(var(--cv-ink) 1.5px,transparent 1.5px);background-size:15px 15px
+}
+.cv-reward-mark{
+ position:relative;margin:0 auto 16px;width:94px;height:94px;display:grid;place-items:center;
+ border:4px solid var(--cv-ink);border-radius:25px;background:var(--cv-lime);
+ box-shadow:5px 5px 0 var(--cv-ink);font-size:52px;transform:rotate(-7deg)
+}
+.cv-reward-kicker{position:relative;display:block;font:1000 10px/1.2 ui-monospace,monospace;letter-spacing:.16em;color:var(--cv-blue)}
+.cv-reward-card h2{position:relative;margin:10px 0 7px;font:1000 clamp(26px,6vw,36px)/.95 ui-rounded,system-ui,sans-serif;letter-spacing:-.07em;text-transform:uppercase}
+.cv-reward-card p{position:relative;margin:0;color:#43516b;font-weight:700;line-height:1.5}
+.cv-reward-dismiss{position:relative;margin-top:22px;min-height:44px;padding:0 22px;background:var(--cv-blue);color:white;border:2px solid var(--cv-ink);border-radius:8px;font-weight:1000;text-transform:uppercase;box-shadow:3px 3px 0 var(--cv-ink)}
+.cv-reward-dismiss:hover{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--cv-ink)}
+@keyframes cvMomentIn{from{opacity:0}to{opacity:1}}
+@keyframes cvCardPop{from{opacity:0;transform:translateY(18px) scale(.92) rotate(-3deg)}to{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+.cv-reward-card{animation:cvCardPop .36s cubic-bezier(.2,.8,.2,1) both}
+@media(max-width:900px){
+ .game[data-scene="home"] .vault-hero-copy{max-width:64%!important}
+ .game[data-scene="home"] .vault-mascot{width:clamp(108px,19vw,160px);right:2%;bottom:3%}
+ .pass-tracks{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+ .game[data-scene="home"] .vault-hero{min-height:620px}
+ .game[data-scene="home"] .vault-hero-copy{max-width:100%!important;padding-bottom:205px!important}
+ .game[data-scene="home"] .vault-hero h1{max-width:100%!important}
+ .game[data-scene="home"] .vault-scene{width:86%;right:-10%;bottom:0;top:auto;transform:none;opacity:.85}
+ .game[data-scene="home"] .vault-mascot{width:120px;right:4%;bottom:1%}
+ .vault-world-stamp{left:16px;bottom:12px;font-size:8px}
+ .shop-head{flex-direction:column;align-items:stretch}
+ .bal{width:100%;display:flex;justify-content:space-between}
+ .feat{grid-template-columns:1fr}
+ .feat .pv{min-height:210px}
+ .tabs{gap:4px 10px}
+ .tabs button{font-size:10px}
+ .pgrid{grid-auto-columns:minmax(220px,82vw)}
+ .pass-hero{grid-template-columns:1fr}
+ .pass-level{display:flex;align-items:baseline;gap:10px;text-align:left}
+ .pass-reward{grid-template-columns:44px minmax(0,1fr) auto}
+ .pass-reward button{grid-column:auto}
+}
+@media(prefers-reduced-motion:reduce){
+ .vault-mascot,.cv-reward-moment,.cv-reward-card{animation:none!important}
+ .cv-reward-dismiss:hover{transform:none}
+}
+
+
+/* Stage 10.12 hotfix — restore the playable home hub and prevent hero clipping. */
+.game[data-scene="home"]{
+  height:auto!important;
+  min-height:100svh;
+  grid-template-rows:auto 1fr auto;
+  overflow:visible;
+}
+.game[data-scene="home"] main{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"hero" "hub";
+  grid-template-rows:auto auto;
+  align-content:start;
+  align-items:stretch;
+  gap:clamp(18px,3vh,30px);
+  height:auto;
+  min-height:0;
+  overflow:visible;
+  padding-bottom:clamp(24px,5vh,52px);
+}
+.game[data-scene="home"] main>section[aria-label="Today"]{
+  grid-area:hero;
+  display:flex!important;
+  height:auto!important;
+  min-height:clamp(500px,68svh,700px)!important;
+  max-height:none!important;
+  overflow:hidden;
+}
+.game[data-scene="home"] main>section.game-hub{
+  grid-area:hub;
+  display:grid!important;
+  position:relative;
+  width:100%;
+  min-width:0;
+  max-width:none;
+  visibility:visible!important;
+  opacity:1!important;
+}
+.game[data-scene="home"] .vault-hero-copy{
+  width:min(64%,760px);
+  max-width:760px!important;
+  flex:0 1 760px;
+  padding-block:clamp(12px,2vh,24px);
+}
+.game[data-scene="home"] .vault-hero h1{
+  max-width:100%!important;
+  line-height:1.04;
+  overflow:visible;
+  text-wrap:balance;
+}
+.game[data-scene="home"] .vault-hero .tagline,
+.game[data-scene="home"] .vault-hero .rules{
+  max-width:58ch;
+  overflow-wrap:anywhere;
+}
+.game[data-scene="home"] .vault-enter{
+  display:inline-flex!important;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  position:relative;
+  z-index:8;
+  width:auto;
+  min-width:min(280px,100%);
+  min-height:60px;
+  margin-top:clamp(18px,3vh,30px);
+  padding:0 30px;
+  border:3px solid #101d38;
+  border-radius:9px;
+  background:#d9ff43;
+  color:#101d38;
+  box-shadow:5px 5px 0 #101d38;
+  font:1000 14px/1 var(--font-sans);
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.game[data-scene="home"] .vault-enter:after{content:"→";font-size:22px}
+.game[data-scene="home"] .vault-enter:hover{
+  transform:translate(2px,2px);
+  box-shadow:3px 3px 0 #101d38;
+  filter:none;
+}
+.game[data-scene="home"] .vault-home-foot{
+  display:flex!important;
+  flex-wrap:wrap;
+  gap:8px 14px;
+  margin-top:18px;
+}
+.game[data-scene="home"] .hub-heading{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:end;
+  justify-content:space-between;
+  gap:12px;
+}
+.game[data-scene="home"] .hub-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+.game[data-scene="home"] .hub-tile{
+  min-height:clamp(190px,24vw,250px);
+}
+@media(max-width:900px){
+  .game[data-scene="home"] .vault-hero-copy{width:68%;max-width:68%!important}
+  .game[data-scene="home"] .hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+  .game[data-scene="home"] main{gap:16px;padding-top:14px}
+  .game[data-scene="home"] main>section[aria-label="Today"]{
+    min-height:0!important;
+    padding:24px 18px 190px!important;
+  }
+  .game[data-scene="home"] .vault-hero-copy{
+    width:100%;max-width:100%!important;padding:0!important;
+  }
+  .game[data-scene="home"] .vault-hero h1{max-width:100%!important;font-size:clamp(34px,10vw,50px)}
+  .game[data-scene="home"] .vault-enter{width:100%;min-width:0;min-height:58px}
+  .game[data-scene="home"] .vault-mascot{width:104px;right:12px;bottom:10px}
+  .game[data-scene="home"] .vault-world-stamp{left:12px;bottom:12px;max-width:calc(100% - 130px);font-size:7px}
+  .game[data-scene="home"] .hub-grid{grid-template-columns:1fr}
+  .game[data-scene="home"] .hub-tile{min-height:190px}
+}
+
+
+/* Stage 10.13 — readable game UI, better tile composition, pass preview and studio refresh. */
+:root{
+ --cv-ink:#101d38;--cv-blue:#2856e8;--cv-lime:#d9ff43;--cv-coral:#ff765c;
+ --cv-white:#fffaf0;--cv-muted:#b8c3d2;--cv-panel:#17243a;
+}
+.game[data-scene="home"] .vault-hero-eyebrow{
+ display:inline-flex;align-items:center;
+ font:900 12px/1.2 var(--font-sans);
+ letter-spacing:.12em;text-transform:uppercase;color:#d9ff43;
+ margin:0 0 16px;
+}
+.game[data-scene="home"] .vault-hero h1{
+ font-family:var(--font-sans)!important;
+ font-size:clamp(38px,5.2vw,68px)!important;
+ font-weight:950!important;letter-spacing:-.055em!important;
+ line-height:1.02!important;text-transform:none!important;
+ color:#fffaf0!important;max-width:620px!important;
+}
+.game[data-scene="home"] .vault-hero .tagline{
+ font:600 clamp(14px,1.35vw,17px)/1.45 var(--font-sans)!important;
+ letter-spacing:.015em!important;color:#e3e9f1!important;
+}
+.game[data-scene="home"] .vault-hero .meta{
+ display:flex;flex-wrap:wrap;gap:8px 10px;
+ font:700 10px/1.4 var(--font-sans)!important;
+ letter-spacing:.035em!important;color:#e4eaf3!important;
+}
+.game[data-scene="home"] .vault-hero .meta span{
+ padding:6px 9px;border-radius:6px;
+ background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);
+}
+.game[data-scene="home"] .vault-hero .rules{
+ color:#f2f5fa!important;font:500 12px/1.55 var(--font-sans)!important;
+ letter-spacing:0!important;max-width:540px!important;
+}
+.game[data-scene="home"] .vault-hero .rules b{color:#d9ff43!important}
+.game[data-scene="home"] .vault-hero-status{
+ color:#e7edf5!important;font:800 10px/1.5 var(--font-sans)!important;
+ letter-spacing:.07em!important;
+}
+.game[data-scene="home"] .vault-world-stamp{
+ color:#f1f5fa!important;background:rgba(16,29,56,.82);
+ border:1px solid rgba(255,255,255,.2);border-radius:5px;
+}
+.game[data-scene="home"] .vault-mascot-tag{color:#101d38!important;font-weight:900}
+.game[data-scene="home"] .vault-hero-copy{max-width:58%!important}
+.game[data-scene="home"] .hub-grid{gap:14px}
+.game[data-scene="home"] .hub-tile{
+ min-height:270px;display:grid;grid-template-rows:minmax(0,1fr) auto;
+ align-items:stretch;overflow:hidden;
+}
+.game[data-scene="home"] .hub-tile-art{
+ position:absolute;inset:0 0 112px!important;
+ display:flex;align-items:center;justify-content:center;
+ overflow:hidden;pointer-events:none;
+}
+.game[data-scene="home"] .hub-tile-art svg{
+ display:block;width:min(78%,190px);height:100%;max-height:150px;
+ margin:auto;overflow:visible;
+}
+.game[data-scene="home"] .hub-tile-copy{
+ position:relative;z-index:3;align-self:end;
+ display:grid;gap:6px;width:100%;min-width:0;
+ padding:17px 18px 18px;
+ background:linear-gradient(180deg,rgba(8,14,24,.82),rgba(8,14,24,.98));
+ border-top:1px solid rgba(255,255,255,.13);
+}
+.game[data-scene="home"] .hub-tile-copy small{font-size:9px;letter-spacing:.13em;color:#d9e3f2}
+.game[data-scene="home"] .hub-tile-copy strong{font-size:clamp(20px,2vw,25px);line-height:1.05;color:#fff}
+.game[data-scene="home"] .hub-tile-copy em{font-size:12px;line-height:1.45;color:#e1e8f1}
+.game[data-scene="home"] .hub-tile-copy b{font-size:9px;line-height:1.4;color:#d9ff43;letter-spacing:.1em;margin-top:3px}
+.game[data-scene="home"] .hub-tile-copy b i{font-size:14px}
+.game[data-scene="home"] .hub-tile .play-ring,
+.game[data-scene="home"] .hub-tile .play-floor,
+.game[data-scene="home"] .hub-tile .shop-spark,
+.game[data-scene="home"] .hub-tile .pass-star,
+.game[data-scene="home"] .hub-tile .progress-core{z-index:1;pointer-events:none}
+.game[data-scene="home"] .hub-heading h2{color:#fff;font-family:var(--font-sans);font-weight:900;letter-spacing:-.035em}
+.game[data-scene="home"] .hub-kicker{color:#d9ff43}
+.game[data-scene="home"] .hub-live,.game[data-scene="home"] .hub-footer{color:#d1d9e4}
+.game[data-scene="home"] .hub-live span,.game[data-scene="home"] .hub-footer b{color:#fff}
+@media(max-width:900px){
+ .game[data-scene="home"] .hub-tile{min-height:250px}
+ .game[data-scene="home"] .hub-tile-art{inset:0 0 108px 0!important}
+}
+@media(max-width:620px){
+ .game[data-scene="home"] .vault-hero-copy{max-width:100%!important}
+ .game[data-scene="home"] .vault-hero h1{font-size:clamp(36px,10vw,50px)!important}
+ .game[data-scene="home"] .hub-tile{min-height:225px}
+ .game[data-scene="home"] .hub-tile-art{inset:0 0 104px!important}
+}
+
+/* High-contrast controls and shop typography: no pale lime text on pale surfaces. */
+#dShop,#dPass,#dItem{color:#f3f6fb}
+#dShop .dlg-h,#dPass .dlg-h,#dItem .dlg-h{background:#111c30;border-bottom:1px solid #35445c}
+#dShop .dlg-h h2,#dPass .dlg-h h2,#dItem .dlg-h h2{color:#fff;font-family:var(--font-sans);font-weight:900;letter-spacing:.04em}
+#dShop .dlg-b,#dPass .dlg-b,#dItem .dlg-b{background:#152238;color:#edf2f8}
+#dShop p,#dPass p,#dItem p,#dShop small,#dPass small,#dItem small,
+#dShop label,#dPass label,#dItem label{color:#d5deea}
+#dShop h3,#dShop h4,#dShop h5,#dPass h3,#dPass h4,#dPass h5{color:#fff}
+#dShop .shop-feature-kicker{background:#d9ff43;color:#101d38;border:0}
+#dShop .shop-balance .num{color:#fff}
+#dShop .shop-tabs button{color:#d4deeb}
+#dShop .shop-tabs button[aria-pressed=true],#dShop .shop-tabs button.active{color:#d9ff43;border-bottom-color:#d9ff43}
+#dShop .shop-search input,#dShop .shop-sort select{
+ background:#0d1728!important;color:#fff!important;border:1px solid #53627a!important;
+}
+#dShop input::placeholder{color:#aab8ca!important;opacity:1}
+#dShop .card,#dShop .feat,#dShop .shop-results .card{
+ background:#1b2b43!important;color:#f5f7fb!important;border-color:#43536c!important;
+}
+#dShop .card strong,#dShop .card b,#dShop .feat h4,#dShop .feat strong{color:#fff!important}
+#dShop .card p,#dShop .card small,#dShop .feat p{color:#d5deea!important}
+#dShop button,#dPass button{color:inherit}
+#dShop .btn.primary,#dPass .btn.primary{background:#d9ff43!important;color:#101d38!important;border-color:#d9ff43!important}
+#dShop .price,#dShop .cost,#dShop .shop-price{color:#fff!important}
+#dShop .badge,#dShop .tag{color:#101d38!important;background:#d9ff43!important}
+
+/* Icon pack art gets a proper showcase frame and enough space to read the symbols. */
+.pack-pv{width:100%;min-width:0}
+.icon-pack-preview{
+ width:100%;min-height:180px;padding:18px 14px;
+ border:1px solid #42536d;border-radius:14px;
+ background:radial-gradient(circle at 50% 0%,rgba(82,130,206,.24),transparent 58%),linear-gradient(145deg,#17263e,#0c1729);
+}
+.pack-preview-title{
+ color:#f4f7fc!important;font:900 11px/1.3 var(--font-sans)!important;
+ letter-spacing:.12em!important;text-align:center;text-transform:uppercase;
+}
+.pack-symbol-grid{grid-template-columns:repeat(4,minmax(54px,68px))!important;gap:10px!important;justify-content:center}
+.pack-symbol-tile{
+ width:100%!important;height:68px!important;padding:10px!important;
+ border:1px solid rgba(255,255,255,.2)!important;border-radius:12px!important;
+ background:linear-gradient(145deg,#263a58,#111d31)!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.12),0 5px 14px rgba(0,0,0,.2);
+}
+.pack-symbol-tile img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+.pack-preview-caption{color:#d9ff43!important;font:800 9px/1.3 var(--font-sans)!important;letter-spacing:.12em!important}
+.icon-pack-preview.large .pack-symbol-grid{grid-template-columns:repeat(4,minmax(58px,76px))!important;gap:12px!important}
+.icon-pack-preview.large .pack-symbol-tile{width:100%!important;height:76px!important;padding:12px!important}
+@media(max-width:420px){.pack-symbol-grid{grid-template-columns:repeat(4,minmax(44px,1fr))!important}.pack-symbol-tile{height:56px!important}}
+
+/* Vault Pass preview-only mode. */
+.pass-preview-banner{
+ margin:0 0 16px;padding:11px 14px;border:1px solid #8da7d2;border-radius:8px;
+ background:#20395d;color:#eaf1ff;font:900 10px/1.4 var(--font-sans);
+ letter-spacing:.1em;text-align:center;
+}
+.pass-preview-hero{background:radial-gradient(circle at 85% 20%,rgba(217,255,67,.16),transparent 35%),linear-gradient(120deg,#1d3556,#101d38)!important;border:1px solid #526b90!important;border-radius:12px}
+.pass-preview-hero h3{color:#fff!important;font-family:var(--font-sans)!important;font-weight:950!important;letter-spacing:-.04em!important}
+.pass-preview-hero p{color:#e2eaf5!important}
+.pass-preview-hero .pass-kicker{color:#d9ff43!important}
+.pass-preview-hero .pass-level strong{color:#d9ff43!important}
+.pass-preview-art{
+ width:48px;height:48px;display:grid;place-items:center;border-radius:12px;
+ background:linear-gradient(145deg,#304b72,#17243a);border:1px solid #526b90;
+ color:#d9ff43;font-size:26px;font-weight:900;
+}
+#passB>button{margin-top:16px}
+#passB .pass-preview-banner~.pass-hero~.pass-section .pass-mission,
+#passB .pass-preview-banner~.pass-hero~.pass-section .pass-track{background:#1b2b43;border-color:#43536c}
+#passB .pass-preview-banner~.pass-hero~.pass-section .pass-mission strong,
+#passB .pass-preview-banner~.pass-hero~.pass-section .pass-track h5{color:#fff}
+#passB .pass-preview-banner~.pass-hero~.pass-section .pass-mission p,
+#passB .pass-preview-banner~.pass-hero~.pass-section .pass-reward small{color:#d5deea}
+
+/* Creative Studio: give the whole workspace the current Color Vault game identity. */
+.vcs-shell{
+ background:#0d1728!important;color:#f3f6fb!important;
+ font-family:var(--font-sans)!important;
+ letter-spacing:0!important;
+}
+.vcs-side{background:#111f35!important;border-right:1px solid #344761!important}
+.vcs-brand{border-color:#344761!important}
+.vcs-kicker,.vcs-meta,.vcs-mono-id{color:#b6c4d7!important}
+.vcs-logo,.vcs-page-title{color:#fff!important;font-family:var(--font-sans)!important;font-weight:950!important;letter-spacing:-.035em!important}
+.vcs-role,.vcs-sec-h,.vcs-shop-group-title{color:#d9ff43!important}
+.vcs-nav-btn{color:#d2dceb!important;border-radius:8px!important;border-left:3px solid transparent!important}
+.vcs-nav-btn:hover,.vcs-nav-btn.active{background:#203654!important;color:#fff!important;border-left-color:#d9ff43!important}
+.vcs-topbar{background:rgba(13,23,40,.96)!important;border-bottom:1px solid #344761!important}
+.vcs-main{background:#0d1728!important}
+.vcs-banner{background:#182a43!important;color:#edf3fb!important;border:1px solid #49617f!important;border-radius:8px}
+.vcs-banner.ok{color:#d9ff43!important}.vcs-banner.err{color:#ff9a8b!important}
+.vcs-panel,.vcs-inspector{background:#14243a!important;border:1px solid #344761!important;border-radius:12px!important;padding:18px!important}
+.vcs-kpi-grid{background:#344761!important;border:1px solid #344761!important;border-radius:12px;overflow:hidden}
+.vcs-kpi,.vcs-asset-card,.vcs-map-card,.vcs-list-btn,.vcs-theme-stage,.vcs-pv-frame{
+ background:#1a2c46!important;color:#f3f6fb!important;border-color:#405774!important;
+}
+.vcs-kpi-val,.vcs-desc,.vcs-muted,.vcs-sub-h,.vcs-card-meta strong,.vcs-list-btn,
+.vcs-field,.vcs-panel label,.vcs-panel p,.vcs-panel strong{color:#e5edf7!important}
+.vcs-thumb,.vcs-insp-preview,.vcs-dropzone{background:#0f1c30!important;border-color:#405774!important}
+.vcs-btn-row button,.vcs-shell button:not(.vcs-nav-btn):not(.vcs-list-btn):not(.vcs-asset-card){
+ border-radius:8px;
+}
+.vcs-shell input,.vcs-shell select,.vcs-shell textarea{
+ background:#0d1a2d!important;color:#fff!important;border:1px solid #536984!important;border-radius:7px;
+}
+.vcs-shell input::placeholder,.vcs-shell textarea::placeholder{color:#aebdd0!important;opacity:1}
+.vcs-shell button:focus-visible,.vcs-shell input:focus-visible,.vcs-shell select:focus-visible,.vcs-shell textarea:focus-visible{
+ outline:2px solid #d9ff43!important;outline-offset:2px;
+}
+@media(max-width:900px){
+ .vcs-shell{grid-template-columns:1fr!important;grid-template-rows:auto minmax(0,1fr)!important}
+ .vcs-side{padding:12px 14px!important}
+ .vcs-nav-btn{border-left:0!important;border-bottom:3px solid transparent!important}
+ .vcs-nav-btn.active{border-bottom-color:#d9ff43!important}
+}
+
+
+/* Stage 10.14 — full contrast audit / accessibility correction.
+   Dark game surfaces use near-white text; muted text remains comfortably readable.
+   Bright lime is reserved for fills and short accents, never paragraph copy. */
+:root{
+  --cv-text:#F7F9FC;
+  --cv-text-soft:#D8E1ED;
+  --cv-text-muted:#B9C7D8;
+  --cv-surface-0:#0B1423;
+  --cv-surface-1:#111F33;
+  --cv-surface-2:#1A2C46;
+  --cv-border-strong:#526984;
+  --cv-lime-ink:#101D38;
+}
+/* Dialogs: cover generated content too, not only the handful of known card classes. */
+.dlg{
+  color:var(--cv-text)!important;
+  background:var(--cv-surface-1)!important;
+}
+.dlg .dlg-h,.dlg .dlg-b{
+  color:var(--cv-text)!important;
+}
+.dlg .dlg-h{background:#0D192B!important;border-color:#40536D!important}
+.dlg .dlg-b{background:#14243A!important}
+.dlg h1,.dlg h2,.dlg h3,.dlg h4,.dlg h5,.dlg h6,
+.dlg strong,.dlg b,.dlg legend,.dlg output{
+  color:#FFFFFF!important;
+}
+.dlg p,.dlg li,.dlg label,.dlg small,.dlg summary,
+.dlg .muted,.dlg .hint,.dlg .sub,.dlg .desc,.dlg .meta,
+.dlg .help,.dlg .note,.dlg .empty,.dlg .secondary{
+  color:var(--cv-text-soft)!important;
+}
+.dlg small,.dlg .muted,.dlg .hint,.dlg .sub,.dlg .meta,
+.dlg .help,.dlg .note,.dlg .secondary{opacity:1!important}
+.dlg a:not(.btn){color:#BBD0FF!important;text-decoration:underline;text-underline-offset:3px}
+.dlg input,.dlg select,.dlg textarea{
+  color:#FFFFFF!important;background:#091525!important;
+  border:1px solid #71839A!important;
+}
+.dlg input::placeholder,.dlg textarea::placeholder{color:#B7C4D5!important;opacity:1!important}
+.dlg option{color:#FFFFFF!important;background:#101D31!important}
+.dlg button:not(.primary):not(.btn.primary){
+  color:#F7F9FC!important;
+}
+.dlg button.primary,.dlg .btn.primary,.dlg [data-primary="true"]{
+  color:#101D38!important;background:#D9FF43!important;border-color:#D9FF43!important;
+}
+.dlg button:disabled,.dlg .btn:disabled{
+  color:#D2D9E3!important;background:#35445A!important;border-color:#526178!important;
+  opacity:1!important;
+}
+/* Shop: cover older and dynamically generated class names inside the live shop. */
+#dShop,#dShop *{text-shadow:none}
+#dShop .shop,#dShop .shop-results,#dShop .shop-grid,
+#dShop .shop-feature,#dShop .shop-section,#dShop .shop-panel{
+  color:var(--cv-text)!important;
+}
+#dShop [class*="title"],#dShop [class*="name"],#dShop [class*="heading"],
+#dShop [class*="price"],#dShop [class*="cost"],#dShop [class*="balance"]{
+  color:#FFFFFF!important;
+}
+#dShop [class*="desc"],#dShop [class*="caption"],#dShop [class*="sub"],
+#dShop [class*="meta"],#dShop [class*="hint"],#dShop [class*="label"]{
+  color:var(--cv-text-soft)!important;
+}
+#dShop .badge,#dShop .tag,#dShop [class*="pill"]{
+  background:#D9FF43!important;color:#101D38!important;
+}
+/* Vault Pass: readable labels and rewards across both live and sample preview. */
+#dPass [class*="title"],#dPass [class*="name"],#dPass [class*="level"],
+#dPass [class*="reward"],#dPass [class*="mission"] strong{
+  color:#FFFFFF!important;
+}
+#dPass [class*="desc"],#dPass [class*="caption"],#dPass [class*="meta"],
+#dPass [class*="hint"],#dPass [class*="mission"] p,
+#dPass [class*="reward"] small{
+  color:var(--cv-text-soft)!important;
+}
+#dPass [class*="badge"],#dPass [class*="tag"],#dPass [class*="pill"]{
+  background:#D9FF43!important;color:#101D38!important;
+}
+/* Creative Studio: dynamic components often use older short class names.
+   Set a legible baseline, then preserve intentional colored controls. */
+.vcs-shell{
+  color:var(--cv-text)!important;background:#0B1423!important;
+}
+.vcs-shell :where(h1,h2,h3,h4,h5,h6,strong,b,legend,summary){
+  color:#FFFFFF!important;
+}
+.vcs-shell :where(p,label,small,li,dt,dd,span,div){
+  text-shadow:none;
+}
+.vcs-shell :where(p,li,label,small,dt,dd){
+  color:var(--cv-text-soft);
+}
+.vcs-shell :where(input,select,textarea){
+  color:#FFFFFF!important;background:#091525!important;
+  border:1px solid #71839A!important;
+}
+.vcs-shell :where(input,textarea)::placeholder{color:#B7C4D5!important;opacity:1}
+.vcs-shell :where(button,a){
+  color:#F7F9FC;
+}
+.vcs-shell :where(button.primary,.btn.primary,[data-primary="true"]){
+  color:#101D38!important;background:#D9FF43!important;border-color:#D9FF43!important;
+}
+.vcs-shell :where(.vcs-muted,.vcs-meta,.vcs-kicker,.vcs-sub-h,.vcs-desc,
+.vcs-card-meta,.vcs-mono-id,.meta,.muted,.hint,.help,.caption){
+  color:#C2CFDF!important;opacity:1!important;
+}
+.vcs-shell :where(.vcs-role,.vcs-sec-h,.vcs-shop-group-title){
+  color:#E4F0FF!important;
+}
+/* Game-wide navigation, status text and secondary labels. */
+.game :where(.muted,.hint,.help,.caption,.subtle,.secondary,.meta,small){
+  color:#C2CDDB;
+  opacity:1;
+}
+.game :where(input,select,textarea){
+  color:#FFFFFF;
+}
+.game :where(input::placeholder,textarea::placeholder){
+  color:#B7C4D5;opacity:1;
+}
+.game button:focus-visible,.dlg button:focus-visible,
+.vcs-shell button:focus-visible,.vcs-shell a:focus-visible{
+  outline:3px solid #FFFFFF!important;outline-offset:3px!important;
+}
+/* Ensure text on lime surfaces is dark, not white. */
+.game :where(.vault-enter,.hub-tile-copy b,.vault-mascot-tag),
+.dlg :where(.badge,.tag,.shop-feature-kicker),
+.vcs-shell :where(.badge,.tag){
+  color:#101D38!important;
+}
+@media(forced-colors:active){
+  .dlg,.vcs-shell{forced-color-adjust:auto}
+  .dlg button,.vcs-shell button{border:1px solid ButtonText}
+}
+
+
+/* Stage 10.15 — enforce contrast by surface, not by element name.
+   Light surfaces always get dark copy. Dark surfaces always get light copy. */
+
+/* Restore dark copy throughout the light gameplay scene and the light hub chrome. */
+.game[data-scene="play"],
+.game[data-scene="play"] main,
+.game[data-scene="play"] main :where(h1,h2,h3,h4,h5,h6,p,span,label,small,li,b,strong,em,output),
+.game[data-scene="play"] .status,
+.game[data-scene="play"] .meta,
+.game[data-scene="play"] .rules,
+.game[data-scene="play"] .counter-row,
+.game[data-scene="play"] .key,
+.game[data-scene="play"] .hist-empty {
+  color:#101D38!important;
+}
+.game[data-scene="play"] .label,
+.game[data-scene="play"] .swatch .nm,
+.game[data-scene="play"] .row .n,
+.game[data-scene="play"] .fb,
+.game[data-scene="play"] .pg th,
+.game[data-scene="play"] .pg td {
+  color:#34435E!important;
+}
+.game[data-scene="play"] .btn,
+.game[data-scene="play"] .btn:not(.primary),
+.game[data-scene="play"] nav button,
+.game[data-scene="play"] .linkb {
+  color:#101D38!important;
+}
+.game[data-scene="play"] input,
+.game[data-scene="play"] select,
+.game[data-scene="play"] textarea {
+  background:#FFFFFF!important;color:#101D38!important;border:2px solid #34435E!important;
+}
+.game[data-scene="play"] input::placeholder,
+.game[data-scene="play"] textarea::placeholder {color:#53617A!important;opacity:1!important}
+
+/* Home screen: blue hero is dark; surrounding hub and navigation are light. */
+.game[data-scene="home"] .vault-hero :where(h1,h2,h3,p,span,small,label,li,b,strong,em) {
+  color:#FFFFFF!important;
+}
+.game[data-scene="home"] .vault-hero :where(.vault-hero-eyebrow,.rules b,.vault-mascot-tag) {
+  color:#101D38!important;
+}
+.game[data-scene="home"] .hub-heading :where(h1,h2,h3,p,span,small,strong,b),
+.game[data-scene="home"] .hub-live,
+.game[data-scene="home"] .hub-footer,
+.game[data-scene="home"] .site-header :where(a,button,span,strong),
+.game[data-scene="home"] .site-footer :where(a,span,strong) {
+  color:#101D38!important;
+}
+.game[data-scene="home"] .hub-tile-copy {
+  background:linear-gradient(180deg,rgba(8,14,24,.92),#080E18)!important;
+}
+.game[data-scene="home"] .hub-tile-copy :where(small,strong,em,b,span) {
+  color:#FFFFFF!important;
+}
+.game[data-scene="home"] .hub-tile-copy b,
+.game[data-scene="home"] .hub-tile-copy .accent {
+  color:#D9FF43!important;
+}
+.game[data-scene="home"] .vault-enter {
+  color:#101D38!important;background:#D9FF43!important;
+}
+
+/* All dialogs use a dark surface system. Nested cards are dark too, so no
+   white text is ever left sitting on the old pale-paper card backgrounds. */
+.dlg,
+.dlg .dlg-b,
+.dlg .tool,
+.dlg .opt,
+.dlg .grid,
+.dlg .grid>div,
+.dlg .shop-note,
+.dlg .pass-note,
+.dlg .pass-mission,
+.dlg .pass-track,
+.dlg .pass-track.premium,
+.dlg .pass-lock,
+.dlg .pass-reward,
+.dlg .feat,
+.dlg .card,
+.dlg .shop-section,
+.dlg .shop-panel,
+.dlg .shop-results,
+.dlg .shop-results .card,
+.dlg .shop-feature,
+.dlg .shop-feature .fb2,
+.dlg .vcs-panel {
+  background-color:#14243A!important;
+  color:#F7F9FC!important;
+  border-color:#526984!important;
+}
+.dlg :where(h1,h2,h3,h4,h5,h6,strong,b,legend,summary,.num,.res,.item-name,.price,.cost,.cat) {
+  color:#FFFFFF!important;
+}
+.dlg :where(p,li,label,small,span,em,output,dt,dd,.meta,.muted,.hint,.desc,.caption,.sub,.note,.help,.secondary,.pass-meta,.pass-reward-state) {
+  color:#D8E1ED!important;
+  opacity:1!important;
+}
+.dlg .dlg-h {
+  background:#0B1423!important;color:#FFFFFF!important;border-color:#526984!important;
+}
+.dlg .dlg-h :where(h1,h2,h3,span,b,strong) {color:#FFFFFF!important}
+.dlg .dlg-b {background:#111F33!important}
+.dlg .pass-hero,
+.dlg .pass-preview-hero {
+  background:linear-gradient(120deg,#203B61,#0B1423)!important;
+  color:#FFFFFF!important;border-color:#7188A7!important;
+}
+.dlg .pass-hero :where(h1,h2,h3,h4,p,span,small,strong,b,label) {color:#FFFFFF!important}
+.dlg .pass-hero .pass-kicker,
+.dlg .pass-hero .pass-level strong {color:#D9FF43!important}
+.dlg .shop-feature-kicker,
+.dlg .badge,.dlg .tag,.dlg [class*="pill"],
+.dlg .pass-badge {
+  background:#D9FF43!important;color:#101D38!important;border-color:#101D38!important;
+}
+.dlg .btn.primary,.dlg button.primary,.dlg [data-primary="true"],
+.dlg .vault-enter {
+  background:#D9FF43!important;color:#101D38!important;border-color:#D9FF43!important;
+}
+.dlg button:not(.primary):not(.btn.primary),
+.dlg .btn:not(.primary) {
+  background:#263B58!important;color:#FFFFFF!important;border-color:#7188A7!important;
+}
+.dlg button:disabled,.dlg .btn:disabled {
+  background:#35445A!important;color:#E1E7EF!important;border-color:#718096!important;opacity:1!important;
+}
+
+/* Shop and pass can include nested legacy classes with their own pale backgrounds. */
+#dShop :where(.feat,.fb2,.card,.cb,.pv,.shop-note,.shop-section,.shop-panel,.shop-results,.shop-results .card) {
+  color:#F7F9FC!important;
+}
+#dShop :where(.feat,.card,.shop-note,.shop-section,.shop-panel,.shop-results,.shop-results .card) {
+  background-color:#172A43!important;border-color:#526984!important;
+}
+#dShop .pv {background:#0D192B!important}
+#dShop :where(.feat h1,.feat h2,.feat h3,.feat h4,.card h1,.card h2,.card h3,.card h4,.item-name,.price,.cat) {
+  color:#FFFFFF!important;
+}
+#dShop :where(.feat p,.card p,.card small,.cb p,.cb small,.feat small,.feat label) {
+  color:#D8E1ED!important;opacity:1!important;
+}
+#dPass :where(.pass-mission,.pass-track,.pass-track.premium,.pass-reward,.pass-note) {
+  background:#172A43!important;color:#F7F9FC!important;border-color:#526984!important;
+}
+#dPass :where(.pass-mission strong,.pass-track h5,.pass-reward strong,.pass-rlevel) {color:#FFFFFF!important}
+#dPass :where(.pass-mission p,.pass-mission small,.pass-reward small,.pass-meta,.pass-note) {color:#D8E1ED!important}
+
+/* Creative Studio: dark shell, dark nested cards, light copy and inputs. */
+.vcs-shell,
+.vcs-shell :where(.vcs-main,.vcs-side,.vcs-topbar,.vcs-panel,.vcs-inspector,.vcs-kpi,.vcs-asset-card,.vcs-map-card,.vcs-list-btn,.vcs-theme-stage,.vcs-pv-frame,.vcs-dropzone,.vcs-thumb,.vcs-insp-preview) {
+  background-color:#111F33!important;color:#F7F9FC!important;border-color:#526984!important;
+}
+.vcs-shell :where(h1,h2,h3,h4,h5,h6,strong,b,legend,summary,.vcs-logo,.vcs-page-title,.vcs-kpi-val) {
+  color:#FFFFFF!important;
+}
+.vcs-shell :where(p,li,label,small,span,dt,dd,.vcs-desc,.vcs-muted,.vcs-meta,.vcs-sub-h,.vcs-card-meta,.vcs-mono-id,.meta,.muted,.hint,.help,.caption) {
+  color:#D8E1ED!important;opacity:1!important;
+}
+.vcs-shell :where(.vcs-role,.vcs-sec-h,.vcs-shop-group-title) {color:#D9FF43!important}
+.vcs-shell :where(input,select,textarea) {
+  background:#091525!important;color:#FFFFFF!important;border:1px solid #8193AA!important;
+}
+.vcs-shell :where(input,textarea)::placeholder {color:#C1CCDA!important;opacity:1!important}
+.vcs-shell :where(button.primary,.btn.primary,[data-primary="true"]) {
+  background:#D9FF43!important;color:#101D38!important;border-color:#D9FF43!important;
+}
+.vcs-shell :where(.badge,.tag,[class*="pill"]) {
+  background:#D9FF43!important;color:#101D38!important;
+}
+
+/* Keep high contrast on the standard light cards and controls outside dark dialogs. */
+.game[data-scene="play"] :where(.tool,.opt,.grid>div,.history,.game-panel) {
+  color:#101D38!important;
+}
+.game[data-scene="play"] :where(.tool,.opt,.grid>div) {
+  background:#FFFFFF!important;border-color:#34435E!important;
+}
+
+/* Stage 10.19 — Shop is an icon-only nav control, matching the
+   account and calendar buttons; Vault Pass keeps its readable text pill. */
+.game[data-scene="home"] .site-header nav #navShop{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:16px;
+  min-width:16px;
+  padding:var(--s1) 0;
+  color:var(--ink-secondary);
+  background:transparent;
+  border:0;
+  border-bottom:1px solid transparent;
+  border-radius:0;
+}
+.game[data-scene="home"] .site-header nav #navShop:hover,
+.game[data-scene="home"] .site-header nav #navShop:focus-visible{
+  color:var(--ink);
+  background:transparent;
+  border-bottom-color:var(--vault-gold);
+}
+.game[data-scene="home"] .site-header nav #navShop svg{
+  display:block;
+  width:16px;
+  height:16px;
+}
+.game[data-scene="home"] .site-header nav #navShop .nav-button-label{
+  display:none;
+}
+.game[data-scene="home"] .site-header nav #navPass{
+  color:#101D38;
+  background:#F3EFDF;
+  border:1px solid #C9C1AD;
+  border-radius:4px;
+  opacity:1;
+}
+.game[data-scene="home"] .site-header nav #navPass:hover,
+.game[data-scene="home"] .site-header nav #navPass:focus-visible{
+  color:#101D38;
+  background:#D9FF43;
+  border-color:#101D38;
+}
+
+
+/* Stage 10.20 — complete storefront redesign */
+#dShop #shopB.shop-redesign{padding:0 0 8px;background:#0B1423;color:#F4F7FC}
+#dShop #shopB.shop-redesign .shop-topline{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:24px clamp(18px,3vw,34px);margin:-2px -2px 22px;background:radial-gradient(ellipse at 82% 0%,rgba(55,103,158,.42),transparent 48%),linear-gradient(115deg,#172E4B,#0B1423 72%);border:1px solid #344D6B}
+#dShop #shopB.shop-redesign .shop-identity{min-width:0}
+#dShop #shopB.shop-redesign .shop-overline{display:block;color:#D9FF43;font:700 9px/1.3 var(--font-sans);letter-spacing:.24em}
+#dShop #shopB.shop-redesign .shop-identity h3{margin:8px 0 5px;color:#FFFFFF;font:400 clamp(30px,5vw,46px)/.98 var(--vault-display);letter-spacing:.015em}
+#dShop #shopB.shop-redesign .shop-identity p{margin:0;color:#D2DCE9;font:400 12px/1.5 var(--font-sans);letter-spacing:.01em;text-transform:none}
+#dShop #shopB.shop-redesign .shop-wallet{flex:0 0 auto;min-width:155px;padding:13px 16px;background:#091525;border:1px solid #617995;border-radius:8px;text-align:right}
+#dShop #shopB.shop-redesign .shop-wallet span,#dShop #shopB.shop-redesign .shop-wallet small{display:block;color:#C7D3E2;font:700 8px/1.4 var(--font-sans);letter-spacing:.16em}
+#dShop #shopB.shop-redesign .shop-wallet strong{display:block;margin:4px 0;color:#D9FF43;font:700 26px/1.1 var(--font-mono)}
+#dShop #shopB.shop-redesign .shop-guest{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 22px;padding:16px 18px;background:#172A43;border:1px solid #526984;border-radius:8px}
+#dShop #shopB.shop-redesign .shop-guest strong{color:#FFFFFF;font-size:13px}
+#dShop #shopB.shop-redesign .shop-guest p{margin:4px 0 0;color:#D8E1ED;font-size:11px;line-height:1.55;text-transform:none;letter-spacing:0}
+#dShop #shopB.shop-redesign .shop-spotlight{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);min-height:280px;margin:0 0 30px;overflow:hidden;border:1px solid #59718F;border-radius:10px;background:radial-gradient(ellipse at 28% 42%,rgba(70,119,178,.34),transparent 55%),linear-gradient(115deg,#1B3555,#101D31 68%,#0B1423)}
+#dShop #shopB.shop-redesign .shop-spotlight:after{content:"";position:absolute;inset:12px;border:1px solid rgba(217,255,67,.18);border-radius:5px;pointer-events:none}
+#dShop #shopB.shop-redesign .shop-spotlight-art{display:flex;align-items:center;justify-content:center;min-width:0;padding:24px;background:radial-gradient(circle,rgba(217,255,67,.09),transparent 65%)}
+#dShop #shopB.shop-redesign .shop-spotlight-preview{width:100%;max-width:430px;min-height:220px!important;background:transparent!important;border:0!important}
+#dShop #shopB.shop-redesign .shop-spotlight-copy{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;padding:30px clamp(20px,3vw,38px)}
+#dShop #shopB.shop-redesign .shop-drop-tag{display:inline-flex;padding:7px 10px;background:#D9FF43;color:#101D38;font:800 8px/1 var(--font-sans);letter-spacing:.18em;border-radius:3px}
+#dShop #shopB.shop-redesign .shop-drop-category{color:#B9C9DB;font:700 8px/1.3 var(--font-sans);letter-spacing:.18em}
+#dShop #shopB.shop-redesign .shop-spotlight-copy h4{margin:2px 0;color:#FFFFFF;font:400 clamp(25px,3.4vw,39px)/1.02 var(--vault-display);letter-spacing:0;text-transform:none}
+#dShop #shopB.shop-redesign .shop-spotlight-copy p{max-width:380px;margin:0;color:#D8E1ED;font-size:11px;line-height:1.6;text-transform:none;letter-spacing:0}
+#dShop #shopB.shop-redesign .shop-spotlight-price{display:flex;align-items:baseline;gap:9px;margin:3px 0}
+#dShop #shopB.shop-redesign .shop-spotlight-price strong{color:#D9FF43;font:700 23px/1 var(--font-mono)}
+#dShop #shopB.shop-redesign .shop-spotlight-price span{color:#C5D2E2;font:700 8px/1 var(--font-sans);letter-spacing:.16em}
+#dShop #shopB.shop-redesign .shop-drop-until{color:#E8C77B;font-size:9px;letter-spacing:.12em}
+#dShop #shopB.shop-redesign .shop-feature-cta{min-height:42px;padding:0 18px;margin-top:3px;background:#D9FF43;color:#101D38;border:1px solid #D9FF43;font-weight:800}
+#dShop #shopB.shop-redesign .shop-section-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:8px 0 12px}
+#dShop #shopB.shop-redesign .shop-section-heading h4{margin:5px 0 0;color:#FFFFFF;font:400 25px/1 var(--vault-display);letter-spacing:.02em}
+#dShop #shopB.shop-redesign .shop-item-total{color:#B8C7D8;font:700 8px/1 var(--font-sans);letter-spacing:.16em}
+#dShop #shopB.shop-redesign .shop-category-tabs{display:flex;gap:8px;margin:0 0 14px;padding:0 0 10px;border-bottom:1px solid #344A65;overflow-x:auto}
+#dShop #shopB.shop-redesign .shop-category-tabs button{flex:0 0 auto;padding:10px 13px;border:1px solid #405773;border-radius:5px;background:#172A43;color:#D7E1ED;font-size:9px;letter-spacing:.12em}
+#dShop #shopB.shop-redesign .shop-category-tabs button[aria-selected=true]{background:#D9FF43;color:#101D38;border-color:#D9FF43}
+#dShop #shopB.shop-redesign .shop-toolbar{display:grid;grid-template-columns:minmax(170px,1fr) auto minmax(150px,190px);align-items:center;gap:12px;margin:14px 0}
+#dShop #shopB.shop-redesign .shop-search-new input,#dShop #shopB.shop-redesign .shop-toolbar select{width:100%;min-height:40px;padding:0 12px;background:#101F33;border:1px solid #536A86;border-radius:5px;color:#FFFFFF;font:500 10px var(--font-sans);letter-spacing:.06em}
+#dShop #shopB.shop-redesign .shop-search-new input::placeholder{color:#B9C7D7;opacity:1}
+#dShop #shopB.shop-redesign .shop-filters-new{display:flex;gap:5px;margin:0}
+#dShop #shopB.shop-redesign .shop-filters-new button{min-height:36px;padding:0 10px;border:1px solid #536A86;border-radius:4px;background:#172A43;color:#D8E1ED;font-size:8px;letter-spacing:.1em}
+#dShop #shopB.shop-redesign .shop-filters-new button[aria-pressed=true]{background:#D9FF43;color:#101D38;border-color:#D9FF43}
+#dShop #shopB.shop-redesign .shop-results-head{min-height:25px;margin:0 0 8px}
+#dShop #shopB.shop-redesign .shop-results-head .hint{color:#C3D0DF;font-size:9px;letter-spacing:.14em}
+#dShop #shopB.shop-redesign .shop-results-new .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:13px;padding:0 0 16px}
+#dShop #shopB.shop-redesign .pgrid .card{overflow:hidden;border:1px solid #405773;border-radius:7px;background:#14243A;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+#dShop #shopB.shop-redesign .pgrid .card:hover{transform:translateY(-3px);border-color:#D9FF43;box-shadow:0 10px 26px rgba(0,0,0,.24)}
+#dShop #shopB.shop-redesign .pgrid .card .cv{background:#0D1A2C}
+#dShop #shopB.shop-redesign .pgrid .card .pv{min-height:155px;background:radial-gradient(circle at 50% 30%,#253D5D,#0D1A2C 72%);border-bottom:1px solid #405773}
+#dShop #shopB.shop-redesign .pgrid .card .cb{padding:13px;gap:8px}
+#dShop #shopB.shop-redesign .pgrid .card .cat{color:#B9C9DB;font-size:8px}
+#dShop #shopB.shop-redesign .pgrid .card .shop-flag{border-color:#60758F;color:#D8E1ED}
+#dShop #shopB.shop-redesign .pgrid .card .shop-flag.owned{color:#B9E6C7;border-color:#57916B}
+#dShop #shopB.shop-redesign .pgrid .card .shop-flag.equipped{color:#D9FF43;border-color:#A9C92E}
+#dShop #shopB.shop-redesign .pgrid .card h4{color:#FFFFFF;font:400 20px/1.1 var(--vault-display);letter-spacing:0}
+#dShop #shopB.shop-redesign .pgrid .card p{color:#D1DCE9;font-size:10px;line-height:1.55;text-transform:none;letter-spacing:0}
+#dShop #shopB.shop-redesign .pgrid .card .cf{border-color:#405773;padding-top:10px}
+#dShop #shopB.shop-redesign .pgrid .card .price{color:#D9FF43;font:700 10px/1.2 var(--font-mono);letter-spacing:.02em}
+#dShop #shopB.shop-redesign .pgrid .card .price.own{color:#B9E6C7}
+#dShop #shopB.shop-redesign .pgrid .card .btn{min-height:34px;background:#D9FF43;color:#101D38;border:1px solid #D9FF43;font-size:8px}
+#dShop #shopB.shop-redesign .shop-utilities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+#dShop #shopB.shop-redesign .shop-utility{margin:0;padding:0 12px;border:1px solid #405773;border-radius:5px;background:#101F33}
+#dShop #shopB.shop-redesign .shop-utility summary{padding:13px 0;color:#D8E1ED;font-size:8px;letter-spacing:.14em;cursor:pointer}
+#dShop #shopB.shop-redesign .shop-utility-content{padding:0 0 12px}
+#dShop #shopB.shop-redesign .shop-utility .kv,#dShop #shopB.shop-redesign .shop-utility .rec{border-color:#405773}
+#dShop #shopB.shop-redesign .shop-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid #405773}
+#dShop #shopB.shop-redesign .shop-footer>span{color:#AFC0D3;font-size:8px;letter-spacing:.14em}
+#dShop #shopB.shop-redesign .shop-footer .btn{background:transparent;color:#FFFFFF;border:1px solid #60758F}
+@media(max-width:680px){
+ #dShop #shopB.shop-redesign .shop-topline{align-items:flex-start;padding:18px 14px}
+ #dShop #shopB.shop-redesign .shop-wallet{min-width:112px;padding:10px}
+ #dShop #shopB.shop-redesign .shop-wallet strong{font-size:21px}
+ #dShop #shopB.shop-redesign .shop-spotlight{grid-template-columns:1fr}
+ #dShop #shopB.shop-redesign .shop-spotlight-art{min-height:190px;padding:14px 20px 0}
+ #dShop #shopB.shop-redesign .shop-spotlight-preview{min-height:170px!important}
+ #dShop #shopB.shop-redesign .shop-spotlight-copy{padding:12px 22px 24px}
+ #dShop #shopB.shop-redesign .shop-toolbar{grid-template-columns:1fr}
+ #dShop #shopB.shop-redesign .shop-filters-new{flex-wrap:wrap}
+ #dShop #shopB.shop-redesign .shop-results-new .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #dShop #shopB.shop-redesign .pgrid .card .pv{min-height:125px}
+ #dShop #shopB.shop-redesign .shop-utilities{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+ #dShop #shopB.shop-redesign .shop-topline{flex-direction:column}
+ #dShop #shopB.shop-redesign .shop-wallet{width:100%;text-align:left}
+ #dShop #shopB.shop-redesign .shop-results-new .pgrid{grid-template-columns:1fr}
+ #dShop #shopB.shop-redesign .shop-footer{align-items:flex-start;flex-direction:column}
+}
+
+/* Stage 10.21 — The Color Vault game-store experience */
+#dShop #shopB.shop-game-store{padding:0 0 16px;background:#0B1423;color:#F4F7FC}
+#dShop #shopB.shop-game-store .shop-topline{margin:0 0 22px;padding:26px clamp(18px,3vw,34px);border:1px solid #3B5574;border-radius:12px;background:radial-gradient(ellipse at 82% 0%,rgba(73,121,190,.48),transparent 48%),linear-gradient(115deg,#203E65,#101D32 72%);box-shadow:0 12px 30px rgba(0,0,0,.2)}
+#dShop #shopB.shop-game-store .shop-identity h3{font-size:clamp(34px,5vw,48px);font-weight:900;letter-spacing:-.04em}
+#dShop #shopB.shop-game-store .shop-identity p{max-width:48ch;color:#DCE7F5}
+#dShop #shopB.shop-game-store .shop-wallet{background:#091525;border:1px solid #7890AD;border-radius:9px}
+#dShop #shopB.shop-game-store .shop-wallet strong{color:#D9FF43}
+#dShop #shopB.shop-game-store .shop-featured-stage{margin:0 0 30px}
+#dShop #shopB.shop-game-store .shop-row-heading{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:26px 0 13px}
+#dShop #shopB.shop-game-store .shop-row-heading h4{margin:6px 0 0;color:#FFFFFF;font:900 clamp(22px,3vw,29px)/1.05 var(--vault-display);letter-spacing:-.02em}
+#dShop #shopB.shop-game-store .shop-row-count{flex:0 0 auto;color:#C4D2E3;font:800 8px/1.3 var(--font-sans);letter-spacing:.15em}
+#dShop #shopB.shop-game-store .shop-featured-slide{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);min-height:320px;overflow:hidden;border:1px solid #607A9B;border-radius:13px;background:radial-gradient(ellipse at 28% 42%,rgba(86,145,219,.45),transparent 55%),linear-gradient(120deg,#1B385E,#101E34 70%,#0B1423);box-shadow:0 14px 34px rgba(0,0,0,.24);animation:cvShopSlideIn .24s ease-out both}
+#dShop #shopB.shop-game-store .shop-featured-art{display:grid;place-items:center;min-width:0;padding:24px;background:radial-gradient(circle,rgba(217,255,67,.12),transparent 68%)}
+#dShop #shopB.shop-game-store .shop-featured-preview{width:100%;max-width:480px;min-height:245px!important;background:transparent!important;border:0!important}
+#dShop #shopB.shop-game-store .shop-featured-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:11px;padding:clamp(20px,3vw,38px);text-align:left}
+#dShop #shopB.shop-game-store .shop-featured-copy h3{margin:3px 0;color:#FFFFFF;font:900 clamp(29px,4vw,43px)/.98 var(--vault-display);letter-spacing:-.035em;text-transform:uppercase}
+#dShop #shopB.shop-game-store .shop-featured-copy p{max-width:40ch;margin:0;color:#DCE6F2;font-size:12px;line-height:1.6;text-transform:none;letter-spacing:0}
+#dShop #shopB.shop-game-store .shop-drop-tag{padding:7px 10px;background:#D9FF43;color:#101D38;border-radius:4px;font:900 8px/1 var(--font-sans);letter-spacing:.16em}
+#dShop #shopB.shop-game-store .shop-drop-category{color:#C5D5E8;font:800 8px/1.4 var(--font-sans);letter-spacing:.16em}
+#dShop #shopB.shop-game-store .shop-spotlight-price strong{color:#D9FF43}
+#dShop #shopB.shop-game-store .shop-feature-cta{min-height:44px;background:#D9FF43;color:#101D38;border:2px solid #101D38;border-radius:6px;font-weight:900;box-shadow:3px 3px 0 rgba(0,0,0,.45)}
+#dShop #shopB.shop-game-store .shop-feature-cta:hover{background:#E8FF85;transform:translateY(-1px)}
+#dShop #shopB.shop-game-store .shop-carousel-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 2px 0}
+#dShop #shopB.shop-game-store .shop-carousel-arrows{display:flex;gap:7px}
+#dShop #shopB.shop-game-store .shop-carousel-arrow{width:38px;min-height:36px;padding:0;background:#1B2F4B;color:#FFFFFF;border:1px solid #607A9B;border-radius:6px;font-size:18px}
+#dShop #shopB.shop-game-store .shop-carousel-arrow:hover{background:#2B4C74;border-color:#D9FF43}
+#dShop #shopB.shop-game-store .shop-carousel-dots{display:flex;gap:6px}
+#dShop #shopB.shop-game-store .shop-carousel-dot{width:27px;min-height:27px;padding:0;background:#172A43;color:#DCE6F2;border:1px solid #536A86;border-radius:50%;font-size:9px}
+#dShop #shopB.shop-game-store .shop-carousel-dot[aria-current=true]{background:#D9FF43;color:#101D38;border-color:#D9FF43}
+#dShop #shopB.shop-game-store .shop-jump-nav{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;margin:0 0 14px;border-bottom:1px solid #344A65;scrollbar-width:none}
+#dShop #shopB.shop-game-store .shop-jump-nav::-webkit-scrollbar{display:none}
+#dShop #shopB.shop-game-store .shop-jump-link{flex:0 0 auto;min-height:36px;padding:0 13px;background:#172A43;color:#E5EDF7;border:1px solid #536A86;border-radius:6px;font-size:8px;font-weight:800;letter-spacing:.09em}
+#dShop #shopB.shop-game-store .shop-jump-link:hover{background:#D9FF43;color:#101D38;border-color:#D9FF43}
+#dShop #shopB.shop-game-store .shop-row-section{margin:26px 0 30px;scroll-margin-top:16px}
+#dShop #shopB.shop-game-store .shop-horizontal-rail{display:flex;gap:13px;overflow-x:auto;overflow-y:hidden;padding:2px 3px 16px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#6484AB #14243A}
+#dShop #shopB.shop-game-store .shop-horizontal-rail>.card{flex:0 0 clamp(230px,27vw,275px);scroll-snap-align:start;overflow:hidden;border:1px solid #405773;border-radius:9px;background:#14243A}
+#dShop #shopB.shop-game-store .shop-horizontal-rail>.card:hover{transform:translateY(-3px);border-color:#D9FF43;box-shadow:0 12px 26px rgba(0,0,0,.25)}
+#dShop #shopB.shop-game-store .shop-horizontal-rail .cv{width:100%;border:0;border-radius:0;background:#0D1A2C}
+#dShop #shopB.shop-game-store .shop-horizontal-rail .pv{min-height:180px;background:radial-gradient(circle at 50% 30%,#2A456A,#0D1A2C 72%);border-bottom:1px solid #405773}
+#dShop #shopB.shop-game-store .shop-horizontal-rail .cb{padding:13px;gap:8px;text-align:left}
+#dShop #shopB.shop-game-store .shop-horizontal-rail .cat{color:#C5D5E8;font-size:8px}
+#dShop #shopB.shop-game-store .shop-horizontal-rail .card h4{color:#FFFFFF;font:900 19px/1.1 var(--vault-display);letter-spacing:0}
+#dShop #shopB.shop-game-store .shop-horizontal-rail .card p{color:#D5E0ED;font-size:10px;line-height:1.5;text-transform:none;letter-spacing:0}
+#dShop #shopB.shop-game-store .shop-horizontal-rail .cf{border-color:#405773;padding-top:10px}
+#dShop #shopB.shop-game-store .shop-horizontal-rail .price{color:#D9FF43;font:800 10px/1.2 var(--font-mono)}
+#dShop #shopB.shop-game-store .shop-horizontal-rail .btn{min-height:34px;background:#D9FF43;color:#101D38;border:1px solid #D9FF43;font-size:8px}
+#dShop #shopB.shop-game-store .shop-rotation-note{margin:0;color:#C4D2E3;font:700 8px/1.4 var(--font-sans);letter-spacing:.14em;text-align:right}
+#dShop #shopB.shop-game-store .shop-rarity{display:inline-flex;align-items:center;align-self:flex-start;width:max-content;padding:5px 8px;border:1px solid currentColor;border-radius:4px;font:900 7px/1 var(--font-sans);letter-spacing:.14em}
+#dShop #shopB.shop-game-store .shop-rarity.common{color:#D0DAE7;background:rgba(208,218,231,.08)}
+#dShop #shopB.shop-game-store .shop-rarity.rare{color:#71C5FF;background:rgba(59,157,226,.13)}
+#dShop #shopB.shop-game-store .shop-rarity.epic{color:#C7A0FF;background:rgba(153,101,220,.15)}
+#dShop #shopB.shop-game-store .shop-rarity.legendary{color:#FFD078;background:rgba(213,148,42,.16)}
+#dShop #shopB.shop-game-store .shop-rarity.mythic{color:#FF91B7;background:rgba(220,82,135,.16)}
+#dShop #shopB.shop-game-store .card[data-rarity=rare]{border-top:2px solid #4BA9E8}
+#dShop #shopB.shop-game-store .card[data-rarity=epic]{border-top:2px solid #A978E8}
+#dShop #shopB.shop-game-store .card[data-rarity=legendary]{border-top:2px solid #E8B34E}
+#dShop #shopB.shop-game-store .card[data-rarity=mythic]{border-top:2px solid #E875A4}
+#dShop #shopB.shop-game-store .shop-bundle-rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+#dShop #shopB.shop-game-store .shop-bundle-card{overflow:hidden;border:1px solid #4C6685;border-radius:10px;background:linear-gradient(145deg,#1D3554,#101D31);text-align:left}
+#dShop #shopB.shop-game-store .shop-bundle-card-art{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;min-height:145px;padding:13px;background:radial-gradient(ellipse at 50% 35%,rgba(217,255,67,.12),transparent 70%)}
+#dShop #shopB.shop-game-store .shop-bundle-mini{display:grid;place-items:center;min-width:0;overflow:hidden;border:1px solid #536A86;border-radius:6px;background:#0D1A2C}
+#dShop #shopB.shop-game-store .shop-bundle-mini .pv{width:100%;min-height:95px;background:transparent;border:0}
+#dShop #shopB.shop-game-store .shop-bundle-card-copy{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px}
+#dShop #shopB.shop-game-store .shop-bundle-card-copy h5{color:#FFFFFF;font:900 17px/1.1 var(--vault-display)}
+#dShop #shopB.shop-game-store .shop-bundle-card-copy p{color:#D5E0ED;font-size:10px;line-height:1.5;text-transform:none;letter-spacing:0}
+#dShop #shopB.shop-game-store .shop-bundle-card-copy strong{color:#D9FF43;font:800 9px/1.4 var(--font-mono)}
+#dShop #shopB.shop-game-store .shop-bundle-card-copy .btn{min-height:38px;background:#D9FF43;color:#101D38;border:1px solid #D9FF43;font-size:8px}
+.shop-bundle-layer{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:20px;background:rgba(4,10,19,.82);backdrop-filter:blur(8px)}
+.shop-bundle-panel{width:min(720px,100%);max-height:min(86dvh,850px);overflow:auto;padding:22px;border:1px solid #6A83A3;border-radius:14px;background:#101D31;color:#F4F7FC;box-shadow:0 24px 80px rgba(0,0,0,.55);text-align:left}
+.shop-bundle-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding-bottom:15px;border-bottom:1px solid #405773}
+.shop-bundle-head h3{margin:7px 0;color:#FFFFFF;font:900 clamp(25px,4vw,36px)/1 var(--vault-display)}
+.shop-bundle-head p{margin:0;color:#D5E0ED;font-size:12px;line-height:1.5;text-transform:none;letter-spacing:0}
+.shop-bundle-close{flex:0 0 auto;width:38px;min-height:38px;padding:0;background:#263D5A;color:#FFFFFF;border:1px solid #7188A5;border-radius:6px}
+.shop-bundle-items{display:grid;gap:9px;margin:16px 0}
+.shop-bundle-item{display:grid;grid-template-columns:105px minmax(0,1fr) auto;align-items:center;gap:13px;padding:9px;border:1px solid #405773;border-radius:8px;background:#172A43}
+.shop-bundle-art{display:grid;place-items:center;min-height:84px;overflow:hidden;border-radius:5px;background:#0D1A2C}
+.shop-bundle-art .pv{width:100%;min-height:80px;background:transparent;border:0}
+.shop-bundle-info{display:grid;justify-items:start;gap:6px;min-width:0}
+.shop-bundle-info strong{color:#FFFFFF;font-size:13px}
+.shop-bundle-info small{color:#D9FF43;font:800 8px/1.3 var(--font-mono)}
+.shop-bundle-item .btn{min-height:34px;background:#D9FF43;color:#101D38;border:1px solid #D9FF43;font-size:8px}
+.shop-bundle-foot{display:grid;gap:8px;padding-top:14px;border-top:1px solid #405773}
+.shop-bundle-foot .kv{border-color:#405773}
+.shop-bundle-foot .kv span:first-child{color:#D5E0ED}
+.shop-bundle-foot .kv span:last-child{color:#FFFFFF}
+.shop-bundle-foot .hint{color:#C7D4E3;font-size:10px;line-height:1.55;text-transform:none;letter-spacing:0}
+#dShop #shopB.shop-game-store .shop-section-heading{margin-top:32px}
+#dShop #shopB.shop-game-store .shop-category-tabs{gap:7px}
+#dShop #shopB.shop-game-store .shop-results-new .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:13px}
+#dShop #shopB.shop-game-store .shop-results-new .pgrid .card{overflow:hidden;border:1px solid #405773;border-radius:8px;background:#14243A}
+#dShop #shopB.shop-game-store .shop-results-new .pgrid .card .cv{width:100%;border:0;border-radius:0;background:#0D1A2C}
+#dShop #shopB.shop-game-store .shop-results-new .pgrid .card .pv{min-height:165px;background:radial-gradient(circle at 50% 30%,#2A456A,#0D1A2C 72%);border-bottom:1px solid #405773}
+#dShop #shopB.shop-game-store .shop-results-new .pgrid .card .cb{padding:13px;gap:8px;text-align:left}
+#dShop #shopB.shop-game-store .shop-results-new .pgrid .card h4{color:#FFFFFF}
+#dShop #shopB.shop-game-store .shop-results-new .pgrid .card p{color:#D5E0ED}
+#dShop #shopB.shop-game-store .shop-results-new .pgrid .card .price{color:#D9FF43}
+#dShop #shopB.shop-game-store .shop-results-new .pgrid .card .btn{background:#D9FF43;color:#101D38;border:1px solid #D9FF43}
+#dShop #shopB.shop-game-store .shop-utilities{margin-top:26px}
+@keyframes cvShopSlideIn{from{opacity:.65;transform:translateX(10px)}to{opacity:1;transform:none}}
+@media(max-width:760px){
+ #dShop #shopB.shop-game-store .shop-featured-slide{grid-template-columns:1fr}
+ #dShop #shopB.shop-game-store .shop-featured-art{padding:14px 20px 0}
+ #dShop #shopB.shop-game-store .shop-featured-preview{min-height:190px!important}
+ #dShop #shopB.shop-game-store .shop-featured-copy{padding:16px 20px 22px}
+ #dShop #shopB.shop-game-store .shop-featured-copy h3{font-size:30px}
+ #dShop #shopB.shop-game-store .shop-bundle-rail{grid-template-columns:1fr}
+ #dShop #shopB.shop-game-store .shop-bundle-card{display:grid;grid-template-columns:minmax(115px,.8fr) minmax(0,1.2fr)}
+ #dShop #shopB.shop-game-store .shop-bundle-card-art{min-height:100%;align-content:center}
+ #dShop #shopB.shop-game-store .shop-bundle-mini .pv{min-height:70px}
+}
+@media(max-width:520px){
+ #dShop #shopB.shop-game-store .shop-topline{align-items:flex-start;flex-direction:column}
+ #dShop #shopB.shop-game-store .shop-wallet{width:100%;text-align:left}
+ #dShop #shopB.shop-game-store .shop-horizontal-rail>.card{flex-basis:82vw}
+ #dShop #shopB.shop-game-store .shop-bundle-card{grid-template-columns:1fr}
+ #dShop #shopB.shop-game-store .shop-bundle-card-art{min-height:115px}
+ .shop-bundle-panel{padding:15px}
+ .shop-bundle-item{grid-template-columns:76px minmax(0,1fr);gap:9px}
+ .shop-bundle-item>.btn{grid-column:1/-1;width:100%}
+}
+@media(prefers-reduced-motion:reduce){#dShop #shopB.shop-game-store .shop-featured-slide{animation:none}}
+
+/* Stage 10.21 — item-detail rarity and section navigation finishing */
+#dItem .item-meta{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+#dItem .item-meta .shop-rarity{display:inline-flex;padding:5px 8px;border:1px solid currentColor;border-radius:4px;font:900 7px/1 var(--font-sans);letter-spacing:.14em}
+#dItem .item-meta .shop-rarity.common{color:#D0DAE7}
+#dItem .item-meta .shop-rarity.rare{color:#71C5FF}
+#dItem .item-meta .shop-rarity.epic{color:#C7A0FF}
+#dItem .item-meta .shop-rarity.legendary{color:#FFD078}
+#dItem .item-meta .shop-rarity.mythic{color:#FF91B7}
+#dShop #shopB.shop-game-store .shop-empty{padding:24px;color:#E1EAF5;background:#14243A;border:1px solid #405773;border-radius:8px}
+
+
+/* Stage 10.22 — Shop layout correction: restrained game UI, consistent alignment, no clipping */
+#dShop[open]{
+  width:min(1120px,96vw);
+  max-width:96vw;
+  max-height:92dvh;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  border:1px solid #53677F;
+  border-radius:8px;
+  background:#101A28;
+}
+#dShop .dlg-h{
+  flex:0 0 auto;
+  min-height:58px;
+  padding:12px 22px;
+  background:#152338;
+  border-bottom:1px solid #354B66;
+}
+#dShop .dlg-h h2{color:#F4F1E9;font-size:15px;letter-spacing:.12em}
+#dShop .dlg-b{
+  flex:1 1 auto;
+  min-height:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:clamp(16px,2.4vw,30px);
+}
+#shopB.shop-game-store{
+  width:100%;
+  max-width:100%;
+  margin:0 auto;
+  padding:0 0 8px;
+  overflow:visible;
+  background:#101A28;
+  color:#F4F1E9;
+  text-align:left;
+  letter-spacing:0;
+  text-transform:none;
+}
+#shopB.shop-game-store *,
+#shopB.shop-game-store *::before,
+#shopB.shop-game-store *::after{box-sizing:border-box;min-width:0}
+#shopB.shop-game-store .shop-topline{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  margin:0 0 24px;
+  padding:20px 22px;
+  border:1px solid #354B66;
+  border-left:4px solid #D9B66F;
+  border-radius:4px;
+  background:#17263A;
+  box-shadow:none;
+}
+#shopB.shop-game-store .shop-identity{flex:1 1 auto;min-width:0}
+#shopB.shop-game-store .shop-identity h3{
+  margin:5px 0 7px;
+  color:#FFF;
+  font:700 clamp(28px,4vw,40px)/1 var(--vault-display);
+  letter-spacing:-.025em;
+}
+#shopB.shop-game-store .shop-identity p{
+  max-width:52ch;
+  margin:0;
+  color:#C8D2DF;
+  font-size:12px;
+  line-height:1.55;
+}
+#shopB.shop-game-store .shop-overline{
+  color:#D9B66F;
+  font:700 8px/1.4 var(--font-mono);
+  letter-spacing:.17em;
+}
+#shopB.shop-game-store .shop-wallet{
+  flex:0 0 190px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:78px;
+  padding:12px;
+  border:1px solid #53677F;
+  border-radius:4px;
+  background:#0D1724;
+  text-align:center;
+}
+#shopB.shop-game-store .shop-wallet span,
+#shopB.shop-game-store .shop-wallet small{color:#B9C6D5;font-size:8px;line-height:1.4;letter-spacing:.12em}
+#shopB.shop-game-store .shop-wallet strong{color:#E9C77E;font:700 24px/1 var(--font-mono)}
+#shopB.shop-game-store .shop-featured-stage{margin:0 0 30px}
+#shopB.shop-game-store .shop-row-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin:26px 0 12px;
+}
+#shopB.shop-game-store .shop-row-heading h4,
+#shopB.shop-game-store .shop-section-heading h4{
+  margin:5px 0 0;
+  color:#F4F1E9;
+  font:700 clamp(20px,2.5vw,27px)/1.08 var(--vault-display);
+  letter-spacing:-.015em;
+  overflow-wrap:anywhere;
+}
+#shopB.shop-game-store .shop-row-count,
+#shopB.shop-game-store .shop-item-total{
+  flex:0 0 auto;
+  color:#AEBBCC;
+  font:600 8px/1.4 var(--font-mono);
+  letter-spacing:.1em;
+  text-align:right;
+}
+#shopB.shop-game-store .shop-featured-slide{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:stretch;
+  min-height:300px;
+  overflow:hidden;
+  border:1px solid #53677F;
+  border-radius:5px;
+  background:#17263A;
+  box-shadow:none;
+  animation:none;
+}
+#shopB.shop-game-store .shop-featured-art{
+  display:grid;
+  place-items:center;
+  min-width:0;
+  min-height:280px;
+  padding:24px;
+  overflow:hidden;
+  background:#0D1724;
+  border-right:1px solid #354B66;
+}
+#shopB.shop-game-store .shop-featured-preview{
+  display:flex;
+  width:100%;
+  max-width:440px;
+  min-height:220px!important;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  background:transparent!important;
+}
+#shopB.shop-game-store .shop-featured-copy{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-width:0;
+  padding:26px clamp(18px,3vw,38px);
+  text-align:center;
+}
+#shopB.shop-game-store .shop-featured-copy h3{
+  max-width:100%;
+  margin:2px 0;
+  color:#FFF;
+  font:700 clamp(25px,3.2vw,36px)/1.04 var(--vault-display);
+  letter-spacing:-.025em;
+  overflow-wrap:anywhere;
+}
+#shopB.shop-game-store .shop-featured-copy p{
+  max-width:42ch;
+  margin:0;
+  color:#CDD6E2;
+  font-size:12px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+#shopB.shop-game-store .shop-drop-tag{
+  padding:5px 9px;
+  border:1px solid #D9B66F;
+  border-radius:2px;
+  background:transparent;
+  color:#F0D49A;
+  font:700 8px/1.3 var(--font-mono);
+  letter-spacing:.12em;
+}
+#shopB.shop-game-store .shop-drop-category{color:#B7C4D4;font:600 8px/1.4 var(--font-mono);letter-spacing:.12em}
+#shopB.shop-game-store .shop-rarity{align-self:center;border-radius:2px;padding:4px 7px;font-size:7px}
+#shopB.shop-game-store .shop-spotlight-price{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:2px 0}
+#shopB.shop-game-store .shop-spotlight-price strong{color:#E9C77E;font:700 20px/1 var(--font-mono)}
+#shopB.shop-game-store .shop-spotlight-price span{color:#B7C4D4;font:600 8px/1.2 var(--font-mono);letter-spacing:.12em}
+#shopB.shop-game-store .shop-feature-cta{
+  min-height:42px;
+  padding:0 22px;
+  border:1px solid #E1C17C;
+  border-radius:3px;
+  background:#E1C17C;
+  color:#17202B;
+  font-size:9px;
+  font-weight:800;
+  box-shadow:none;
+}
+#shopB.shop-game-store .shop-carousel-controls{margin:10px 0 0}
+#shopB.shop-game-store .shop-carousel-arrow,
+#shopB.shop-game-store .shop-carousel-dot{
+  border-radius:3px;
+  background:#1A2B40;
+  color:#F4F1E9;
+  border:1px solid #53677F;
+}
+#shopB.shop-game-store .shop-carousel-dot[aria-current=true]{background:#E1C17C;color:#17202B;border-color:#E1C17C}
+#shopB.shop-game-store .shop-jump-nav{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  padding:0 0 12px;
+  border-bottom:1px solid #354B66;
+}
+#shopB.shop-game-store .shop-jump-link{
+  min-height:34px;
+  padding:0 12px;
+  border:1px solid #53677F;
+  border-radius:3px;
+  background:#17263A;
+  color:#E6EBF1;
+  font-size:8px;
+  font-weight:700;
+}
+#shopB.shop-game-store .shop-jump-link:hover{background:#263D59;color:#FFF;border-color:#AABBD0}
+#shopB.shop-game-store .shop-horizontal-rail{
+  display:grid;
+  grid-auto-columns:minmax(220px,250px);
+  grid-auto-flow:column;
+  grid-template-rows:1fr;
+  gap:12px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:2px 2px 14px;
+  scroll-snap-type:x mandatory;
+  scrollbar-color:#657A94 #17263A;
+}
+#shopB.shop-game-store .shop-horizontal-rail>.card{
+  display:flex;
+  min-width:0;
+  min-height:100%;
+  flex:initial;
+  overflow:hidden;
+  border:1px solid #3C526D;
+  border-radius:4px;
+  background:#17263A;
+  scroll-snap-align:start;
+  box-shadow:none;
+}
+#shopB.shop-game-store .shop-horizontal-rail .cv{
+  display:grid;
+  place-items:center;
+  width:100%;
+  min-height:164px;
+  padding:12px;
+  overflow:hidden;
+  background:#0D1724;
+  border:0;
+  border-bottom:1px solid #3C526D;
+}
+#shopB.shop-game-store .shop-horizontal-rail .pv{
+  display:flex;
+  width:100%;
+  min-height:135px;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  background:transparent;
+  border:0;
+}
+#shopB.shop-game-store .shop-horizontal-rail .cb{
+  display:flex;
+  flex:1 1 auto;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  padding:13px;
+  text-align:center;
+}
+#shopB.shop-game-store .shop-horizontal-rail .cat{color:#B7C4D4;font-size:8px;line-height:1.4;letter-spacing:.1em}
+#shopB.shop-game-store .shop-horizontal-rail .card h4{
+  width:100%;
+  color:#FFF;
+  font:700 18px/1.12 var(--vault-display);
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+#shopB.shop-game-store .shop-horizontal-rail .card p{
+  display:-webkit-box;
+  width:100%;
+  min-height:3em;
+  overflow:hidden;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  color:#C9D3E0;
+  font-size:10px;
+  line-height:1.5;
+  text-align:center;
+}
+#shopB.shop-game-store .shop-horizontal-rail .shop-flag{color:#C8D2DF;text-align:center}
+#shopB.shop-game-store .shop-horizontal-rail .shop-rarity{align-self:center}
+#shopB.shop-game-store .shop-horizontal-rail .cf{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  width:100%;
+  margin-top:auto;
+  padding-top:11px;
+  border-top:1px solid #3C526D;
+}
+#shopB.shop-game-store .shop-horizontal-rail .price{color:#E9C77E;font:700 10px/1.3 var(--font-mono)}
+#shopB.shop-game-store .shop-horizontal-rail .btn,
+#shopB.shop-game-store .shop-results-new .pgrid .card .btn{
+  min-height:36px;
+  padding:0 13px;
+  border:1px solid #E1C17C;
+  border-radius:3px;
+  background:#E1C17C;
+  color:#17202B;
+  font-size:8px;
+  font-weight:800;
+}
+#shopB.shop-game-store .shop-bundle-rail{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#shopB.shop-game-store .shop-bundle-card{
+  min-width:0;
+  overflow:hidden;
+  border:1px solid #3C526D;
+  border-radius:4px;
+  background:#17263A;
+  box-shadow:none;
+  text-align:center;
+}
+#shopB.shop-game-store .shop-bundle-card-art{
+  min-height:132px;
+  padding:12px;
+  background:#0D1724;
+  border-bottom:1px solid #3C526D;
+}
+#shopB.shop-game-store .shop-bundle-card-copy{
+  align-items:center;
+  padding:14px;
+  text-align:center;
+}
+#shopB.shop-game-store .shop-bundle-card-copy h5{color:#FFF;font:700 16px/1.15 var(--vault-display);overflow-wrap:anywhere}
+#shopB.shop-game-store .shop-bundle-card-copy p{color:#C9D3E0;font-size:10px;line-height:1.5}
+#shopB.shop-game-store .shop-bundle-card-copy strong{color:#E9C77E}
+#shopB.shop-game-store .shop-section-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:30px 0 10px}
+#shopB.shop-game-store .shop-category-tabs{display:flex;flex-wrap:wrap;gap:6px;overflow:visible}
+#shopB.shop-game-store .shop-category-tabs button{
+  min-height:36px;
+  padding:0 11px;
+  border:1px solid #53677F;
+  border-radius:3px;
+  background:#17263A;
+  color:#E4EAF1;
+  font-size:8px;
+  letter-spacing:.06em;
+}
+#shopB.shop-game-store .shop-category-tabs button[aria-selected=true]{background:#E1C17C;color:#17202B;border-color:#E1C17C}
+#shopB.shop-game-store .shop-toolbar{
+  display:grid;
+  grid-template-columns:minmax(180px,1fr) auto minmax(150px,190px);
+  align-items:center;
+  gap:10px;
+  margin:14px 0;
+}
+#shopB.shop-game-store .shop-results-new .pgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+#shopB.shop-game-store .shop-results-new .pgrid .card{
+  min-width:0;
+  overflow:hidden;
+  border:1px solid #3C526D;
+  border-radius:4px;
+  background:#17263A;
+}
+#shopB.shop-game-store .shop-results-new .pgrid .card .cv{
+  display:grid;
+  place-items:center;
+  min-height:164px;
+  padding:12px;
+  background:#0D1724;
+  border-bottom:1px solid #3C526D;
+}
+#shopB.shop-game-store .shop-results-new .pgrid .card .pv{width:100%;min-height:135px;background:transparent;border:0}
+#shopB.shop-game-store .shop-results-new .pgrid .card .cb{align-items:center;text-align:center}
+#shopB.shop-game-store .shop-results-new .pgrid .card h4,
+#shopB.shop-game-store .shop-results-new .pgrid .card p{text-align:center;overflow-wrap:anywhere}
+#shopB.shop-game-store .shop-results-new .pgrid .card .shop-rarity{align-self:center}
+#shopB.shop-game-store .shop-results-new .pgrid .card .cf{justify-content:center;flex-wrap:wrap;gap:9px}
+#shopB.shop-game-store .shop-results-new .pgrid .card .price{color:#E9C77E}
+#shopB.shop-game-store .shop-results-new .pgrid .card .btn{background:#E1C17C;color:#17202B;border-color:#E1C17C}
+#shopB.shop-game-store .shop-footer{border-color:#354B66}
+#shopB.shop-game-store .shop-footer>span{color:#B7C4D4}
+#shopB.shop-game-store .shop-empty{background:#17263A;border:1px solid #3C526D;color:#F4F1E9}
+#dItem[open]{
+  width:min(680px,94vw);
+  max-height:90dvh;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  border:1px solid #53677F;
+  border-radius:7px;
+  background:#101A28;
+}
+#dItem .dlg-h{flex:0 0 auto;background:#152338;border-bottom:1px solid #354B66}
+#dItem .dlg-h h2{color:#F4F1E9}
+#dItem .dlg-b{
+  min-height:0;
+  overflow:auto;
+  padding:clamp(16px,3vw,28px);
+  text-align:center;
+}
+#itemB{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+#itemB>.pv{
+  display:flex;
+  width:100%;
+  min-height:250px;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  padding:18px;
+  border:1px solid #3C526D;
+  border-radius:4px;
+  background:#0D1724;
+}
+#itemB>.pv .vault{max-width:100%}
+#itemB .item-name{max-width:100%;color:#FFF;font:700 clamp(24px,4vw,32px)/1.1 var(--vault-display);overflow-wrap:anywhere}
+#itemB .item-meta{justify-content:center;gap:7px}
+#itemB>p{max-width:54ch;margin:0;color:#C9D3E0;font-size:12px;line-height:1.6;text-transform:none;letter-spacing:0}
+#itemB>.hint{color:#AEBBCC}
+#itemB .kv{width:min(100%,420px);text-align:left;border-color:#3C526D}
+#itemB .actions{justify-content:center;flex-wrap:wrap;width:100%;margin-top:5px}
+#itemB .itmsg{max-width:52ch;color:#DCE4ED;font-size:11px;line-height:1.5;text-align:center}
+@media(max-width:760px){
+  #dShop[open]{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0}
+  #dShop .dlg-h{padding:12px 16px}
+  #shopB.shop-game-store .shop-topline{align-items:stretch;flex-direction:column;gap:14px}
+  #shopB.shop-game-store .shop-wallet{flex:0 0 auto;width:100%;min-height:66px}
+  #shopB.shop-game-store .shop-featured-slide{grid-template-columns:1fr}
+  #shopB.shop-game-store .shop-featured-art{min-height:205px;border-right:0;border-bottom:1px solid #354B66;padding:14px}
+  #shopB.shop-game-store .shop-featured-preview{min-height:165px!important}
+  #shopB.shop-game-store .shop-featured-copy{padding:20px 16px}
+  #shopB.shop-game-store .shop-bundle-rail{grid-template-columns:1fr}
+  #shopB.shop-game-store .shop-bundle-card{display:grid;grid-template-columns:minmax(110px,.75fr) minmax(0,1.25fr);text-align:left}
+  #shopB.shop-game-store .shop-bundle-card-copy{align-items:flex-start;text-align:left}
+  #shopB.shop-game-store .shop-toolbar{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  #shopB.shop-game-store .shop-horizontal-rail{grid-auto-columns:minmax(205px,78vw)}
+  #shopB.shop-game-store .shop-bundle-card{grid-template-columns:1fr}
+  #shopB.shop-game-store .shop-bundle-card-copy{align-items:center;text-align:center}
+  #shopB.shop-game-store .shop-category-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:7px}
+  #shopB.shop-game-store .shop-row-heading{align-items:flex-start}
+  #shopB.shop-game-store .shop-row-count{white-space:nowrap}
+  #dItem[open]{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0}
+}
+@media(prefers-reduced-motion:reduce){
+  #shopB.shop-game-store .shop-featured-slide{animation:none}
+}
