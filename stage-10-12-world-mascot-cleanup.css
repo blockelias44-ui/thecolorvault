@@ -458,3 +458,143 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .vcs-nav-btn{border-left:0!important;border-bottom:3px solid transparent!important}
  .vcs-nav-btn.active{border-bottom-color:#d9ff43!important}
 }
+
+
+/* Stage 10.14 — full contrast audit / accessibility correction.
+   Dark game surfaces use near-white text; muted text remains comfortably readable.
+   Bright lime is reserved for fills and short accents, never paragraph copy. */
+:root{
+  --cv-text:#F7F9FC;
+  --cv-text-soft:#D8E1ED;
+  --cv-text-muted:#B9C7D8;
+  --cv-surface-0:#0B1423;
+  --cv-surface-1:#111F33;
+  --cv-surface-2:#1A2C46;
+  --cv-border-strong:#526984;
+  --cv-lime-ink:#101D38;
+}
+/* Dialogs: cover generated content too, not only the handful of known card classes. */
+.dlg{
+  color:var(--cv-text)!important;
+  background:var(--cv-surface-1)!important;
+}
+.dlg .dlg-h,.dlg .dlg-b{
+  color:var(--cv-text)!important;
+}
+.dlg .dlg-h{background:#0D192B!important;border-color:#40536D!important}
+.dlg .dlg-b{background:#14243A!important}
+.dlg h1,.dlg h2,.dlg h3,.dlg h4,.dlg h5,.dlg h6,
+.dlg strong,.dlg b,.dlg legend,.dlg output{
+  color:#FFFFFF!important;
+}
+.dlg p,.dlg li,.dlg label,.dlg small,.dlg summary,
+.dlg .muted,.dlg .hint,.dlg .sub,.dlg .desc,.dlg .meta,
+.dlg .help,.dlg .note,.dlg .empty,.dlg .secondary{
+  color:var(--cv-text-soft)!important;
+}
+.dlg small,.dlg .muted,.dlg .hint,.dlg .sub,.dlg .meta,
+.dlg .help,.dlg .note,.dlg .secondary{opacity:1!important}
+.dlg a:not(.btn){color:#BBD0FF!important;text-decoration:underline;text-underline-offset:3px}
+.dlg input,.dlg select,.dlg textarea{
+  color:#FFFFFF!important;background:#091525!important;
+  border:1px solid #71839A!important;
+}
+.dlg input::placeholder,.dlg textarea::placeholder{color:#B7C4D5!important;opacity:1!important}
+.dlg option{color:#FFFFFF!important;background:#101D31!important}
+.dlg button:not(.primary):not(.btn.primary){
+  color:#F7F9FC!important;
+}
+.dlg button.primary,.dlg .btn.primary,.dlg [data-primary="true"]{
+  color:#101D38!important;background:#D9FF43!important;border-color:#D9FF43!important;
+}
+.dlg button:disabled,.dlg .btn:disabled{
+  color:#D2D9E3!important;background:#35445A!important;border-color:#526178!important;
+  opacity:1!important;
+}
+/* Shop: cover older and dynamically generated class names inside the live shop. */
+#dShop,#dShop *{text-shadow:none}
+#dShop .shop,#dShop .shop-results,#dShop .shop-grid,
+#dShop .shop-feature,#dShop .shop-section,#dShop .shop-panel{
+  color:var(--cv-text)!important;
+}
+#dShop [class*="title"],#dShop [class*="name"],#dShop [class*="heading"],
+#dShop [class*="price"],#dShop [class*="cost"],#dShop [class*="balance"]{
+  color:#FFFFFF!important;
+}
+#dShop [class*="desc"],#dShop [class*="caption"],#dShop [class*="sub"],
+#dShop [class*="meta"],#dShop [class*="hint"],#dShop [class*="label"]{
+  color:var(--cv-text-soft)!important;
+}
+#dShop .badge,#dShop .tag,#dShop [class*="pill"]{
+  background:#D9FF43!important;color:#101D38!important;
+}
+/* Vault Pass: readable labels and rewards across both live and sample preview. */
+#dPass [class*="title"],#dPass [class*="name"],#dPass [class*="level"],
+#dPass [class*="reward"],#dPass [class*="mission"] strong{
+  color:#FFFFFF!important;
+}
+#dPass [class*="desc"],#dPass [class*="caption"],#dPass [class*="meta"],
+#dPass [class*="hint"],#dPass [class*="mission"] p,
+#dPass [class*="reward"] small{
+  color:var(--cv-text-soft)!important;
+}
+#dPass [class*="badge"],#dPass [class*="tag"],#dPass [class*="pill"]{
+  background:#D9FF43!important;color:#101D38!important;
+}
+/* Creative Studio: dynamic components often use older short class names.
+   Set a legible baseline, then preserve intentional colored controls. */
+.vcs-shell{
+  color:var(--cv-text)!important;background:#0B1423!important;
+}
+.vcs-shell :where(h1,h2,h3,h4,h5,h6,strong,b,legend,summary){
+  color:#FFFFFF!important;
+}
+.vcs-shell :where(p,label,small,li,dt,dd,span,div){
+  text-shadow:none;
+}
+.vcs-shell :where(p,li,label,small,dt,dd){
+  color:var(--cv-text-soft);
+}
+.vcs-shell :where(input,select,textarea){
+  color:#FFFFFF!important;background:#091525!important;
+  border:1px solid #71839A!important;
+}
+.vcs-shell :where(input,textarea)::placeholder{color:#B7C4D5!important;opacity:1}
+.vcs-shell :where(button,a){
+  color:#F7F9FC;
+}
+.vcs-shell :where(button.primary,.btn.primary,[data-primary="true"]){
+  color:#101D38!important;background:#D9FF43!important;border-color:#D9FF43!important;
+}
+.vcs-shell :where(.vcs-muted,.vcs-meta,.vcs-kicker,.vcs-sub-h,.vcs-desc,
+.vcs-card-meta,.vcs-mono-id,.meta,.muted,.hint,.help,.caption){
+  color:#C2CFDF!important;opacity:1!important;
+}
+.vcs-shell :where(.vcs-role,.vcs-sec-h,.vcs-shop-group-title){
+  color:#E4F0FF!important;
+}
+/* Game-wide navigation, status text and secondary labels. */
+.game :where(.muted,.hint,.help,.caption,.subtle,.secondary,.meta,small){
+  color:#C2CDDB;
+  opacity:1;
+}
+.game :where(input,select,textarea){
+  color:#FFFFFF;
+}
+.game :where(input::placeholder,textarea::placeholder){
+  color:#B7C4D5;opacity:1;
+}
+.game button:focus-visible,.dlg button:focus-visible,
+.vcs-shell button:focus-visible,.vcs-shell a:focus-visible{
+  outline:3px solid #FFFFFF!important;outline-offset:3px!important;
+}
+/* Ensure text on lime surfaces is dark, not white. */
+.game :where(.vault-enter,.hub-tile-copy b,.vault-mascot-tag),
+.dlg :where(.badge,.tag,.shop-feature-kicker),
+.vcs-shell :where(.badge,.tag){
+  color:#101D38!important;
+}
+@media(forced-colors:active){
+  .dlg,.vcs-shell{forced-color-adjust:auto}
+  .dlg button,.vcs-shell button{border:1px solid ButtonText}
+}
