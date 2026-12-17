@@ -3106,11 +3106,65 @@ const VaultCloud = (function () {
   const signInFromShop = () => { dlgs.dItem.close(); dlgs.dShop.close(); if (dlgs.dProf.open) dlgs.dProf.close(); if (!cloudOn()) acct('config'); else acct('signin'); };
 
   /* ---- shop page ---- */
+
+  function rarityOf(it) {
+    const raw = String(it && (it.rarity || (it.preview_configuration && it.preview_configuration.rarity)) || '').toLowerCase();
+    if (['common','rare','epic','legendary','mythic'].includes(raw)) return raw;
+    const p = Number(it && it.price || 0);
+    return p >= 100 ? 'legendary' : p >= 80 ? 'epic' : p >= 55 ? 'rare' : 'common';
+  }
+  function shopWeekStart() {
+    const now = new Date(), day = (now.getUTCDay()+6)%7;
+    const monday = new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()-day));
+    return monday;
+  }
+  function weeklyShopItems(list, count) {
+    const pool = list.filter(i=>!isOwned(i)).slice().sort((x,y)=>x.sort_order-y.sort_order);
+    if (!pool.length) return [];
+    const monday=shopWeekStart(), seed=Math.floor(monday.getTime()/604800000);
+    const start=((seed%pool.length)+pool.length)%pool.length;
+    return Array.from({length:Math.min(count,pool.length)},(_,n)=>pool[(start+n*3)%pool.length]);
+  }
+  function shopItemRow(title, kicker, items, id) {
+    if (!items.length) return null;
+    const section=el('section','shop-row-section'); section.id=id;
+    const head=el('div','shop-row-heading');
+    const copy=el('div'); copy.appendChild(el('span','shop-overline',kicker)); copy.appendChild(el('h4',null,title));
+    head.appendChild(copy); head.appendChild(el('span','shop-row-count',items.length+' ITEMS')); section.appendChild(head);
+    const rail=el('div','shop-horizontal-rail');
+    items.forEach(it=>rail.appendChild(cardEl(it)));
+    section.appendChild(rail); return section;
+  }
+  function openBundlePreview(bundle) {
+    const layer=el('div','shop-bundle-layer'), panel=el('section','shop-bundle-panel');
+    layer.setAttribute('role','presentation'); panel.setAttribute('role','dialog'); panel.setAttribute('aria-modal','true'); panel.setAttribute('aria-label',bundle.name);
+    const head=el('div','shop-bundle-head');
+    const title=el('div'); title.appendChild(el('span','shop-overline','CURATED COLLECTION')); title.appendChild(el('h3',null,bundle.name)); title.appendChild(el('p',null,bundle.description));
+    head.appendChild(title);
+    const close=btn('✕','shop-bundle-close',()=>layer.remove()); close.setAttribute('aria-label','Close bundle preview'); head.appendChild(close); panel.appendChild(head);
+    const list=el('div','shop-bundle-items'); let total=0;
+    bundle.items.forEach(it=>{
+      total+=Number(it.price)||0;
+      const row=el('article','shop-bundle-item');
+      const art=el('div','shop-bundle-art'); art.appendChild(preview(it,true)); row.appendChild(art);
+      const info=el('div','shop-bundle-info'); info.appendChild(el('span','shop-rarity '+rarityOf(it),rarityOf(it).toUpperCase())); info.appendChild(el('strong',null,it.name)); info.appendChild(el('small',null,Number(it.price).toLocaleString()+' VAULT CREDITS')); row.appendChild(info);
+      row.appendChild(btn('VIEW ITEM','sm',()=>{layer.remove();openItem(it.id)})); list.appendChild(row);
+    });
+    panel.appendChild(list);
+    const foot=el('div','shop-bundle-foot');
+    foot.appendChild(kv('Items in collection',String(bundle.items.length)));
+    foot.appendChild(kv('Combined individual price',total.toLocaleString()+' credits'));
+    foot.appendChild(el('p','hint','Bundle checkout and bundle savings will be enabled after the secure server-side bundle purchase flow is added. Each item can be previewed and purchased separately for now.'));
+    panel.appendChild(foot); layer.appendChild(panel);
+    layer.addEventListener('click',e=>{if(e.target===layer)layer.remove()});
+    document.addEventListener('keydown',function onEsc(e){if(e.key==='Escape'&&layer.isConnected){layer.remove();document.removeEventListener('keydown',onEsc)}});
+    document.body.appendChild(layer);
+  }
   function cardEl(it) {
-    const c = el('article', 'card'), own = isOwned(it), eq = isEquipped(it), requirements = unlockLines(it);
+    const c = el('article', 'card'), own = isOwned(it), eq = isEquipped(it), requirements = unlockLines(it); c.dataset.rarity = rarityOf(it);
     c.dataset.owned = String(own); c.dataset.equipped = String(eq);
     const pv = el('button', 'cv'); pv.type = 'button'; pv.setAttribute('aria-label', 'Open ' + it.name + ' preview'); pv.appendChild(preview(it, false)); pv.addEventListener('click', () => openItem(it.id)); c.appendChild(pv);
-    const b = el('div', 'cb'); b.appendChild(el('span', 'cat', catOf(it) + ' · ' + SLOT_NAME[it.slot]));
+    const b = el('div', 'cb'); b.appendChild(el('span', 'cat', catOf(it) + ' · ' + SLOT_NAME[it.slot])); b.appendChild(el('span','shop-rarity '+rarityOf(it),rarityOf(it).toUpperCase()));
     b.appendChild(el('span', 'shop-flag' + (eq ? ' equipped' : own ? ' owned' : requirements.length ? ' requirement' : ''), eq ? 'Equipped' : own ? 'In your collection' : requirements.length ? 'Unlock requirement' : 'Available'));
     b.appendChild(el('h4', null, it.name)); b.appendChild(el('p', null, it.description));
     if (requirements.length) { const req = el('ul', 'unlock-list'); requirements.forEach(x => req.appendChild(el('li', null, x))); b.appendChild(req); }
@@ -3137,136 +3191,131 @@ const VaultCloud = (function () {
     const g = el('div', 'pgrid'); list.forEach(i => g.appendChild(cardEl(i))); host.appendChild(g);
   }
   function paintShop() {
-    const d = dlgs.dShop, b = $('#shopB'), keep = b.parentNode.scrollTop, u = sUser();
-    b.textContent = '';
-    b.classList.add('shop-redesign');
-
-    const top = el('div', 'shop-topline');
-    const identity = el('div', 'shop-identity');
-    identity.appendChild(el('span', 'shop-overline', 'THE COLOR VAULT  /  EXCHANGE'));
-    identity.appendChild(el('h3', null, 'THE SHOP'));
-    identity.appendChild(el('p', null, 'Make your vault unmistakably yours.'));
+    const d=dlgs.dShop,b=$('#shopB'),keep=b.parentNode.scrollTop,u=sUser();
+    b.textContent=''; b.classList.add('shop-redesign','shop-game-store');
+    const available=shop.items.filter(shopAvailable);
+    const featuredPool=available.filter(i=>!isOwned(i));
+    const featured=featuredPool.filter(i=>i.preview_configuration&&i.preview_configuration.featured).concat(featuredPool.filter(i=>!(i.preview_configuration&&i.preview_configuration.featured)));
+    const featuredItems=featured.slice(0,Math.min(5,featured.length));
+    const top=el('div','shop-topline');
+    const identity=el('div','shop-identity');
+    identity.appendChild(el('span','shop-overline','THE COLOR VAULT  /  EXCHANGE'));
+    identity.appendChild(el('h3',null,'THE SHOP'));
+    identity.appendChild(el('p',null,'Find your next look. Collect the pieces that make your vault yours.'));
     top.appendChild(identity);
-    const wallet = el('div', 'shop-wallet');
-    wallet.appendChild(el('span', null, 'YOUR VAULT CREDITS'));
-    const amount = el('strong', null, u && shop.balance != null ? Number(shop.balance).toLocaleString() : '—');
-    wallet.appendChild(amount);
-    wallet.appendChild(el('small', null, u ? 'READY TO SPEND' : 'SIGN IN TO SAVE CREDITS'));
-    top.appendChild(wallet);
-    b.appendChild(top);
-
-    if (!u) {
-      const guest = el('div', 'shop-guest');
-      const guestCopy = el('div');
-      guestCopy.appendChild(el('strong', null, 'Build your collection.'));
-      guestCopy.appendChild(el('p', null, 'Sign in to earn Vault Credits, collect cosmetics and keep your items across devices.'));
-      guest.appendChild(guestCopy);
-      guest.appendChild(btn('SIGN IN', 'primary sm', signInFromShop));
-      b.appendChild(guest);
+    const wallet=el('div','shop-wallet');wallet.appendChild(el('span',null,'YOUR VAULT CREDITS'));
+    wallet.appendChild(el('strong',null,u&&shop.balance!=null?Number(shop.balance).toLocaleString():'—'));
+    wallet.appendChild(el('small',null,u?'READY TO SPEND':'SIGN IN TO SAVE CREDITS'));top.appendChild(wallet);b.appendChild(top);
+    if(!u){const guest=el('div','shop-guest'),copy=el('div');copy.appendChild(el('strong',null,'Build your collection.'));
+      copy.appendChild(el('p',null,'Sign in to earn Vault Credits, collect cosmetics and keep your items across devices.'));
+      guest.appendChild(copy);guest.appendChild(btn('SIGN IN','primary sm',signInFromShop));b.appendChild(guest);}
+    if(u&&!shop.loaded){b.appendChild(el('div','shop-empty','Loading your collection…'));return;}
+    if(u&&shop.error){const n=el('div','shop-guest'),p=el('p','ferr',shop.error);p.setAttribute('role','alert');n.appendChild(p);
+      n.appendChild(btn('TRY AGAIN','sm',()=>{shop.loaded=false;paintShop();shopLoad(true).then(paintAll)}));b.appendChild(n);}
+    if(featuredItems.length){
+      const section=el('section','shop-featured-stage'),heading=el('div','shop-row-heading');
+      const hcopy=el('div');hcopy.appendChild(el('span','shop-overline','HAND-PICKED FOR YOUR VAULT'));hcopy.appendChild(el('h4',null,'FEATURED DROPS'));
+      heading.appendChild(hcopy);heading.appendChild(el('span','shop-row-count','ROTATING COLLECTION'));section.appendChild(heading);
+      let index=Math.min(Number(shop.featuredIndex)||0,featuredItems.length-1);
+      const renderSlide=()=>{
+        const oldSlide=section.querySelector('.shop-featured-slide');if(oldSlide)oldSlide.remove();
+        const it=featuredItems[index],slide=el('div','shop-featured-slide'),art=el('div','shop-featured-art');
+        const artPreview=preview(it,true);artPreview.classList.add('shop-featured-preview');art.appendChild(artPreview);slide.appendChild(art);
+        const copy=el('div','shop-featured-copy');
+        const isLimited=!!(it.available_until&&Date.parse(it.available_until)>=Date.now());
+        copy.appendChild(el('span','shop-drop-tag',isLimited?'LIMITED DROP':'FEATURED ITEM'));
+        copy.appendChild(el('span','shop-drop-category',catOf(it).toUpperCase()+'  /  '+SLOT_NAME[it.slot].toUpperCase()));
+        copy.appendChild(el('span','shop-rarity '+rarityOf(it),rarityOf(it).toUpperCase()));
+        copy.appendChild(el('h3',null,it.name));copy.appendChild(el('p',null,it.description));
+        const price=el('div','shop-spotlight-price');price.appendChild(el('strong',null,Number(it.price).toLocaleString()));price.appendChild(el('span',null,'VAULT CREDITS'));copy.appendChild(price);
+        if(isLimited)copy.appendChild(el('small','shop-drop-until','AVAILABLE UNTIL '+new Date(it.available_until).toLocaleDateString(undefined,{day:'numeric',month:'short'}).toUpperCase()));
+        copy.appendChild(btn('VIEW ITEM  →','primary shop-feature-cta',()=>openItem(it.id)));
+        slide.appendChild(copy);section.insertBefore(slide,controls);
+        dots.querySelectorAll('button').forEach((x,n)=>x.setAttribute('aria-current',String(n===index)));
+      };
+      const controls=el('div','shop-carousel-controls'),arrows=el('div','shop-carousel-arrows');
+      const prev=btn('←','shop-carousel-arrow',()=>{index=(index-1+featuredItems.length)%featuredItems.length;shop.featuredIndex=index;renderSlide()});
+      const next=btn('→','shop-carousel-arrow',()=>{index=(index+1)%featuredItems.length;shop.featuredIndex=index;renderSlide()});
+      arrows.appendChild(prev);arrows.appendChild(next);controls.appendChild(arrows);
+      const dots=el('div','shop-carousel-dots');featuredItems.forEach((it,n)=>{const dot=btn(String(n+1),'shop-carousel-dot',()=>{index=n;shop.featuredIndex=index;renderSlide()});dot.setAttribute('aria-label','Show featured item '+(n+1));dots.appendChild(dot)});
+      controls.appendChild(dots);section.appendChild(controls);b.appendChild(section);renderSlide();
     }
-    if (u && !shop.loaded) { b.appendChild(el('div', 'shop-empty', 'Loading your collection…')); return; }
-    if (u && shop.error) {
-      const n = el('div', 'shop-guest'); const p = el('p', 'ferr', shop.error);
-      p.setAttribute('role', 'alert'); n.appendChild(p);
-      n.appendChild(btn('TRY AGAIN', 'sm', () => { shop.loaded = false; paintShop(); shopLoad(true).then(paintAll); }));
-      b.appendChild(n);
-    }
-
-    const available = shop.items.filter(shopAvailable);
-    const featured = available.filter(i => !isOwned(i) && i.preview_configuration && i.preview_configuration.featured)[0]
-      || available.filter(i => !isOwned(i)).sort((x, y) => Number(x.price)-Number(y.price))[0];
-    if (featured) {
-      const f = el('section', 'shop-spotlight');
-      const art = el('div', 'shop-spotlight-art');
-      const showcase = preview(featured, true); showcase.classList.add('shop-spotlight-preview');
-      art.appendChild(showcase); f.appendChild(art);
-      const copy = el('div', 'shop-spotlight-copy');
-      const offerEnd = featured.available_until ? Date.parse(featured.available_until) : NaN;
-      const limited = Number.isFinite(offerEnd) && offerEnd >= Date.now();
-      copy.appendChild(el('span', 'shop-drop-tag', limited ? 'LIMITED-TIME DROP' : 'FEATURED ITEM'));
-      copy.appendChild(el('span', 'shop-drop-category', catOf(featured).toUpperCase() + '  /  ' + SLOT_NAME[featured.slot].toUpperCase()));
-      copy.appendChild(el('h4', null, featured.name));
-      copy.appendChild(el('p', null, featured.description));
-      const price = el('div', 'shop-spotlight-price');
-      price.appendChild(el('strong', null, Number(featured.price).toLocaleString()));
-      price.appendChild(el('span', null, 'VAULT CREDITS'));
-      copy.appendChild(price);
-      if (limited) copy.appendChild(el('small', 'shop-drop-until', 'AVAILABLE UNTIL ' + new Date(offerEnd).toLocaleDateString(undefined, {day:'numeric',month:'short'}).toUpperCase()));
-      copy.appendChild(btn('VIEW THE DROP  →', 'primary shop-feature-cta', () => openItem(featured.id)));
-      f.appendChild(copy); b.appendChild(f);
-    }
-
-    const sectionHead = el('div', 'shop-section-heading');
-    sectionHead.appendChild(el('div', null));
-    sectionHead.firstChild.appendChild(el('span', 'shop-overline', 'FIND YOUR LOOK'));
-    sectionHead.firstChild.appendChild(el('h4', null, 'THE COLLECTION'));
-    sectionHead.appendChild(el('span', 'shop-item-total', available.length + ' ITEMS'));
-    b.appendChild(sectionHead);
-
-    const tabs = el('div', 'tabs shop-tabs shop-category-tabs');
-    tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Shop categories');
-    CATS.forEach(c => {
-      const count = available.filter(i => i.category === c[0]).length;
-      const x = el('button', null, c[1] + '  ' + count);
-      x.type = 'button'; x.setAttribute('role', 'tab');
-      x.setAttribute('aria-selected', String(shop.tab === c[0]));
-      x.addEventListener('click', () => { shop.tab = c[0]; paintShop(); });
-      tabs.appendChild(x);
-    });
-    b.appendChild(tabs);
-
-    const controls = el('div', 'shop-toolbar');
-    const searchWrap = el('label', 'shop-search shop-search-new');
-    searchWrap.appendChild(el('span', 'sr', 'Search shop items'));
-    const search = el('input'); search.type = 'search'; search.placeholder = 'Search the collection…';
-    search.value = shop.search; search.setAttribute('aria-label', 'Search shop items');
-    search.addEventListener('input', () => { shop.search = search.value; paintShopResults(results); });
-    searchWrap.appendChild(search); controls.appendChild(searchWrap);
-    const filters = el('div', 'chips shop-filters shop-filters-new');
-    filters.setAttribute('role', 'group'); filters.setAttribute('aria-label', 'Filter shop items');
-    [['all','ALL'],['unowned','TO COLLECT'],['owned','OWNED']].forEach(o => {
-      const x = el('button', null, o[1]); x.type = 'button';
-      x.setAttribute('aria-pressed', String(shop.filter === o[0]));
-      x.addEventListener('click', () => { shop.filter = o[0]; paintShop(); });
-      filters.appendChild(x);
-    });
-    controls.appendChild(filters);
-    const sort = el('select'); sort.setAttribute('aria-label', 'Sort shop items');
-    [['recommended','FEATURED'],['price-low','PRICE: LOW TO HIGH'],['price-high','PRICE: HIGH TO LOW'],['name','NAME: A TO Z']].forEach(o => {
-      const opt = el('option'); opt.value = o[0]; opt.textContent = o[1]; sort.appendChild(opt);
-    });
-    sort.value = shop.sort; sort.addEventListener('change', () => { shop.sort = sort.value; paintShopResults(results); });
-    controls.appendChild(sort); b.appendChild(controls);
-
-    const results = el('section', 'shop-results shop-results-new');
-    results.setAttribute('aria-label', 'Shop items'); b.appendChild(results);
-    paintShopResults(results);
-
-    const utilities = el('div', 'shop-utilities');
-    const how = el('details', 'terms shop-utility');
-    how.appendChild(el('summary', null, 'HOW TO EARN VAULT CREDITS'));
-    const earn = el('div', 'shop-utility-content');
-    EARN.forEach(r => earn.appendChild(kv(r[0], r[1] + ' credits')));
-    earn.appendChild(el('p', 'hint', 'Credits are granted by the server when a daily vault is completed. Archive and practice replays do not earn credits.'));
-    how.appendChild(earn); utilities.appendChild(how);
-    if (u) {
-      const history = el('details', 'terms shop-utility txl');
-      history.appendChild(el('summary', null, 'CREDIT HISTORY'));
-      if (!shop.tx.length) history.appendChild(el('p', null, 'No credits earned yet. Complete today’s vault to start.'));
-      shop.tx.forEach(x => {
-        const row = el('div', 'rec');
-        const name = x.transaction_type === 'purchase' ? 'Purchased ' + ((itemOf(String(x.reason).slice(9)) || {}).name || 'item') : (REASON[x.reason] || 'Credits');
-        row.appendChild(el('span', null, fmtDate(String(x.created_at).slice(0, 10)).replace(' UTC', '') + ' · ' + name));
-        row.appendChild(el('b', null, (x.amount > 0 ? '+' : '') + x.amount)); history.appendChild(row);
+    const weekly=weeklyShopItems(available,4);
+    if(weekly.length){const section=shopItemRow('WEEKLY OFFERS','A FRESH ROTATION EVERY MONDAY',weekly,'shop-weekly');
+      if(section){const note=el('p','shop-rotation-note','ROTATES WEEKLY  ·  NEXT ROTATION '+new Date(shopWeekStart().getTime()+604800000).toLocaleDateString(undefined,{day:'numeric',month:'short',timeZone:'UTC'}).toUpperCase());section.appendChild(note);b.appendChild(section);}}
+    const limited=available.filter(i=>i.available_until&&Date.parse(i.available_until)>Date.now()).sort((x,y)=>Date.parse(x.available_until)-Date.parse(y.available_until));
+    const limitedSection=shopItemRow('LIMITED DROPS','AVAILABLE FOR A LIMITED TIME',limited,'shop-limited');
+    if(limitedSection)b.appendChild(limitedSection);
+    const bundles=[
+      {id:'themes',name:'THE WORLD COLLECTION',description:'Build a complete atmosphere with a coordinated set of vault themes.',items:available.filter(i=>i.category==='theme'&&!isOwned(i)).slice(0,3)},
+      {id:'boards',name:'THE ARCHITECT SET',description:'Give your vault board a complete visual identity.',items:available.filter(i=>i.category==='board'&&!isOwned(i)).slice(0,3)},
+      {id:'profile',name:'THE PROFILE UPGRADE',description:'Bring your player identity together with profile cosmetics.',items:available.filter(i=>i.category==='profile'&&!isOwned(i)).slice(0,3)}
+    ].filter(x=>x.items.length>=2);
+    if(bundles.length){
+      const section=el('section','shop-row-section');section.id='shop-bundles';
+      const head=el('div','shop-row-heading'),copy=el('div');copy.appendChild(el('span','shop-overline','CURATED COSMETIC SETS'));copy.appendChild(el('h4',null,'BUNDLES'));
+      head.appendChild(copy);head.appendChild(el('span','shop-row-count',bundles.length+' COLLECTIONS'));section.appendChild(head);
+      const rail=el('div','shop-bundle-rail');
+      bundles.forEach(bundle=>{
+        const card=el('article','shop-bundle-card'),art=el('div','shop-bundle-card-art');
+        bundle.items.slice(0,3).forEach(it=>{const mini=el('div','shop-bundle-mini');mini.appendChild(preview(it,false));art.appendChild(mini)});
+        card.appendChild(art);const info=el('div','shop-bundle-card-copy');info.appendChild(el('span','shop-overline',bundle.items.length+' ITEMS'));
+        info.appendChild(el('h5',null,bundle.name));info.appendChild(el('p',null,bundle.description));
+        const total=bundle.items.reduce((sum,it)=>sum+(Number(it.price)||0),0);
+        info.appendChild(el('strong',null,total.toLocaleString()+' CREDITS TOTAL'));
+        info.appendChild(btn('EXPLORE BUNDLE  →','primary sm',()=>openBundlePreview(bundle)));card.appendChild(info);rail.appendChild(card);
       });
-      history.appendChild(el('div', 'shop-utility-content')); utilities.appendChild(history);
+      section.appendChild(rail);b.appendChild(section);
     }
+    const allHead=el('div','shop-section-heading'),allCopy=el('div');allCopy.appendChild(el('span','shop-overline','BROWSE EVERYTHING'));
+    allCopy.appendChild(el('h4',null,'THE COLLECTION'));allHead.appendChild(allCopy);
+    allHead.appendChild(el('span','shop-item-total',available.length+' ITEMS'));b.appendChild(allHead);
+    const tabs=el('div','tabs shop-tabs shop-category-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Shop categories');
+    [['all','ALL ITEMS']].concat(CATS).forEach(c=>{
+      const count=c[0]==='all'?available.length:available.filter(i=>i.category===c[0]).length;
+      const x=el('button',null,c[1]+'  '+count);x.type='button';x.setAttribute('role','tab');x.setAttribute('aria-selected',String(shop.tab===c[0]));
+      x.addEventListener('click',()=>{shop.tab=c[0];paintShop()});tabs.appendChild(x);
+    });b.appendChild(tabs);
+    const controls=el('div','shop-toolbar'),searchWrap=el('label','shop-search shop-search-new');
+    searchWrap.appendChild(el('span','sr','Search shop items'));const search=el('input');search.type='search';search.placeholder='Search the collection…';search.value=shop.search;
+    search.setAttribute('aria-label','Search shop items');search.addEventListener('input',()=>{shop.search=search.value;paintShopResults(results)});
+    searchWrap.appendChild(search);controls.appendChild(searchWrap);
+    const filters=el('div','chips shop-filters shop-filters-new');filters.setAttribute('role','group');filters.setAttribute('aria-label','Filter shop items');
+    [['all','ALL'],['unowned','TO COLLECT'],['owned','OWNED']].forEach(o=>{const x=el('button',null,o[1]);x.type='button';x.setAttribute('aria-pressed',String(shop.filter===o[0]));
+      x.addEventListener('click',()=>{shop.filter=o[0];paintShop()});filters.appendChild(x)});controls.appendChild(filters);
+    const sort=el('select');sort.setAttribute('aria-label','Sort shop items');
+    [['recommended','FEATURED'],['price-low','PRICE: LOW TO HIGH'],['price-high','PRICE: HIGH TO LOW'],['name','NAME: A TO Z']].forEach(o=>{const opt=el('option');opt.value=o[0];opt.textContent=o[1];sort.appendChild(opt)});
+    sort.value=shop.sort;sort.addEventListener('change',()=>{shop.sort=sort.value;paintShopResults(results)});controls.appendChild(sort);b.appendChild(controls);
+    const results=el('section','shop-results shop-results-new');results.setAttribute('aria-label','Shop items');b.appendChild(results);
+    const paintCollection=()=>{
+      results.textContent='';let list=available.filter(i=>shop.tab==='all'||i.category===shop.tab);
+      const q=shop.search.trim().toLowerCase();if(q)list=list.filter(i=>[i.name,i.description,catOf(i),SLOT_NAME[i.slot]].join(' ').toLowerCase().includes(q));
+      if(shop.filter==='owned')list=list.filter(isOwned);else if(shop.filter==='unowned')list=list.filter(i=>!isOwned(i));
+      if(shop.sort==='price-low')list.sort((x,y)=>Number(x.price)-Number(y.price)||x.sort_order-y.sort_order);
+      else if(shop.sort==='price-high')list.sort((x,y)=>Number(y.price)-Number(x.price)||x.sort_order-y.sort_order);
+      else if(shop.sort==='name')list.sort((x,y)=>x.name.localeCompare(y.name));else list.sort((x,y)=>x.sort_order-y.sort_order);
+      const summary=el('div','shop-results-head');summary.appendChild(el('span','hint',list.length+(list.length===1?' ITEM':' ITEMS')));
+      if(shop.search||shop.filter!=='all')summary.appendChild(btn('CLEAR FILTERS','sm',()=>{shop.search='';shop.filter='all';paintShop()}));
+      results.appendChild(summary);
+      if(!list.length){results.appendChild(el('div','shop-empty','No items match these filters.'));return;}
+      const grid=el('div','pgrid');list.forEach(it=>grid.appendChild(cardEl(it)));results.appendChild(grid);
+    };
+    const paintShopResultsOriginal=paintShopResults;
+    paintShopResults=paintCollection;
+    paintCollection();
+    const utilities=el('div','shop-utilities'),how=el('details','terms shop-utility');how.appendChild(el('summary',null,'HOW TO EARN VAULT CREDITS'));
+    const earn=el('div','shop-utility-content');EARN.forEach(r=>earn.appendChild(kv(r[0],r[1]+' credits')));
+    earn.appendChild(el('p','hint','Credits are granted by the server when a daily vault is completed. Archive and practice replays do not earn credits.'));
+    how.appendChild(earn);utilities.appendChild(how);
+    if(u){const history=el('details','terms shop-utility txl');history.appendChild(el('summary',null,'CREDIT HISTORY'));
+      if(!shop.tx.length)history.appendChild(el('p',null,'No credits earned yet. Complete today’s vault to start.'));
+      shop.tx.forEach(x=>{const row=el('div','rec');const name=x.transaction_type==='purchase'?'Purchased '+((itemOf(String(x.reason).slice(9))||{}).name||'item'):(REASON[x.reason]||'Credits');
+        row.appendChild(el('span',null,fmtDate(String(x.created_at).slice(0,10)).replace(' UTC','')+' · '+name));row.appendChild(el('b',null,(x.amount>0?'+':'')+x.amount));history.appendChild(row)});
+      utilities.appendChild(history);}
     b.appendChild(utilities);
-    const footer = el('div', 'shop-footer');
-    footer.appendChild(el('span', null, 'COSMETICS ONLY  ·  YOUR PUZZLE. YOUR STYLE.'));
-    footer.appendChild(btn(u ? 'MY COLLECTION  →' : 'SIGN IN TO SAVE YOUR COLLECTION  →', 'sm', () => { dlgs.dShop.close(); if (u) prof(); else acct('signin'); }));
-    b.appendChild(footer);
-    b.parentNode.scrollTop = keep;
+    const footer=el('div','shop-footer');footer.appendChild(el('span',null,'COSMETICS ONLY  ·  YOUR PUZZLE. YOUR STYLE.'));
+    footer.appendChild(btn(u?'MY COLLECTION  →':'SIGN IN TO SAVE YOUR COLLECTION  →','sm',()=>{dlgs.dShop.close();if(u)prof();else acct('signin')}));
+    b.appendChild(footer);b.parentNode.scrollTop=keep;
   }
   function openShop() { paintShop(); if (!dlgs.dShop.open) openModal(dlgs.dShop); shopLoad(!!sUser()).then(paintAll); }
   $('#navShop').addEventListener('click', openShop);
@@ -3275,7 +3324,7 @@ const VaultCloud = (function () {
   function openItem(id) { shop.cur = id; shop.msg = ''; shop.warn = false; paintItem(); if (!dlgs.dItem.open) openModal(dlgs.dItem); if (sUser() && !shop.buying) shopLoad(true).then(paintAll); }
   function paintItem() {
     const it = itemOf(shop.cur), b = $('#itemB'); if (!it) return; b.textContent = ''; $('#tdItem').textContent = 'Item preview'; b.appendChild(preview(it, true));
-    b.appendChild(el('h3', 'item-name', it.name)); const m = el('div', 'item-meta'); [catOf(it), SLOT_NAME[it.slot]].forEach(t => m.appendChild(el('span', null, t))); b.appendChild(m);
+    b.appendChild(el('h3', 'item-name', it.name)); const m = el('div', 'item-meta'); [catOf(it), SLOT_NAME[it.slot], rarityOf(it).toUpperCase()].forEach(t => m.appendChild(el('span', null, t))); b.appendChild(m);
     b.appendChild(el('p', null, it.description)); b.appendChild(el('p', 'hint', 'The preview applies this item to the game or profile you have now. Nothing changes until you equip it.'));
     const reqs = unlockLines(it); if (reqs.length) { const box = el('div', 'item-requirements'); box.appendChild(el('span', 'label', 'UNLOCK REQUIREMENTS')); const ul = el('ul', 'unlock-list'); reqs.forEach(x => ul.appendChild(el('li', null, x))); box.appendChild(ul); b.appendChild(box); }
     if (!shopAvailable(it) && !isOwned(it)) b.appendChild(el('p', 'itmsg warn', 'This item is not currently available.'));
