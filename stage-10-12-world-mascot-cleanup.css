@@ -1,0 +1,127 @@
+
+/* Stage 10.12 — world character, readable layout and collectible moments */
+:root{--cv-ink:#101d38;--cv-blue:#2856e8;--cv-lime:#d9ff43;--cv-coral:#ff765c;--cv-paper:#f3efdf}
+.vault-hero{position:relative;isolation:isolate}
+.vault-hero-copy{max-width:min(58%,760px)!important}
+.vault-hero h1{max-width:720px!important;text-wrap:balance;overflow-wrap:anywhere}
+.vault-hero .tagline,.vault-hero .rules{max-width:54ch;line-height:1.55}
+.vault-hero .vault-enter{position:relative;z-index:5}
+.vault-scene{pointer-events:none}
+.vault-mascot{
+ position:absolute;z-index:4;right:4%;bottom:4%;width:clamp(112px,17vw,205px);
+ display:grid;justify-items:center;gap:4px;pointer-events:none;
+ filter:drop-shadow(5px 6px 0 rgba(16,29,56,.85));animation:cvMascotFloat 4.2s ease-in-out infinite
+}
+.vault-mascot svg{width:100%;height:auto;overflow:visible}
+.vault-mascot-tag{
+ background:var(--cv-lime);border:2px solid var(--cv-ink);border-radius:5px;padding:5px 9px;
+ color:var(--cv-ink);font:1000 9px/1 ui-monospace,monospace;letter-spacing:.1em;
+}
+@keyframes cvMascotFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+.vault-world-stamp{
+ position:absolute;z-index:2;left:clamp(16px,3vw,34px);bottom:18px;
+ display:flex;align-items:center;gap:8px;color:#fffaf0;font:900 9px/1.2 ui-monospace,monospace;letter-spacing:.1em;
+}
+.vault-world-stamp i{display:block;width:8px;height:8px;background:var(--cv-lime);border:2px solid var(--cv-ink);border-radius:50%}
+.game[data-scene="home"] .vault-hero-copy{max-width:56%!important}
+.game[data-scene="home"] .vault-hero h1{max-width:700px!important}
+.game[data-scene="home"] .vault-scene{width:min(54%,720px);right:0}
+.game[data-scene="home"] .vault-mascot{right:5%;bottom:3%;width:clamp(116px,15vw,190px)}
+/* Clean legibility: constrain line lengths, prevent flex/grid children from forcing overflow. */
+.game,.game *{min-width:0}
+.dlg-b,.dlg,.shop,.pass-section,.shop-results{min-width:0;max-width:100%}
+.dlg p,.dlg li,.pass-mission p,.feat p,.cb p{overflow-wrap:anywhere;line-height:1.5}
+.shop-head{align-items:flex-start;gap:16px}
+.shop-head>div:first-child{max-width:68ch}
+.shop-head p{max-width:58ch;line-height:1.55}
+.bal{flex:0 0 auto}
+.feat{min-width:0}
+.feat .fb2{min-width:0;align-content:center}
+.feat h4,.feat p,.card h4{overflow-wrap:anywhere}
+.pgrid{grid-auto-columns:minmax(230px,270px);scrollbar-width:thin;scrollbar-color:var(--cv-blue) #e3e7f1}
+.pgrid .card{min-width:0}
+.card .pv{min-height:188px;display:grid;place-items:center}
+.card .cb{min-width:0}
+.card .cb p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tabs{display:flex;flex-wrap:wrap;gap:8px 18px}
+.tabs button{white-space:nowrap;min-height:40px}
+.shop-controls{min-width:0;align-items:end}
+.shop-search,.shop-sort{min-width:0}
+.shop-search input,.shop-sort select{width:100%;min-width:0;min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button,.shop-filters button{min-height:38px;padding:8px 12px}
+.pass-hero{grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:center}
+.pass-hero>div:first-child{min-width:0}
+.pass-hero h3{overflow-wrap:anywhere;text-wrap:balance}
+.pass-meta{display:flex;flex-wrap:wrap;gap:8px 18px}
+.pass-missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.pass-mission{min-width:0;padding:16px}
+.pass-mission strong{display:block;line-height:1.3;overflow-wrap:anywhere}
+.pass-mission p{margin:8px 0;line-height:1.5}
+.pass-mission small{display:block;line-height:1.45;overflow-wrap:anywhere}
+.pass-tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.pass-track{min-width:0}
+.pass-reward{min-width:0;align-items:center}
+.pass-reward strong{overflow-wrap:anywhere;line-height:1.3}
+.pass-reward button{white-space:nowrap}
+.hub-tile-copy strong{overflow-wrap:anywhere;text-wrap:balance}
+.hub-tile-copy em{line-height:1.4}
+.vault-home-foot{flex-wrap:wrap;gap:8px 16px}
+button,input,select,textarea{font:inherit}
+button{touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cv-blue)!important;outline-offset:3px!important}
+.cv-reward-moment{
+ position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;
+ background:rgba(16,29,56,.76);backdrop-filter:blur(5px);
+ animation:cvMomentIn .24s ease-out both
+}
+.cv-reward-card{
+ width:min(440px,100%);padding:30px 26px 26px;text-align:center;position:relative;overflow:hidden;
+ background:var(--cv-paper);border:4px solid var(--cv-ink);border-radius:20px;
+ box-shadow:10px 10px 0 var(--cv-lime);color:var(--cv-ink)
+}
+.cv-reward-card:before{
+ content:"";position:absolute;inset:0;opacity:.16;pointer-events:none;
+ background-image:radial-gradient(var(--cv-ink) 1.5px,transparent 1.5px);background-size:15px 15px
+}
+.cv-reward-mark{
+ position:relative;margin:0 auto 16px;width:94px;height:94px;display:grid;place-items:center;
+ border:4px solid var(--cv-ink);border-radius:25px;background:var(--cv-lime);
+ box-shadow:5px 5px 0 var(--cv-ink);font-size:52px;transform:rotate(-7deg)
+}
+.cv-reward-kicker{position:relative;display:block;font:1000 10px/1.2 ui-monospace,monospace;letter-spacing:.16em;color:var(--cv-blue)}
+.cv-reward-card h2{position:relative;margin:10px 0 7px;font:1000 clamp(26px,6vw,36px)/.95 ui-rounded,system-ui,sans-serif;letter-spacing:-.07em;text-transform:uppercase}
+.cv-reward-card p{position:relative;margin:0;color:#43516b;font-weight:700;line-height:1.5}
+.cv-reward-dismiss{position:relative;margin-top:22px;min-height:44px;padding:0 22px;background:var(--cv-blue);color:white;border:2px solid var(--cv-ink);border-radius:8px;font-weight:1000;text-transform:uppercase;box-shadow:3px 3px 0 var(--cv-ink)}
+.cv-reward-dismiss:hover{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--cv-ink)}
+@keyframes cvMomentIn{from{opacity:0}to{opacity:1}}
+@keyframes cvCardPop{from{opacity:0;transform:translateY(18px) scale(.92) rotate(-3deg)}to{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+.cv-reward-card{animation:cvCardPop .36s cubic-bezier(.2,.8,.2,1) both}
+@media(max-width:900px){
+ .game[data-scene="home"] .vault-hero-copy{max-width:64%!important}
+ .game[data-scene="home"] .vault-mascot{width:clamp(108px,19vw,160px);right:2%;bottom:3%}
+ .pass-tracks{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+ .game[data-scene="home"] .vault-hero{min-height:620px}
+ .game[data-scene="home"] .vault-hero-copy{max-width:100%!important;padding-bottom:205px!important}
+ .game[data-scene="home"] .vault-hero h1{max-width:100%!important}
+ .game[data-scene="home"] .vault-scene{width:86%;right:-10%;bottom:0;top:auto;transform:none;opacity:.85}
+ .game[data-scene="home"] .vault-mascot{width:120px;right:4%;bottom:1%}
+ .vault-world-stamp{left:16px;bottom:12px;font-size:8px}
+ .shop-head{flex-direction:column;align-items:stretch}
+ .bal{width:100%;display:flex;justify-content:space-between}
+ .feat{grid-template-columns:1fr}
+ .feat .pv{min-height:210px}
+ .tabs{gap:4px 10px}
+ .tabs button{font-size:10px}
+ .pgrid{grid-auto-columns:minmax(220px,82vw)}
+ .pass-hero{grid-template-columns:1fr}
+ .pass-level{display:flex;align-items:baseline;gap:10px;text-align:left}
+ .pass-reward{grid-template-columns:44px minmax(0,1fr) auto}
+ .pass-reward button{grid-column:auto}
+}
+@media(prefers-reduced-motion:reduce){
+ .vault-mascot,.cv-reward-moment,.cv-reward-card{animation:none!important}
+ .cv-reward-dismiss:hover{transform:none}
+}
