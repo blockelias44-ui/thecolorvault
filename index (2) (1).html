@@ -2215,16 +2215,16 @@ const VaultCloud = (function () {
   function iconPackPreview(it, big) {
     const registry = window.VaultAssets && typeof window.VaultAssets.getAll === 'function' ? window.VaultAssets.getAll() : null;
     const sets = registry && Array.isArray(registry.icon_sets) ? registry.icon_sets : [];
-    const setObj = sets.find(set => set.shop_item_id === it.id);
+    const setObj = sets.find(set => set.shop_item_id === it.id || set.id === it.id);
     if (!setObj || !setObj.items) return null;
     const assets = registry.assets || [];
-    const colors = ['crimson','amber','emerald','azure','violet','ivory'];
+    const colors = ['crimson','amber','emerald','azure','violet','ivory','teal'];
     const panel = el('div', 'icon-pack-preview' + (big ? ' large' : ''));
     const title = el('span', 'pack-preview-title', setObj.name || it.name);
     panel.appendChild(title);
     const grid = el('div', 'pack-symbol-grid');
     colors.forEach(color => {
-      const slot = 'sym_' + color, assetId = setObj.items[slot];
+      const slot = 'sym_' + color, mapping = setObj.items, assetId = Array.isArray(mapping) ? ((mapping.find(entry => entry.slot_key === slot) || {}).asset_id) : mapping[slot];
       const asset = assetId && assets.find(a => a.id === assetId);
       const tile = el('span', 'pack-symbol-tile');
       if (asset && asset.public_url) {
@@ -2235,7 +2235,7 @@ const VaultCloud = (function () {
       grid.appendChild(tile);
     });
     panel.appendChild(grid);
-    panel.appendChild(el('span', 'pack-preview-caption', '6 SYMBOLS INCLUDED'));
+    panel.appendChild(el('span', 'pack-preview-caption', '7 SYMBOLS INCLUDED'));
     return panel;
   }
   function preview(it, big) {
@@ -2247,12 +2247,12 @@ const VaultCloud = (function () {
       p.appendChild(gridOf('c3', [sc('Completed', 24), sc('Streak', 7), sc('Perfect', 5)])); w.appendChild(p); return w;
     }
     const v = el('div', 'vault'); v.style.setProperty('--n', 4);
-    ['crimson', 'azure', 'emerald', 'amber'].forEach((c, i) => { const b = el('div', 'pos c-' + c + (big && i === 1 ? ' selected' : '')); b.appendChild(el('i', 'dot')); if (window.VaultAssets && typeof window.VaultAssets.applySymbolToElement === 'function') window.VaultAssets.applySymbolToElement(b, c); v.appendChild(b); }); w.appendChild(v);
+    ['crimson', 'azure', 'emerald', 'amber'].forEach((c, i) => { const b = el('div', 'pos c-' + c + (big && i === 1 ? ' selected' : '')); b.appendChild(el('i', 'dot')); v.appendChild(b); }); w.appendChild(v);
     if (big) {
       const r = el('div', 'pvrow'); ['violet', 'ivory', 'crimson', 'azure'].forEach(c => r.appendChild(dotEl(c, 'hd')));
       const f = el('span', 'fb'), a = el('span'), b = el('span'), o = el('i', 'o'); a.appendChild(el('i')); a.appendChild(document.createTextNode('2')); b.appendChild(o); b.appendChild(document.createTextNode('1')); f.appendChild(a); f.appendChild(b); r.appendChild(f); w.appendChild(r);
     }
-    const pal = el('div', 'pal'); ['crimson', 'amber', 'emerald', 'azure', 'violet', 'ivory'].forEach(c => pal.appendChild(dotEl(c, 'hd'))); w.appendChild(pal);
+    const pal = el('div', 'pal'); ['crimson', 'amber', 'emerald', 'azure', 'violet', 'ivory', 'teal'].forEach(c => pal.appendChild(dotEl(c, 'hd'))); w.appendChild(pal);
     return w;
   }
 
