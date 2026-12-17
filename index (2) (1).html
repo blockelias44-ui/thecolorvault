@@ -3111,28 +3111,135 @@ const VaultCloud = (function () {
     const g = el('div', 'pgrid'); list.forEach(i => g.appendChild(cardEl(i))); host.appendChild(g);
   }
   function paintShop() {
-    const d = dlgs.dShop, b = $('#shopB'), keep = b.parentNode.scrollTop, u = sUser(); b.textContent = '';
-    const head = el('div', 'shop-head'), t = el('div'); t.appendChild(el('span', 'eyebrow', 'THE VAULT · COLLECTION')); t.appendChild(el('h3', null, 'The Vault Shop')); t.appendChild(el('p', null, 'Personalise your vault. Every item is cosmetic and never affects puzzle difficulty.')); head.appendChild(t);
-    const bal = el('div', 'bal shop-balance'); bal.appendChild(el('span', 'label', 'AVAILABLE CREDITS')); bal.appendChild(el('span', 'num', u && shop.balance != null ? Number(shop.balance).toLocaleString() : '–')); head.appendChild(bal); b.appendChild(head);
-    if (!u) { const n = el('div', 'shop-note'); n.appendChild(el('p', null, 'You are browsing as a guest. Sign in to earn Vault Credits, purchase items and keep your collection across devices.')); n.appendChild(btn('Sign in', 'sm', signInFromShop)); b.appendChild(n); }
+    const d = dlgs.dShop, b = $('#shopB'), keep = b.parentNode.scrollTop, u = sUser();
+    b.textContent = '';
+    b.classList.add('shop-redesign');
+
+    const top = el('div', 'shop-topline');
+    const identity = el('div', 'shop-identity');
+    identity.appendChild(el('span', 'shop-overline', 'THE COLOR VAULT  /  EXCHANGE'));
+    identity.appendChild(el('h3', null, 'THE SHOP'));
+    identity.appendChild(el('p', null, 'Make your vault unmistakably yours.'));
+    top.appendChild(identity);
+    const wallet = el('div', 'shop-wallet');
+    wallet.appendChild(el('span', null, 'YOUR VAULT CREDITS'));
+    const amount = el('strong', null, u && shop.balance != null ? Number(shop.balance).toLocaleString() : '—');
+    wallet.appendChild(amount);
+    wallet.appendChild(el('small', null, u ? 'READY TO SPEND' : 'SIGN IN TO SAVE CREDITS'));
+    top.appendChild(wallet);
+    b.appendChild(top);
+
+    if (!u) {
+      const guest = el('div', 'shop-guest');
+      const guestCopy = el('div');
+      guestCopy.appendChild(el('strong', null, 'Build your collection.'));
+      guestCopy.appendChild(el('p', null, 'Sign in to earn Vault Credits, collect cosmetics and keep your items across devices.'));
+      guest.appendChild(guestCopy);
+      guest.appendChild(btn('SIGN IN', 'primary sm', signInFromShop));
+      b.appendChild(guest);
+    }
     if (u && !shop.loaded) { b.appendChild(el('div', 'shop-empty', 'Loading your collection…')); return; }
-    if (u && shop.error) { const n = el('div', 'shop-note'); const p = el('p', 'ferr', shop.error); p.setAttribute('role', 'alert'); n.appendChild(p); n.appendChild(btn('Try again', 'sm', () => { shop.loaded = false; paintShop(); shopLoad(true).then(paintAll); })); b.appendChild(n); }
-    const how = el('details', 'terms'), hs = el('summary', null, 'How to earn Vault Credits'); how.appendChild(hs);
-    const hl = el('div'); EARN.forEach(r => hl.appendChild(kv(r[0], r[1] + ' credits'))); hl.appendChild(el('p', 'hint', 'Credits are granted by the server when a daily vault is completed. Archive and practice replays do not earn credits, and each reward is paid once.')); how.appendChild(hl); b.appendChild(how);
-    if (u) { const hi = el('details', 'terms txl'), hs2 = el('summary', null, 'Credit history'); hi.appendChild(hs2); if (!shop.tx.length) hi.appendChild(el('p', null, 'No credits earned yet. Complete today’s vault to start.')); shop.tx.forEach(x => { const r = el('div', 'rec'); const nm = x.transaction_type === 'purchase' ? 'Purchased ' + ((itemOf(String(x.reason).slice(9)) || {}).name || 'item') : (REASON[x.reason] || 'Credits'); r.appendChild(el('span', null, fmtDate(String(x.created_at).slice(0, 10)).replace(' UTC', '') + ' · ' + nm)); r.appendChild(el('b', null, (x.amount > 0 ? '+' : '') + x.amount)); hi.appendChild(r); }); b.appendChild(hi); }
+    if (u && shop.error) {
+      const n = el('div', 'shop-guest'); const p = el('p', 'ferr', shop.error);
+      p.setAttribute('role', 'alert'); n.appendChild(p);
+      n.appendChild(btn('TRY AGAIN', 'sm', () => { shop.loaded = false; paintShop(); shopLoad(true).then(paintAll); }));
+      b.appendChild(n);
+    }
+
     const available = shop.items.filter(shopAvailable);
-    const feat = available.filter(i => !isOwned(i) && i.preview_configuration && i.preview_configuration.featured)[0] || available.filter(i => !isOwned(i)).sort((x, y) => Number(x.price)-Number(y.price))[0];
-    if (feat) { const f = el('section', 'feat'); f.setAttribute('aria-label', 'Featured cosmetic'); f.classList.add('vault-featured'); const pvb = el('div'); pvb.appendChild(preview(feat, true)); pvb.firstChild.style.height = '100%'; f.appendChild(pvb);
-      const r = el('div', 'fb2'); const offerEnd = feat.available_until ? Date.parse(feat.available_until) : NaN; const hasOfferWindow = Number.isFinite(offerEnd) && offerEnd >= Date.now(); r.appendChild(el('span', 'shop-feature-kicker', hasOfferWindow ? 'LIMITED-TIME DROP' : 'FEATURED DROP')); r.appendChild(el('span', 'cat', 'SELECTED · ' + catOf(feat))); r.appendChild(el('h4', null, feat.name)); r.appendChild(el('p', null, feat.description)); r.appendChild(el('span', 'price', Number(feat.price).toLocaleString() + ' credits')); if (hasOfferWindow) r.appendChild(el('span', 'offer-until', 'AVAILABLE UNTIL ' + new Date(offerEnd).toLocaleDateString(undefined, {day:'numeric',month:'short',year:'numeric'}))); const a = el('div', 'actions'); a.style.justifyContent = 'flex-start'; a.style.margin = '0'; a.appendChild(btn('Explore item', 'primary sm', () => openItem(feat.id))); r.appendChild(a); f.appendChild(r); b.appendChild(f); }
-    const tabs = el('div', 'tabs shop-tabs'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Shop categories');
-    CATS.forEach(c => { const count = available.filter(i => i.category === c[0]).length; const x = el('button', null, c[1] + '  ' + count); x.type = 'button'; x.setAttribute('role', 'tab'); x.setAttribute('aria-selected', String(shop.tab === c[0])); x.addEventListener('click', () => { shop.tab = c[0]; paintShop(); }); tabs.appendChild(x); }); b.appendChild(tabs);
-    const controls = el('div', 'shop-controls');
-    const searchWrap = el('label', 'shop-search'); searchWrap.appendChild(el('span', 'sr', 'Search shop items')); const search = el('input'); search.type = 'search'; search.placeholder = 'Search this collection'; search.value = shop.search; search.setAttribute('aria-label', 'Search shop items'); search.addEventListener('input', () => { shop.search = search.value; paintShopResults(results); }); searchWrap.appendChild(search); controls.appendChild(searchWrap);
-    const sortWrap = el('label', 'shop-sort'); sortWrap.appendChild(el('span', 'label', 'SORT')); const sort = el('select'); sort.setAttribute('aria-label', 'Sort shop items'); [['recommended','Recommended'],['price-low','Price: low to high'],['price-high','Price: high to low'],['name','Name: A to Z']].forEach(o => { const opt = el('option'); opt.value = o[0]; opt.textContent = o[1]; sort.appendChild(opt); }); sort.value = shop.sort; sort.addEventListener('change', () => { shop.sort = sort.value; paintShopResults(results); }); sortWrap.appendChild(sort); controls.appendChild(sortWrap); b.appendChild(controls);
-    const filters = el('div', 'chips shop-filters'); filters.setAttribute('role', 'group'); filters.setAttribute('aria-label', 'Filter shop items');
-    [['all','All items'],['unowned','Not owned'],['owned','Owned']].forEach(o => { const x = el('button', null, o[1]); x.type = 'button'; x.setAttribute('aria-pressed', String(shop.filter === o[0])); x.addEventListener('click', () => { shop.filter = o[0]; paintShop(); }); filters.appendChild(x); }); b.appendChild(filters);
-    const results = el('section', 'shop-results'); results.setAttribute('aria-label', 'Shop items'); b.appendChild(results); paintShopResults(results);
-    const act = el('div', 'actions'); act.appendChild(btn(u ? 'View my collection' : 'Sign in to build a collection', '', () => { dlgs.dShop.close(); if (u) prof(); else acct('signin'); })); b.appendChild(act);
+    const featured = available.filter(i => !isOwned(i) && i.preview_configuration && i.preview_configuration.featured)[0]
+      || available.filter(i => !isOwned(i)).sort((x, y) => Number(x.price)-Number(y.price))[0];
+    if (featured) {
+      const f = el('section', 'shop-spotlight');
+      const art = el('div', 'shop-spotlight-art');
+      const showcase = preview(featured, true); showcase.classList.add('shop-spotlight-preview');
+      art.appendChild(showcase); f.appendChild(art);
+      const copy = el('div', 'shop-spotlight-copy');
+      const offerEnd = featured.available_until ? Date.parse(featured.available_until) : NaN;
+      const limited = Number.isFinite(offerEnd) && offerEnd >= Date.now();
+      copy.appendChild(el('span', 'shop-drop-tag', limited ? 'LIMITED-TIME DROP' : 'FEATURED ITEM'));
+      copy.appendChild(el('span', 'shop-drop-category', catOf(featured).toUpperCase() + '  /  ' + SLOT_NAME[featured.slot].toUpperCase()));
+      copy.appendChild(el('h4', null, featured.name));
+      copy.appendChild(el('p', null, featured.description));
+      const price = el('div', 'shop-spotlight-price');
+      price.appendChild(el('strong', null, Number(featured.price).toLocaleString()));
+      price.appendChild(el('span', null, 'VAULT CREDITS'));
+      copy.appendChild(price);
+      if (limited) copy.appendChild(el('small', 'shop-drop-until', 'AVAILABLE UNTIL ' + new Date(offerEnd).toLocaleDateString(undefined, {day:'numeric',month:'short'}).toUpperCase()));
+      copy.appendChild(btn('VIEW THE DROP  →', 'primary shop-feature-cta', () => openItem(featured.id)));
+      f.appendChild(copy); b.appendChild(f);
+    }
+
+    const sectionHead = el('div', 'shop-section-heading');
+    sectionHead.appendChild(el('div', null));
+    sectionHead.firstChild.appendChild(el('span', 'shop-overline', 'FIND YOUR LOOK'));
+    sectionHead.firstChild.appendChild(el('h4', null, 'THE COLLECTION'));
+    sectionHead.appendChild(el('span', 'shop-item-total', available.length + ' ITEMS'));
+    b.appendChild(sectionHead);
+
+    const tabs = el('div', 'tabs shop-tabs shop-category-tabs');
+    tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Shop categories');
+    CATS.forEach(c => {
+      const count = available.filter(i => i.category === c[0]).length;
+      const x = el('button', null, c[1] + '  ' + count);
+      x.type = 'button'; x.setAttribute('role', 'tab');
+      x.setAttribute('aria-selected', String(shop.tab === c[0]));
+      x.addEventListener('click', () => { shop.tab = c[0]; paintShop(); });
+      tabs.appendChild(x);
+    });
+    b.appendChild(tabs);
+
+    const controls = el('div', 'shop-toolbar');
+    const searchWrap = el('label', 'shop-search shop-search-new');
+    searchWrap.appendChild(el('span', 'sr', 'Search shop items'));
+    const search = el('input'); search.type = 'search'; search.placeholder = 'Search the collection…';
+    search.value = shop.search; search.setAttribute('aria-label', 'Search shop items');
+    search.addEventListener('input', () => { shop.search = search.value; paintShopResults(results); });
+    searchWrap.appendChild(search); controls.appendChild(searchWrap);
+    const filters = el('div', 'chips shop-filters shop-filters-new');
+    filters.setAttribute('role', 'group'); filters.setAttribute('aria-label', 'Filter shop items');
+    [['all','ALL'],['unowned','TO COLLECT'],['owned','OWNED']].forEach(o => {
+      const x = el('button', null, o[1]); x.type = 'button';
+      x.setAttribute('aria-pressed', String(shop.filter === o[0]));
+      x.addEventListener('click', () => { shop.filter = o[0]; paintShop(); });
+      filters.appendChild(x);
+    });
+    controls.appendChild(filters);
+    const sort = el('select'); sort.setAttribute('aria-label', 'Sort shop items');
+    [['recommended','FEATURED'],['price-low','PRICE: LOW TO HIGH'],['price-high','PRICE: HIGH TO LOW'],['name','NAME: A TO Z']].forEach(o => {
+      const opt = el('option'); opt.value = o[0]; opt.textContent = o[1]; sort.appendChild(opt);
+    });
+    sort.value = shop.sort; sort.addEventListener('change', () => { shop.sort = sort.value; paintShopResults(results); });
+    controls.appendChild(sort); b.appendChild(controls);
+
+    const results = el('section', 'shop-results shop-results-new');
+    results.setAttribute('aria-label', 'Shop items'); b.appendChild(results);
+    paintShopResults(results);
+
+    const utilities = el('div', 'shop-utilities');
+    const how = el('details', 'terms shop-utility');
+    how.appendChild(el('summary', null, 'HOW TO EARN VAULT CREDITS'));
+    const earn = el('div', 'shop-utility-content');
+    EARN.forEach(r => earn.appendChild(kv(r[0], r[1] + ' credits')));
+    earn.appendChild(el('p', 'hint', 'Credits are granted by the server when a daily vault is completed. Archive and practice replays do not earn credits.'));
+    how.appendChild(earn); utilities.appendChild(how);
+    if (u) {
+      const history = el('details', 'terms shop-utility txl');
+      history.appendChild(el('summary', null, 'CREDIT HISTORY'));
+      if (!shop.tx.length) history.appendChild(el('p', null, 'No credits earned yet. Complete today’s vault to start.'));
+      shop.tx.forEach(x => {
+        const row = el('div', 'rec');
+        const name = x.transaction_type === 'purchase' ? 'Purchased ' + ((itemOf(String(x.reason).slice(9)) || {}).name || 'item') : (REASON[x.reason] || 'Credits');
+        row.appendChild(el('span', null, fmtDate(String(x.created_at).slice(0, 10)).replace(' UTC', '') + ' · ' + name));
+        row.appendChild(el('b', null, (x.amount > 0 ? '+' : '') + x.amount)); history.appendChild(row);
+      });
+      history.appendChild(el('div', 'shop-utility-content')); utilities.appendChild(history);
+    }
+    b.appendChild(utilities);
+    const footer = el('div', 'shop-footer');
+    footer.appendChild(el('span', null, 'COSMETICS ONLY  ·  YOUR PUZZLE. YOUR STYLE.'));
+    footer.appendChild(btn(u ? 'MY COLLECTION  →' : 'SIGN IN TO SAVE YOUR COLLECTION  →', 'sm', () => { dlgs.dShop.close(); if (u) prof(); else acct('signin'); }));
+    b.appendChild(footer);
     b.parentNode.scrollTop = keep;
   }
   function openShop() { paintShop(); if (!dlgs.dShop.open) openModal(dlgs.dShop); shopLoad(!!sUser()).then(paintAll); }
