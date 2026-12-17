@@ -1,0 +1,25 @@
+name: Stage 10.7 visual identity validation
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'index (2) (1).html'
+      - 'scripts/validate-stage-10-7.mjs'
+      - '.github/workflows/stage-10-7-validation.yml'
+  push:
+    branches:
+      - stage-10-7-visual-identity
+    paths:
+      - 'index.html'
+      - 'index (2) (1).html'
+      - 'scripts/validate-stage-10-7.mjs'
+      - '.github/workflows/stage-10-7-validation.yml'
+jobs:
+  visual-identity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/validate-stage-10-7.mjs
