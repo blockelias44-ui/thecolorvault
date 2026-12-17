@@ -569,12 +569,12 @@ body.vcs-active{overflow:hidden}
 
 
 /* ===== Stage 10.6D · Vault Pass ===== */
-.pass-hero{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end;padding:22px;border:1px solid var(--border);background:linear-gradient(120deg,#202a35,#191c1f 65%);text-align:left}
+.pass-hero{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end;padding:22px;border:1px solid var(--border);background:#1b2229;text-align:left}
 .pass-kicker{font:500 9px/1 var(--font-mono);letter-spacing:.22em;color:#c7a86c}
 .pass-hero h3{font:400 clamp(24px,5vw,36px)/1.1 var(--font-serif);text-transform:none;letter-spacing:0;margin:10px 0}
 .pass-hero p{max-width:520px;color:var(--ink-secondary);font-size:11px;letter-spacing:.04em;text-transform:none}
 .pass-level{min-width:100px;text-align:right}.pass-level strong{display:block;font:400 34px/1 var(--font-mono);color:#e4c78c}.pass-level span{font-size:9px;color:var(--ink-muted);letter-spacing:.16em}
-.pass-progress{height:7px;background:#30383f;border:1px solid #48515a;margin-top:18px;overflow:hidden}.pass-progress i{display:block;height:100%;background:linear-gradient(90deg,#9d8558,#e0c58e)}
+.pass-progress{height:7px;background:#30383f;border:1px solid #48515a;margin-top:18px;overflow:hidden}.pass-progress i{display:block;height:100%;background:#c9ad76}
 .pass-meta{display:flex;justify-content:space-between;gap:12px;color:var(--ink-muted);font:10px/1.5 var(--font-mono);margin-top:7px}
 .pass-section{margin:22px 0;text-align:left}.pass-section h4{font:500 10px/1 var(--font-sans);letter-spacing:.2em;color:var(--ink-secondary);margin-bottom:12px}
 .pass-missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px}
@@ -583,7 +583,7 @@ body.vcs-active{overflow:hidden}
 .pass-mission .pass-progress{height:4px;margin-top:12px}.pass-mission small{display:block;color:var(--accent);font:10px/1.5 var(--font-mono);margin-top:7px}
 .pass-tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .pass-track{border:1px solid var(--border);background:var(--surface);padding:14px;text-align:left;min-width:0}
-.pass-track.premium{border-color:#806a43;background:linear-gradient(150deg,#28251f,#191c1f 55%)}
+.pass-track.premium{border-color:#806a43;background:#211f1a}
 .pass-track h5{font:500 10px/1 var(--font-sans);letter-spacing:.2em;margin-bottom:12px;color:var(--accent)}
 .pass-reward{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--border)}
 .pass-reward:first-of-type{border-top:0}
@@ -2437,7 +2437,7 @@ const VaultCloud = (function () {
     if (vaultPass.loading) return;
     vaultPass.loading = true; vaultPass.error = '';
     try { vaultPass.data = await cloud.rpc('vault_pass_state', {}); }
-    catch (e) { vaultPass.error = e.message || 'The Vault Pass could not be loaded.'; vaultPass.data = null; }
+    catch (e) { const msg = String(e.message || ''); vaultPass.error = /vault_pass_state|does not exist|schema cache|404/i.test(msg) ? 'Vault Pass database setup is pending. The Stage 10.6D migration must be applied before seasons can appear.' : msg || 'The Vault Pass could not be loaded.'; vaultPass.data = null; }
     finally { vaultPass.loading = false; }
   }
   function passRewardAction(reward, data) {
