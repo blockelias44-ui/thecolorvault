@@ -423,6 +423,7 @@
     { id: 'themes',        label: 'Theme Builder' },
     { id: 'collections',   label: 'Collections' },
     { id: 'shop',          label: 'Shop Manager' },
+    { id: 'vaultpass',      label: 'Vault Pass' },
     { id: 'preview',       label: 'Preview Studio' },
     { id: 'history',       label: 'Version History' },
     { id: 'settings',      label: 'Settings' }
@@ -485,6 +486,11 @@
     collections: [],
     collectionItems: [],
     shopItems: [],
+    passSeasons: [],
+    passRewards: [],
+    passMissions: [],
+    passMigrationReady: false,
+    selectedPassSeasonId: null,
     shopUsage: [],
     shopUsageAvailable: false,
     activity: [],
@@ -692,6 +698,21 @@
       st.collectionItems = collectionItems || [];
       st.shopItems = shopItems || [];
       st.activity = activity || [];
+      // Optional until the Stage 10.6D migration is applied; missing tables must not break other Studio sections.
+      try {
+        const [passSeasons, passRewards, passMissions] = await Promise.all([
+          api('/rest/v1/vault_pass_seasons?select=*&order=starts_at.desc'),
+          api('/rest/v1/vault_pass_rewards?select=*&order=level.asc,track.asc'),
+          api('/rest/v1/vault_pass_missions?select=*&order=cadence.asc,sort_order.asc')
+        ]);
+        st.passSeasons = passSeasons || [];
+        st.passRewards = passRewards || [];
+        st.passMissions = passMissions || [];
+        st.passMigrationReady = true;
+        if (!st.selectedPassSeasonId && st.passSeasons[0]) st.selectedPassSeasonId = st.passSeasons[0].id;
+      } catch (passError) {
+        st.passSeasons = []; st.passRewards = []; st.passMissions = []; st.passMigrationReady = false;
+      }
       // This administrator-only RPC is supplied by the separate 10.6B migration.
       // Keep the Studio usable before that migration is approved and applied.
       try {
@@ -1802,6 +1823,7 @@
         case 'themes': renderThemeBuilder(body); break;
         case 'collections': renderCollections(body); break;
         case 'shop': renderShopManager(body); break;
+        case 'vaultpass': renderVaultPassManager(body); break;
         case 'preview': renderPreviewStudio(body); break;
         case 'history': renderVersionHistory(body); break;
         case 'settings': renderSettings(body); break;
@@ -3075,6 +3097,160 @@
       await loadAllStudioData();
       flash('ok', 'Collection order updated.');
     } catch (e) { flash('err', 'Could not reorder collection items: ' + e.message); }
+  }
+
+
+  /* ---- SECTION 9: SEASONAL VAULT PASS MANAGER ---- */
+  async function savePassRecord(table, payload) {
+    if (!st.authorized || st.busy) return;
+    st.busy = true;
+    try {
+      await api('/rest/v1/' + table + '?on_conflict=id', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: payload
+      });
+      st.busy = false;
+      await loadAllStudioData();
+      flash('ok', 'Vault Pass record saved.');
+    } catch (e) {
+      st.busy = false;
+      flash('err', 'Could not save Vault Pass record: ' + e.message);
+    }
+  }
+
+  async function deletePassRecord(table, id) {
+    if (!st.authorized || st.busy || !id) return;
+    if (!window.confirm('Delete this Vault Pass record? This cannot be undone.')) return;
+    st.busy = true;
+    try {
+      await api('/rest/v1/' + table + '?id=eq.' + encodeURIComponent(id), { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+      st.busy = false;
+      await loadAllStudioData();
+      flash('ok', 'Vault Pass record deleted.');
+    } catch (e) {
+      st.busy = false;
+      flash('err', 'Could not delete Vault Pass record: ' + e.message);
+    }
+  }
+
+  function renderVaultPassManager(body) {
+    const intro = el('section', 'vcs-panel');
+    intro.appendChild(el('h3', 'vcs-sec-h', 'Seasonal Progression & Rewards'));
+    intro.appendChild(el('p', 'vcs-desc', 'Build seasons, missions and reward tracks. Premium access uses in-game Vault Credits only; no real-money checkout is connected.'));
+    if (!st.passMigrationReady) {
+      intro.appendChild(el('p', 'vcs-muted', 'The Stage 10.6D database migration is not available yet. Apply the reviewed SQL migration before creating or publishing seasons.'));
+      body.appendChild(intro);
+      return;
+    }
+    body.appendChild(intro);
+
+    const seasonPanel = el('section', 'vcs-panel');
+    seasonPanel.appendChild(el('h3', 'vcs-sec-h', 'Season Configuration'));
+    const seasonSelect = makeSelect([['', 'Create a new season']].concat(st.passSeasons.map(x => [x.id, x.name + ' · ' + x.status])), st.selectedPassSeasonId || '', value => {
+      st.selectedPassSeasonId = value || null; renderStudio();
+    });
+    seasonPanel.appendChild(wrapLabel('Edit Existing Season', seasonSelect));
+    const selected = st.passSeasons.find(x => x.id === st.selectedPassSeasonId) || null;
+    const sid = makeInput('Season ID (unique)', selected ? selected.id : '');
+    const name = makeInput('Season Name', selected ? selected.name : '');
+    const desc = makeInput('Season Description', selected ? selected.description : '');
+    const starts = makeInput('Starts (UTC)', selected && selected.starts_at ? selected.starts_at.slice(0,16) : '');
+    const ends = makeInput('Ends (UTC)', selected && selected.ends_at ? selected.ends_at.slice(0,16) : '');
+    starts.input.type = 'datetime-local'; ends.input.type = 'datetime-local';
+    const status = makeSelect([['draft','Draft'],['scheduled','Scheduled'],['active','Active'],['ended','Ended']], selected ? selected.status : 'draft', () => {});
+    const maxLevel = makeInput('Maximum Level', selected ? selected.max_level : '30');
+    const xpLevel = makeInput('XP Per Level', selected ? selected.xp_per_level : '100');
+    const premiumPrice = makeInput('Vault+ Unlock Price (Credits)', selected ? selected.premium_price_credits : '250');
+    [sid.wrap,name.wrap,desc.wrap,starts.wrap,ends.wrap,wrapLabel('Publication Status',status),maxLevel.wrap,xpLevel.wrap,premiumPrice.wrap].forEach(x => seasonPanel.appendChild(x));
+    const saveSeason = el('button', 'btn primary sm', selected ? 'Save Season Changes' : 'Create Season');
+    saveSeason.type = 'button';
+    saveSeason.addEventListener('click', () => {
+      const id = sid.input.value.trim(), nm = name.input.value.trim();
+      const stDate = starts.input.value, enDate = ends.input.value;
+      const max = Number(maxLevel.input.value), per = Number(xpLevel.input.value), price = Number(premiumPrice.input.value);
+      if (!id || !/^[a-z0-9][a-z0-9-]{2,59}$/.test(id) || !nm || !stDate || !enDate || Date.parse(enDate) <= Date.parse(stDate) ||
+          !Number.isInteger(max) || max < 1 || max > 100 || !Number.isInteger(per) || per < 25 || per > 1000 ||
+          !Number.isInteger(price) || price < 0 || price > 100000) {
+        flash('err', 'Check the season ID, dates, level settings and credit price.'); return;
+      }
+      savePassRecord('vault_pass_seasons', { id, name:nm, description:desc.input.value.trim(), starts_at:new Date(stDate + 'Z').toISOString(),
+        ends_at:new Date(enDate + 'Z').toISOString(), status:status.value, max_level:max, xp_per_level:per, premium_price_credits:price, updated_at:new Date().toISOString() });
+    });
+    seasonPanel.appendChild(saveSeason);
+    if (selected) {
+      const del = el('button', 'btn sm danger', 'Delete Season'); del.type = 'button';
+      del.addEventListener('click', () => deletePassRecord('vault_pass_seasons', selected.id));
+      seasonPanel.appendChild(del);
+    }
+    body.appendChild(seasonPanel);
+
+    if (!st.passSeasons.length) {
+      body.appendChild(el('p', 'vcs-muted', 'Create a season first. Then add its reward levels and missions.'));
+      return;
+    }
+    const activeSeason = st.passSeasons.find(x => x.id === st.selectedPassSeasonId) || st.passSeasons[0];
+    const rewardsPanel = el('section', 'vcs-panel');
+    rewardsPanel.appendChild(el('h3', 'vcs-sec-h', 'Reward Track · ' + activeSeason.name));
+    const rid = makeInput('Reward ID (unique)', '');
+    const rlevel = makeInput('Level', '1');
+    const rtrack = makeSelect([['free','Free Track'],['premium','Vault+ Track']], 'free', () => {});
+    const rtype = makeSelect([['credits','Vault Credits'],['shop_item','Shop Cosmetic']], 'credits', () => {});
+    const rvalue = makeInput('Reward Value (credit amount or shop item ID)', '50');
+    const rlabel = makeInput('Reward Label', 'Vault Credits');
+    const rdesc = makeInput('Reward Description', '');
+    [rid.wrap,rlevel.wrap,wrapLabel('Track',rtrack),wrapLabel('Reward Type',rtype),rvalue.wrap,rlabel.wrap,rdesc.wrap].forEach(x => rewardsPanel.appendChild(x));
+    const saveReward = el('button', 'btn primary sm', 'Add / Update Reward'); saveReward.type = 'button';
+    saveReward.addEventListener('click', () => {
+      const level = Number(rlevel.input.value), id = rid.input.value.trim();
+      if (!id || !/^[a-z0-9][a-z0-9-]{2,79}$/.test(id) || !Number.isInteger(level) || level < 1 || level > Number(activeSeason.max_level) ||
+          !rlabel.input.value.trim() || !rvalue.input.value.trim() || (rtype.value === 'credits' && (!/^[0-9]{1,6}$/.test(rvalue.input.value) || Number(rvalue.input.value) < 1))) {
+        flash('err', 'Check the reward ID, level, label and value.'); return;
+      }
+      savePassRecord('vault_pass_rewards', { id, season_id:activeSeason.id, level, track:rtrack.value, reward_type:rtype.value,
+        reward_value:rvalue.input.value.trim(), label:rlabel.input.value.trim(), description:rdesc.input.value.trim() });
+    });
+    rewardsPanel.appendChild(saveReward);
+    st.passRewards.filter(x => x.season_id === activeSeason.id).forEach(item => {
+      const row = el('div', 'vcs-list-row');
+      const left = el('div'); left.appendChild(el('strong', null, 'LEVEL ' + item.level + ' · ' + item.track.toUpperCase() + ' · ' + item.label));
+      left.appendChild(el('span', 'vcs-meta', item.reward_type + ' · ' + item.reward_value));
+      row.appendChild(left);
+      const del = el('button', 'btn sm danger', 'Delete'); del.type = 'button'; del.addEventListener('click', () => deletePassRecord('vault_pass_rewards', item.id)); row.appendChild(del);
+      rewardsPanel.appendChild(row);
+    });
+    body.appendChild(rewardsPanel);
+
+    const missionsPanel = el('section', 'vcs-panel');
+    missionsPanel.appendChild(el('h3', 'vcs-sec-h', 'Daily & Weekly Missions'));
+    const mid = makeInput('Mission ID (unique)', '');
+    const mcadence = makeSelect([['daily','Daily'],['weekly','Weekly']], 'daily', () => {});
+    const metric = makeSelect([['daily_wins','Daily Vault Wins'],['expert_wins','Expert Vault Wins'],['perfect_wins','Perfect Rank Wins']], 'daily_wins', () => {});
+    const mtitle = makeInput('Mission Title', 'Crack a Daily Vault');
+    const mdesc = makeInput('Mission Description', 'Win today’s daily vault.');
+    const target = makeInput('Target Count', '1');
+    const mxp = makeInput('XP Reward', '25');
+    [mid.wrap,wrapLabel('Cadence',mcadence),wrapLabel('Progress Metric',metric),mtitle.wrap,mdesc.wrap,target.wrap,mxp.wrap].forEach(x => missionsPanel.appendChild(x));
+    const saveMission = el('button', 'btn primary sm', 'Add / Update Mission'); saveMission.type = 'button';
+    saveMission.addEventListener('click', () => {
+      const id = mid.input.value.trim(), count = Number(target.input.value), xp = Number(mxp.input.value);
+      if (!id || !/^[a-z0-9][a-z0-9-]{2,79}$/.test(id) || !mtitle.input.value.trim() ||
+          !Number.isInteger(count) || count < 1 || count > 20 || !Number.isInteger(xp) || xp < 1 || xp > 1000) {
+        flash('err', 'Check the mission ID, title, target and XP reward.'); return;
+      }
+      savePassRecord('vault_pass_missions', { id, season_id:activeSeason.id, cadence:mcadence.value, metric:metric.value,
+        title:mtitle.input.value.trim(), description:mdesc.input.value.trim(), target_count:count, xp_reward:xp, active:true, sort_order:st.passMissions.length });
+    });
+    missionsPanel.appendChild(saveMission);
+    st.passMissions.filter(x => x.season_id === activeSeason.id).forEach(item => {
+      const row = el('div', 'vcs-list-row');
+      const left = el('div'); left.appendChild(el('strong', null, item.cadence.toUpperCase() + ' · ' + item.title));
+      left.appendChild(el('span', 'vcs-meta', item.metric + ' · Target ' + item.target_count + ' · ' + item.xp_reward + ' XP'));
+      row.appendChild(left);
+      const del = el('button', 'btn sm danger', 'Delete'); del.type = 'button'; del.addEventListener('click', () => deletePassRecord('vault_pass_missions', item.id)); row.appendChild(del);
+      missionsPanel.appendChild(row);
+    });
+    body.appendChild(missionsPanel);
   }
 
   /* ---- SECTION 8: VAULT SHOP MANAGER ---- */
