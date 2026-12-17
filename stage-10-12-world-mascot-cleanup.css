@@ -910,3 +910,125 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  #dShop #shopB.shop-redesign .shop-results-new .pgrid{grid-template-columns:1fr}
  #dShop #shopB.shop-redesign .shop-footer{align-items:flex-start;flex-direction:column}
 }
+
+/* Stage 10.21 — The Color Vault game-store experience */
+#dShop #shopB.shop-game-store{padding:0 0 16px;background:#0B1423;color:#F4F7FC}
+#dShop #shopB.shop-game-store .shop-topline{margin:0 0 22px;padding:26px clamp(18px,3vw,34px);border:1px solid #3B5574;border-radius:12px;background:radial-gradient(ellipse at 82% 0%,rgba(73,121,190,.48),transparent 48%),linear-gradient(115deg,#203E65,#101D32 72%);box-shadow:0 12px 30px rgba(0,0,0,.2)}
+#dShop #shopB.shop-game-store .shop-identity h3{font-size:clamp(34px,5vw,48px);font-weight:900;letter-spacing:-.04em}
+#dShop #shopB.shop-game-store .shop-identity p{max-width:48ch;color:#DCE7F5}
+#dShop #shopB.shop-game-store .shop-wallet{background:#091525;border:1px solid #7890AD;border-radius:9px}
+#dShop #shopB.shop-game-store .shop-wallet strong{color:#D9FF43}
+#dShop #shopB.shop-game-store .shop-featured-stage{margin:0 0 30px}
+#dShop #shopB.shop-game-store .shop-row-heading{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:26px 0 13px}
+#dShop #shopB.shop-game-store .shop-row-heading h4{margin:6px 0 0;color:#FFFFFF;font:900 clamp(22px,3vw,29px)/1.05 var(--vault-display);letter-spacing:-.02em}
+#dShop #shopB.shop-game-store .shop-row-count{flex:0 0 auto;color:#C4D2E3;font:800 8px/1.3 var(--font-sans);letter-spacing:.15em}
+#dShop #shopB.shop-game-store .shop-featured-slide{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);min-height:320px;overflow:hidden;border:1px solid #607A9B;border-radius:13px;background:radial-gradient(ellipse at 28% 42%,rgba(86,145,219,.45),transparent 55%),linear-gradient(120deg,#1B385E,#101E34 70%,#0B1423);box-shadow:0 14px 34px rgba(0,0,0,.24);animation:cvShopSlideIn .24s ease-out both}
+#dShop #shopB.shop-game-store .shop-featured-art{display:grid;place-items:center;min-width:0;padding:24px;background:radial-gradient(circle,rgba(217,255,67,.12),transparent 68%)}
+#dShop #shopB.shop-game-store .shop-featured-preview{width:100%;max-width:480px;min-height:245px!important;background:transparent!important;border:0!important}
+#dShop #shopB.shop-game-store .shop-featured-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:11px;padding:clamp(20px,3vw,38px);text-align:left}
+#dShop #shopB.shop-game-store .shop-featured-copy h3{margin:3px 0;color:#FFFFFF;font:900 clamp(29px,4vw,43px)/.98 var(--vault-display);letter-spacing:-.035em;text-transform:uppercase}
+#dShop #shopB.shop-game-store .shop-featured-copy p{max-width:40ch;margin:0;color:#DCE6F2;font-size:12px;line-height:1.6;text-transform:none;letter-spacing:0}
+#dShop #shopB.shop-game-store .shop-drop-tag{padding:7px 10px;background:#D9FF43;color:#101D38;border-radius:4px;font:900 8px/1 var(--font-sans);letter-spacing:.16em}
+#dShop #shopB.shop-game-store .shop-drop-category{color:#C5D5E8;font:800 8px/1.4 var(--font-sans);letter-spacing:.16em}
+#dShop #shopB.shop-game-store .shop-spotlight-price strong{color:#D9FF43}
+#dShop #shopB.shop-game-store .shop-feature-cta{min-height:44px;background:#D9FF43;color:#101D38;border:2px solid #101D38;border-radius:6px;font-weight:900;box-shadow:3px 3px 0 rgba(0,0,0,.45)}
+#dShop #shopB.shop-game-store .shop-feature-cta:hover{background:#E8FF85;transform:translateY(-1px)}
+#dShop #shopB.shop-game-store .shop-carousel-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 2px 0}
+#dShop #shopB.shop-game-store .shop-carousel-arrows{display:flex;gap:7px}
+#dShop #shopB.shop-game-store .shop-carousel-arrow{width:38px;min-height:36px;padding:0;background:#1B2F4B;color:#FFFFFF;border:1px solid #607A9B;border-radius:6px;font-size:18px}
+#dShop #shopB.shop-game-store .shop-carousel-arrow:hover{background:#2B4C74;border-color:#D9FF43}
+#dShop #shopB.shop-game-store .shop-carousel-dots{display:flex;gap:6px}
+#dShop #shopB.shop-game-store .shop-carousel-dot{width:27px;min-height:27px;padding:0;background:#172A43;color:#DCE6F2;border:1px solid #536A86;border-radius:50%;font-size:9px}
+#dShop #shopB.shop-game-store .shop-carousel-dot[aria-current=true]{background:#D9FF43;color:#101D38;border-color:#D9FF43}
+#dShop #shopB.shop-game-store .shop-jump-nav{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;margin:0 0 14px;border-bottom:1px solid #344A65;scrollbar-width:none}
+#dShop #shopB.shop-game-store .shop-jump-nav::-webkit-scrollbar{display:none}
+#dShop #shopB.shop-game-store .shop-jump-link{flex:0 0 auto;min-height:36px;padding:0 13px;background:#172A43;color:#E5EDF7;border:1px solid #536A86;border-radius:6px;font-size:8px;font-weight:800;letter-spacing:.09em}
+#dShop #shopB.shop-game-store .shop-jump-link:hover{background:#D9FF43;color:#101D38;border-color:#D9FF43}
+#dShop #shopB.shop-game-store .shop-row-section{margin:26px 0 30px;scroll-margin-top:16px}
+#dShop #shopB.shop-game-store .shop-horizontal-rail{display:flex;gap:13px;overflow-x:auto;overflow-y:hidden;padding:2px 3px 16px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#6484AB #14243A}
+#dShop #shopB.shop-game-store .shop-horizontal-rail>.card{flex:0 0 clamp(230px,27vw,275px);scroll-snap-align:start;overflow:hidden;border:1px solid #405773;border-radius:9px;background:#14243A}
+#dShop #shopB.shop-game-store .shop-horizontal-rail>.card:hover{transform:translateY(-3px);border-color:#D9FF43;box-shadow:0 12px 26px rgba(0,0,0,.25)}
+#dShop #shopB.shop-game-store .shop-horizontal-rail .cv{width:100%;border:0;border-radius:0;background:#0D1A2C}
+#dShop #shopB.shop-game-store .shop-horizontal-rail .pv{min-height:180px;background:radial-gradient(circle at 50% 30%,#2A456A,#0D1A2C 72%);border-bottom:1px solid #405773}
+#dShop #shopB.shop-game-store .shop-horizontal-rail .cb{padding:13px;gap:8px;text-align:left}
+#dShop #shopB.shop-game-store .shop-horizontal-rail .cat{color:#C5D5E8;font-size:8px}
+#dShop #shopB.shop-game-store .shop-horizontal-rail .card h4{color:#FFFFFF;font:900 19px/1.1 var(--vault-display);letter-spacing:0}
+#dShop #shopB.shop-game-store .shop-horizontal-rail .card p{color:#D5E0ED;font-size:10px;line-height:1.5;text-transform:none;letter-spacing:0}
+#dShop #shopB.shop-game-store .shop-horizontal-rail .cf{border-color:#405773;padding-top:10px}
+#dShop #shopB.shop-game-store .shop-horizontal-rail .price{color:#D9FF43;font:800 10px/1.2 var(--font-mono)}
+#dShop #shopB.shop-game-store .shop-horizontal-rail .btn{min-height:34px;background:#D9FF43;color:#101D38;border:1px solid #D9FF43;font-size:8px}
+#dShop #shopB.shop-game-store .shop-rotation-note{margin:0;color:#C4D2E3;font:700 8px/1.4 var(--font-sans);letter-spacing:.14em;text-align:right}
+#dShop #shopB.shop-game-store .shop-rarity{display:inline-flex;align-items:center;align-self:flex-start;width:max-content;padding:5px 8px;border:1px solid currentColor;border-radius:4px;font:900 7px/1 var(--font-sans);letter-spacing:.14em}
+#dShop #shopB.shop-game-store .shop-rarity.common{color:#D0DAE7;background:rgba(208,218,231,.08)}
+#dShop #shopB.shop-game-store .shop-rarity.rare{color:#71C5FF;background:rgba(59,157,226,.13)}
+#dShop #shopB.shop-game-store .shop-rarity.epic{color:#C7A0FF;background:rgba(153,101,220,.15)}
+#dShop #shopB.shop-game-store .shop-rarity.legendary{color:#FFD078;background:rgba(213,148,42,.16)}
+#dShop #shopB.shop-game-store .shop-rarity.mythic{color:#FF91B7;background:rgba(220,82,135,.16)}
+#dShop #shopB.shop-game-store .card[data-rarity=rare]{border-top:2px solid #4BA9E8}
+#dShop #shopB.shop-game-store .card[data-rarity=epic]{border-top:2px solid #A978E8}
+#dShop #shopB.shop-game-store .card[data-rarity=legendary]{border-top:2px solid #E8B34E}
+#dShop #shopB.shop-game-store .card[data-rarity=mythic]{border-top:2px solid #E875A4}
+#dShop #shopB.shop-game-store .shop-bundle-rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+#dShop #shopB.shop-game-store .shop-bundle-card{overflow:hidden;border:1px solid #4C6685;border-radius:10px;background:linear-gradient(145deg,#1D3554,#101D31);text-align:left}
+#dShop #shopB.shop-game-store .shop-bundle-card-art{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;min-height:145px;padding:13px;background:radial-gradient(ellipse at 50% 35%,rgba(217,255,67,.12),transparent 70%)}
+#dShop #shopB.shop-game-store .shop-bundle-mini{display:grid;place-items:center;min-width:0;overflow:hidden;border:1px solid #536A86;border-radius:6px;background:#0D1A2C}
+#dShop #shopB.shop-game-store .shop-bundle-mini .pv{width:100%;min-height:95px;background:transparent;border:0}
+#dShop #shopB.shop-game-store .shop-bundle-card-copy{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px}
+#dShop #shopB.shop-game-store .shop-bundle-card-copy h5{color:#FFFFFF;font:900 17px/1.1 var(--vault-display)}
+#dShop #shopB.shop-game-store .shop-bundle-card-copy p{color:#D5E0ED;font-size:10px;line-height:1.5;text-transform:none;letter-spacing:0}
+#dShop #shopB.shop-game-store .shop-bundle-card-copy strong{color:#D9FF43;font:800 9px/1.4 var(--font-mono)}
+#dShop #shopB.shop-game-store .shop-bundle-card-copy .btn{min-height:38px;background:#D9FF43;color:#101D38;border:1px solid #D9FF43;font-size:8px}
+.shop-bundle-layer{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:20px;background:rgba(4,10,19,.82);backdrop-filter:blur(8px)}
+.shop-bundle-panel{width:min(720px,100%);max-height:min(86dvh,850px);overflow:auto;padding:22px;border:1px solid #6A83A3;border-radius:14px;background:#101D31;color:#F4F7FC;box-shadow:0 24px 80px rgba(0,0,0,.55);text-align:left}
+.shop-bundle-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding-bottom:15px;border-bottom:1px solid #405773}
+.shop-bundle-head h3{margin:7px 0;color:#FFFFFF;font:900 clamp(25px,4vw,36px)/1 var(--vault-display)}
+.shop-bundle-head p{margin:0;color:#D5E0ED;font-size:12px;line-height:1.5;text-transform:none;letter-spacing:0}
+.shop-bundle-close{flex:0 0 auto;width:38px;min-height:38px;padding:0;background:#263D5A;color:#FFFFFF;border:1px solid #7188A5;border-radius:6px}
+.shop-bundle-items{display:grid;gap:9px;margin:16px 0}
+.shop-bundle-item{display:grid;grid-template-columns:105px minmax(0,1fr) auto;align-items:center;gap:13px;padding:9px;border:1px solid #405773;border-radius:8px;background:#172A43}
+.shop-bundle-art{display:grid;place-items:center;min-height:84px;overflow:hidden;border-radius:5px;background:#0D1A2C}
+.shop-bundle-art .pv{width:100%;min-height:80px;background:transparent;border:0}
+.shop-bundle-info{display:grid;justify-items:start;gap:6px;min-width:0}
+.shop-bundle-info strong{color:#FFFFFF;font-size:13px}
+.shop-bundle-info small{color:#D9FF43;font:800 8px/1.3 var(--font-mono)}
+.shop-bundle-item .btn{min-height:34px;background:#D9FF43;color:#101D38;border:1px solid #D9FF43;font-size:8px}
+.shop-bundle-foot{display:grid;gap:8px;padding-top:14px;border-top:1px solid #405773}
+.shop-bundle-foot .kv{border-color:#405773}
+.shop-bundle-foot .kv span:first-child{color:#D5E0ED}
+.shop-bundle-foot .kv span:last-child{color:#FFFFFF}
+.shop-bundle-foot .hint{color:#C7D4E3;font-size:10px;line-height:1.55;text-transform:none;letter-spacing:0}
+#dShop #shopB.shop-game-store .shop-section-heading{margin-top:32px}
+#dShop #shopB.shop-game-store .shop-category-tabs{gap:7px}
+#dShop #shopB.shop-game-store .shop-results-new .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:13px}
+#dShop #shopB.shop-game-store .shop-results-new .pgrid .card{overflow:hidden;border:1px solid #405773;border-radius:8px;background:#14243A}
+#dShop #shopB.shop-game-store .shop-results-new .pgrid .card .cv{width:100%;border:0;border-radius:0;background:#0D1A2C}
+#dShop #shopB.shop-game-store .shop-results-new .pgrid .card .pv{min-height:165px;background:radial-gradient(circle at 50% 30%,#2A456A,#0D1A2C 72%);border-bottom:1px solid #405773}
+#dShop #shopB.shop-game-store .shop-results-new .pgrid .card .cb{padding:13px;gap:8px;text-align:left}
+#dShop #shopB.shop-game-store .shop-results-new .pgrid .card h4{color:#FFFFFF}
+#dShop #shopB.shop-game-store .shop-results-new .pgrid .card p{color:#D5E0ED}
+#dShop #shopB.shop-game-store .shop-results-new .pgrid .card .price{color:#D9FF43}
+#dShop #shopB.shop-game-store .shop-results-new .pgrid .card .btn{background:#D9FF43;color:#101D38;border:1px solid #D9FF43}
+#dShop #shopB.shop-game-store .shop-utilities{margin-top:26px}
+@keyframes cvShopSlideIn{from{opacity:.65;transform:translateX(10px)}to{opacity:1;transform:none}}
+@media(max-width:760px){
+ #dShop #shopB.shop-game-store .shop-featured-slide{grid-template-columns:1fr}
+ #dShop #shopB.shop-game-store .shop-featured-art{padding:14px 20px 0}
+ #dShop #shopB.shop-game-store .shop-featured-preview{min-height:190px!important}
+ #dShop #shopB.shop-game-store .shop-featured-copy{padding:16px 20px 22px}
+ #dShop #shopB.shop-game-store .shop-featured-copy h3{font-size:30px}
+ #dShop #shopB.shop-game-store .shop-bundle-rail{grid-template-columns:1fr}
+ #dShop #shopB.shop-game-store .shop-bundle-card{display:grid;grid-template-columns:minmax(115px,.8fr) minmax(0,1.2fr)}
+ #dShop #shopB.shop-game-store .shop-bundle-card-art{min-height:100%;align-content:center}
+ #dShop #shopB.shop-game-store .shop-bundle-mini .pv{min-height:70px}
+}
+@media(max-width:520px){
+ #dShop #shopB.shop-game-store .shop-topline{align-items:flex-start;flex-direction:column}
+ #dShop #shopB.shop-game-store .shop-wallet{width:100%;text-align:left}
+ #dShop #shopB.shop-game-store .shop-horizontal-rail>.card{flex-basis:82vw}
+ #dShop #shopB.shop-game-store .shop-bundle-card{grid-template-columns:1fr}
+ #dShop #shopB.shop-game-store .shop-bundle-card-art{min-height:115px}
+ .shop-bundle-panel{padding:15px}
+ .shop-bundle-item{grid-template-columns:76px minmax(0,1fr);gap:9px}
+ .shop-bundle-item>.btn{grid-column:1/-1;width:100%}
+}
+@media(prefers-reduced-motion:reduce){#dShop #shopB.shop-game-store .shop-featured-slide{animation:none}}
