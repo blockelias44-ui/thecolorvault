@@ -1291,7 +1291,7 @@ body:before{
 <main class="col">
   <section aria-label="Today" class="vault-hero">
     <div class="vault-hero-copy">
-      <span class="vault-hero-eyebrow">DAILY CHALLENGE <i></i> ACCESS PROTOCOL</span>
+      <span class="vault-hero-eyebrow">TODAY’S VAULT</span>
       <p class="meta" id="meta"></p>
       <h1 id="title"></h1>
       <p class="tagline">One vault. One day. One solution.</p>
@@ -2264,8 +2264,7 @@ const VaultCloud = (function () {
     [(archive ? 'ARCHIVE No. ' : 'DAILY No. ') + String(p.number).padStart(3, '0'), d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear() + ' UTC',
      'Difficulty: ' + p.difficulty, mods ? 'Modifier: ' + mods : null].forEach(t => { if (t) metaEl.appendChild(el('span', null, t)); });
     if (archive && metaEl.firstChild) metaEl.firstChild.classList.add('arch');
-    titleEl.textContent = NUM[P] + ' positions. ' + NUM[p.palette.length] + ' colors. ';
-    titleEl.appendChild(el('em', null, 'One order that holds.'));
+    titleEl.textContent = 'Crack today’s code.';
     rulesEl.textContent = '';
     L.rules(p).forEach(r => {
       const li = el('li'); li.appendChild(el('b', null, r.title)); li.appendChild(document.createTextNode(' ' + r.text + ' '));
@@ -3238,10 +3237,35 @@ const VaultCloud = (function () {
     b.disabled = vaultPass.claiming === reward.id;
     return b;
   }
+
+  function paintPassPreview(host) {
+    host.textContent = '';
+    const banner = el('div','pass-preview-banner','SEASON PREVIEW · SAMPLE CONTENT · NOT A LIVE SEASON');
+    host.appendChild(banner);
+    const hero = el('section','pass-hero pass-preview-hero');
+    const intro = el('div');
+    intro.appendChild(el('span','pass-kicker','THE COLOR VAULT · SEASON 01'));
+    intro.appendChild(el('h3',null,'Winter Operations'));
+    intro.appendChild(el('p',null,'A sample seasonal reward track showing how missions, XP and unlocks will appear. This preview does not grant items or change your account.'));
+    const bar=el('div','pass-progress'),fill=el('i');fill.style.width='42%';bar.appendChild(fill);intro.appendChild(bar);
+    const meta=el('div','pass-meta');meta.appendChild(el('span',null,'420 XP EARNED'));meta.appendChild(el('span',null,'420 / 1,000 TO NEXT LEVEL'));intro.appendChild(meta);
+    const level=el('div','pass-level');level.appendChild(el('strong',null,'04'));level.appendChild(el('span',null,'SAMPLE LEVEL'));hero.appendChild(intro);hero.appendChild(level);host.appendChild(hero);
+    const missions=el('section','pass-section');missions.appendChild(el('h4',null,'SAMPLE MISSIONS'));
+    const mg=el('div','pass-missions');
+    [['Daily Breaker','Complete today’s vault.','1 / 1 · 100 XP'],['Colour Collector','Make three daily attempts.','2 / 3 · 75 XP'],['Weekly Operator','Complete five vaults this week.','2 / 5 · 250 XP']].forEach((m,i)=>{const card=el('article','pass-mission');card.appendChild(el('strong',null,m[0]));card.appendChild(el('p',null,m[1]));const p=el('div','pass-progress'),f=el('i');f.style.width=[100,66,40][i]+'%';p.appendChild(f);card.appendChild(p);card.appendChild(el('small',null,m[2]));mg.appendChild(card);});
+    missions.appendChild(mg);host.appendChild(missions);
+    const rewards=el('section','pass-section');rewards.appendChild(el('h4',null,'REWARD TRACK PREVIEW'));
+    const grid=el('div','pass-tracks');
+    [['FREE TRACK',[['01','Vault Credits','100 credits','✦'],['02','Frost Signal','Profile icon','❄'],['04','Icebound','Colour theme','◆']]],['VAULT+ TRACK',[['01','Snowfall','Symbol pack','❄'],['03','Aurora Trail','Board effect','✧'],['05','Frostkeeper','Profile frame','◈']]]].forEach(([name,items],idx)=>{const panel=el('div','pass-track'+(idx?' premium':''));panel.appendChild(el('h5',null,name));items.forEach(item=>{const row=el('article','pass-reward'),art=el('div','pass-reward-art pass-preview-art',item[3]);row.appendChild(art);const copy=el('div','pass-reward-copy');copy.appendChild(el('span','pass-rlevel','LEVEL '+item[0]));copy.appendChild(el('strong',null,item[1]));copy.appendChild(el('small',null,item[2]));row.appendChild(copy);row.appendChild(el('span','pass-reward-state','PREVIEW'));panel.appendChild(row);});grid.appendChild(panel);});
+    rewards.appendChild(grid);host.appendChild(rewards);
+    host.appendChild(btn('Back to Vault Pass','sm',()=>paintPass()));
+  }
+
   function paintPass() {
     const host = $('#passB'); if (!host) return;
     host.textContent = '';
     const user = sUser();
+    host.appendChild(btn('Preview season layout', 'sm', () => paintPassPreview(host)));
     if (!user) {
       const note = el('div', 'pass-note', 'Sign in to track seasonal XP, complete missions and claim rewards across devices.');
       host.appendChild(note);
