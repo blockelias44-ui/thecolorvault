@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - stage-10-6b-creative-studio-management
+      - stage-10-6c-vault-shop-redesign
   pull_request:
     branches:
       - main
