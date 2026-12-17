@@ -1,0 +1,27 @@
+name: Stage 10.6B static validation
+
+on:
+  push:
+    branches:
+      - stage-10-6b-creative-studio-management
+      - stage-10-6c-vault-shop-redesign
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run Stage 10.6B static checks
+        run: node scripts/validate-stage-10-6b.mjs

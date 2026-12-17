@@ -1,0 +1,26 @@
+name: Stage 10.6D Vault Pass validation
+
+on:
+  push:
+    branches:
+      - stage-10-6d-vault-pass
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run Vault Pass static checks
+        run: node scripts/validate-stage-10-6d.mjs
