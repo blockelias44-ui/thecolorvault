@@ -1,7 +1,8 @@
 # Stage 10.6C — Player-Facing Vault Shop
 
 **Branch:** `stage-10-6c-vault-shop-redesign`  
-**Base:** `stage-10-6b-creative-studio-management`  
+**Pull request base:** `main` (PR #5 was retargeted to `main` to request an integrated Netlify Deploy Preview).  
+**Development dependency:** Stage 10.6B is included in the branch history and remains a prerequisite for the Stage 10.6C shop redesign.  
 **Scope:** Player-facing shop experience. This branch is layered on the unmerged Stage 10.6B development branch; it does not change `main`.
 
 ## Implemented
