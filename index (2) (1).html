@@ -3204,7 +3204,7 @@ const VaultCloud = (function () {
         const price=el('div','shop-spotlight-price');price.appendChild(el('strong',null,Number(it.price).toLocaleString()));price.appendChild(el('span',null,'VAULT CREDITS'));copy.appendChild(price);
         if(isLimited)copy.appendChild(el('small','shop-drop-until','AVAILABLE UNTIL '+new Date(it.available_until).toLocaleDateString(undefined,{day:'numeric',month:'short'}).toUpperCase()));
         copy.appendChild(btn('VIEW ITEM  →','primary shop-feature-cta',()=>openItem(it.id)));
-        slide.appendChild(copy);section.insertBefore(slide,controls);
+        slide.appendChild(copy);section.insertBefore(slide,carouselControls);
         dots.querySelectorAll('button').forEach((x,n)=>x.setAttribute('aria-current',String(n===index)));
       };
       const carouselControls=el('div','shop-carousel-controls'),arrows=el('div','shop-carousel-arrows');
