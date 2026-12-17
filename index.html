@@ -2264,6 +2264,13 @@ const VaultCloud = (function () {
     panel.appendChild(el('span', 'pack-preview-caption', '7 SYMBOLS INCLUDED'));
     return panel;
   }
+  // Preview-only markers deliberately bypass the globally equipped symbol renderer.
+  // The lower sample row must stay neutral instead of inheriting the player's active icon pack.
+  function previewDotEl(color, cls) {
+    const marker = el('span', cls + ' c-' + color);
+    marker.appendChild(el('i', 'dot'));
+    return marker;
+  }
   function preview(it, big) {
     if (it.slot === 'symbols' && !it.is_default) { const pack = iconPackPreview(it, big); if (pack) { const shell = el('div', 'pv' + (big ? ' lg' : '') + ' pack-pv'); shell.setAttribute('role', 'img'); shell.setAttribute('aria-label', 'Preview of the symbols included in ' + it.name); shell.appendChild(pack); return shell; } }
     const w = el('div', 'pv' + (big ? ' lg' : '')); w.setAttribute('role', 'img'); w.setAttribute('aria-label', 'Preview of ' + it.name); const pva = pvAttrs(it); setAttrs(w, pva); if (window.VaultAssets && pva.theme) { const ct = window.VaultAssets.resolveTheme(pva.theme); if (ct) window.VaultAssets.applyThemeVariables(w, ct); }
@@ -2275,10 +2282,10 @@ const VaultCloud = (function () {
     const v = el('div', 'vault'); v.style.setProperty('--n', 4);
     ['crimson', 'azure', 'emerald', 'amber'].forEach((c, i) => { const b = el('div', 'pos c-' + c + (big && i === 1 ? ' selected' : '')); b.appendChild(el('i', 'dot')); v.appendChild(b); }); w.appendChild(v);
     if (big) {
-      const r = el('div', 'pvrow'); ['violet', 'ivory', 'crimson', 'azure'].forEach(c => r.appendChild(dotEl(c, 'hd')));
+      const r = el('div', 'pvrow'); ['violet', 'ivory', 'crimson', 'azure'].forEach(c => r.appendChild(previewDotEl(c, 'hd')));
       const f = el('span', 'fb'), a = el('span'), b = el('span'), o = el('i', 'o'); a.appendChild(el('i')); a.appendChild(document.createTextNode('2')); b.appendChild(o); b.appendChild(document.createTextNode('1')); f.appendChild(a); f.appendChild(b); r.appendChild(f); w.appendChild(r);
     }
-    const pal = el('div', 'pal'); ['crimson', 'amber', 'emerald', 'azure', 'violet', 'ivory', 'teal'].forEach(c => pal.appendChild(dotEl(c, 'hd'))); w.appendChild(pal);
+    const pal = el('div', 'pal'); ['crimson', 'amber', 'emerald', 'azure', 'violet', 'ivory', 'teal'].forEach(c => pal.appendChild(previewDotEl(c, 'hd'))); w.appendChild(pal);
     return w;
   }
 
