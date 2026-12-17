@@ -823,3 +823,90 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   background:#D9FF43;
   border-color:#101D38;
 }
+
+
+/* Stage 10.20 — complete storefront redesign */
+#dShop #shopB.shop-redesign{padding:0 0 8px;background:#0B1423;color:#F4F7FC}
+#dShop #shopB.shop-redesign .shop-topline{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:24px clamp(18px,3vw,34px);margin:-2px -2px 22px;background:radial-gradient(ellipse at 82% 0%,rgba(55,103,158,.42),transparent 48%),linear-gradient(115deg,#172E4B,#0B1423 72%);border:1px solid #344D6B}
+#dShop #shopB.shop-redesign .shop-identity{min-width:0}
+#dShop #shopB.shop-redesign .shop-overline{display:block;color:#D9FF43;font:700 9px/1.3 var(--font-sans);letter-spacing:.24em}
+#dShop #shopB.shop-redesign .shop-identity h3{margin:8px 0 5px;color:#FFFFFF;font:400 clamp(30px,5vw,46px)/.98 var(--vault-display);letter-spacing:.015em}
+#dShop #shopB.shop-redesign .shop-identity p{margin:0;color:#D2DCE9;font:400 12px/1.5 var(--font-sans);letter-spacing:.01em;text-transform:none}
+#dShop #shopB.shop-redesign .shop-wallet{flex:0 0 auto;min-width:155px;padding:13px 16px;background:#091525;border:1px solid #617995;border-radius:8px;text-align:right}
+#dShop #shopB.shop-redesign .shop-wallet span,#dShop #shopB.shop-redesign .shop-wallet small{display:block;color:#C7D3E2;font:700 8px/1.4 var(--font-sans);letter-spacing:.16em}
+#dShop #shopB.shop-redesign .shop-wallet strong{display:block;margin:4px 0;color:#D9FF43;font:700 26px/1.1 var(--font-mono)}
+#dShop #shopB.shop-redesign .shop-guest{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 22px;padding:16px 18px;background:#172A43;border:1px solid #526984;border-radius:8px}
+#dShop #shopB.shop-redesign .shop-guest strong{color:#FFFFFF;font-size:13px}
+#dShop #shopB.shop-redesign .shop-guest p{margin:4px 0 0;color:#D8E1ED;font-size:11px;line-height:1.55;text-transform:none;letter-spacing:0}
+#dShop #shopB.shop-redesign .shop-spotlight{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);min-height:280px;margin:0 0 30px;overflow:hidden;border:1px solid #59718F;border-radius:10px;background:radial-gradient(ellipse at 28% 42%,rgba(70,119,178,.34),transparent 55%),linear-gradient(115deg,#1B3555,#101D31 68%,#0B1423)}
+#dShop #shopB.shop-redesign .shop-spotlight:after{content:"";position:absolute;inset:12px;border:1px solid rgba(217,255,67,.18);border-radius:5px;pointer-events:none}
+#dShop #shopB.shop-redesign .shop-spotlight-art{display:flex;align-items:center;justify-content:center;min-width:0;padding:24px;background:radial-gradient(circle,rgba(217,255,67,.09),transparent 65%)}
+#dShop #shopB.shop-redesign .shop-spotlight-preview{width:100%;max-width:430px;min-height:220px!important;background:transparent!important;border:0!important}
+#dShop #shopB.shop-redesign .shop-spotlight-copy{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;padding:30px clamp(20px,3vw,38px)}
+#dShop #shopB.shop-redesign .shop-drop-tag{display:inline-flex;padding:7px 10px;background:#D9FF43;color:#101D38;font:800 8px/1 var(--font-sans);letter-spacing:.18em;border-radius:3px}
+#dShop #shopB.shop-redesign .shop-drop-category{color:#B9C9DB;font:700 8px/1.3 var(--font-sans);letter-spacing:.18em}
+#dShop #shopB.shop-redesign .shop-spotlight-copy h4{margin:2px 0;color:#FFFFFF;font:400 clamp(25px,3.4vw,39px)/1.02 var(--vault-display);letter-spacing:0;text-transform:none}
+#dShop #shopB.shop-redesign .shop-spotlight-copy p{max-width:380px;margin:0;color:#D8E1ED;font-size:11px;line-height:1.6;text-transform:none;letter-spacing:0}
+#dShop #shopB.shop-redesign .shop-spotlight-price{display:flex;align-items:baseline;gap:9px;margin:3px 0}
+#dShop #shopB.shop-redesign .shop-spotlight-price strong{color:#D9FF43;font:700 23px/1 var(--font-mono)}
+#dShop #shopB.shop-redesign .shop-spotlight-price span{color:#C5D2E2;font:700 8px/1 var(--font-sans);letter-spacing:.16em}
+#dShop #shopB.shop-redesign .shop-drop-until{color:#E8C77B;font-size:9px;letter-spacing:.12em}
+#dShop #shopB.shop-redesign .shop-feature-cta{min-height:42px;padding:0 18px;margin-top:3px;background:#D9FF43;color:#101D38;border:1px solid #D9FF43;font-weight:800}
+#dShop #shopB.shop-redesign .shop-section-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:8px 0 12px}
+#dShop #shopB.shop-redesign .shop-section-heading h4{margin:5px 0 0;color:#FFFFFF;font:400 25px/1 var(--vault-display);letter-spacing:.02em}
+#dShop #shopB.shop-redesign .shop-item-total{color:#B8C7D8;font:700 8px/1 var(--font-sans);letter-spacing:.16em}
+#dShop #shopB.shop-redesign .shop-category-tabs{display:flex;gap:8px;margin:0 0 14px;padding:0 0 10px;border-bottom:1px solid #344A65;overflow-x:auto}
+#dShop #shopB.shop-redesign .shop-category-tabs button{flex:0 0 auto;padding:10px 13px;border:1px solid #405773;border-radius:5px;background:#172A43;color:#D7E1ED;font-size:9px;letter-spacing:.12em}
+#dShop #shopB.shop-redesign .shop-category-tabs button[aria-selected=true]{background:#D9FF43;color:#101D38;border-color:#D9FF43}
+#dShop #shopB.shop-redesign .shop-toolbar{display:grid;grid-template-columns:minmax(170px,1fr) auto minmax(150px,190px);align-items:center;gap:12px;margin:14px 0}
+#dShop #shopB.shop-redesign .shop-search-new input,#dShop #shopB.shop-redesign .shop-toolbar select{width:100%;min-height:40px;padding:0 12px;background:#101F33;border:1px solid #536A86;border-radius:5px;color:#FFFFFF;font:500 10px var(--font-sans);letter-spacing:.06em}
+#dShop #shopB.shop-redesign .shop-search-new input::placeholder{color:#B9C7D7;opacity:1}
+#dShop #shopB.shop-redesign .shop-filters-new{display:flex;gap:5px;margin:0}
+#dShop #shopB.shop-redesign .shop-filters-new button{min-height:36px;padding:0 10px;border:1px solid #536A86;border-radius:4px;background:#172A43;color:#D8E1ED;font-size:8px;letter-spacing:.1em}
+#dShop #shopB.shop-redesign .shop-filters-new button[aria-pressed=true]{background:#D9FF43;color:#101D38;border-color:#D9FF43}
+#dShop #shopB.shop-redesign .shop-results-head{min-height:25px;margin:0 0 8px}
+#dShop #shopB.shop-redesign .shop-results-head .hint{color:#C3D0DF;font-size:9px;letter-spacing:.14em}
+#dShop #shopB.shop-redesign .shop-results-new .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:13px;padding:0 0 16px}
+#dShop #shopB.shop-redesign .pgrid .card{overflow:hidden;border:1px solid #405773;border-radius:7px;background:#14243A;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+#dShop #shopB.shop-redesign .pgrid .card:hover{transform:translateY(-3px);border-color:#D9FF43;box-shadow:0 10px 26px rgba(0,0,0,.24)}
+#dShop #shopB.shop-redesign .pgrid .card .cv{background:#0D1A2C}
+#dShop #shopB.shop-redesign .pgrid .card .pv{min-height:155px;background:radial-gradient(circle at 50% 30%,#253D5D,#0D1A2C 72%);border-bottom:1px solid #405773}
+#dShop #shopB.shop-redesign .pgrid .card .cb{padding:13px;gap:8px}
+#dShop #shopB.shop-redesign .pgrid .card .cat{color:#B9C9DB;font-size:8px}
+#dShop #shopB.shop-redesign .pgrid .card .shop-flag{border-color:#60758F;color:#D8E1ED}
+#dShop #shopB.shop-redesign .pgrid .card .shop-flag.owned{color:#B9E6C7;border-color:#57916B}
+#dShop #shopB.shop-redesign .pgrid .card .shop-flag.equipped{color:#D9FF43;border-color:#A9C92E}
+#dShop #shopB.shop-redesign .pgrid .card h4{color:#FFFFFF;font:400 20px/1.1 var(--vault-display);letter-spacing:0}
+#dShop #shopB.shop-redesign .pgrid .card p{color:#D1DCE9;font-size:10px;line-height:1.55;text-transform:none;letter-spacing:0}
+#dShop #shopB.shop-redesign .pgrid .card .cf{border-color:#405773;padding-top:10px}
+#dShop #shopB.shop-redesign .pgrid .card .price{color:#D9FF43;font:700 10px/1.2 var(--font-mono);letter-spacing:.02em}
+#dShop #shopB.shop-redesign .pgrid .card .price.own{color:#B9E6C7}
+#dShop #shopB.shop-redesign .pgrid .card .btn{min-height:34px;background:#D9FF43;color:#101D38;border:1px solid #D9FF43;font-size:8px}
+#dShop #shopB.shop-redesign .shop-utilities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+#dShop #shopB.shop-redesign .shop-utility{margin:0;padding:0 12px;border:1px solid #405773;border-radius:5px;background:#101F33}
+#dShop #shopB.shop-redesign .shop-utility summary{padding:13px 0;color:#D8E1ED;font-size:8px;letter-spacing:.14em;cursor:pointer}
+#dShop #shopB.shop-redesign .shop-utility-content{padding:0 0 12px}
+#dShop #shopB.shop-redesign .shop-utility .kv,#dShop #shopB.shop-redesign .shop-utility .rec{border-color:#405773}
+#dShop #shopB.shop-redesign .shop-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid #405773}
+#dShop #shopB.shop-redesign .shop-footer>span{color:#AFC0D3;font-size:8px;letter-spacing:.14em}
+#dShop #shopB.shop-redesign .shop-footer .btn{background:transparent;color:#FFFFFF;border:1px solid #60758F}
+@media(max-width:680px){
+ #dShop #shopB.shop-redesign .shop-topline{align-items:flex-start;padding:18px 14px}
+ #dShop #shopB.shop-redesign .shop-wallet{min-width:112px;padding:10px}
+ #dShop #shopB.shop-redesign .shop-wallet strong{font-size:21px}
+ #dShop #shopB.shop-redesign .shop-spotlight{grid-template-columns:1fr}
+ #dShop #shopB.shop-redesign .shop-spotlight-art{min-height:190px;padding:14px 20px 0}
+ #dShop #shopB.shop-redesign .shop-spotlight-preview{min-height:170px!important}
+ #dShop #shopB.shop-redesign .shop-spotlight-copy{padding:12px 22px 24px}
+ #dShop #shopB.shop-redesign .shop-toolbar{grid-template-columns:1fr}
+ #dShop #shopB.shop-redesign .shop-filters-new{flex-wrap:wrap}
+ #dShop #shopB.shop-redesign .shop-results-new .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #dShop #shopB.shop-redesign .pgrid .card .pv{min-height:125px}
+ #dShop #shopB.shop-redesign .shop-utilities{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+ #dShop #shopB.shop-redesign .shop-topline{flex-direction:column}
+ #dShop #shopB.shop-redesign .shop-wallet{width:100%;text-align:left}
+ #dShop #shopB.shop-redesign .shop-results-new .pgrid{grid-template-columns:1fr}
+ #dShop #shopB.shop-redesign .shop-footer{align-items:flex-start;flex-direction:column}
+}
