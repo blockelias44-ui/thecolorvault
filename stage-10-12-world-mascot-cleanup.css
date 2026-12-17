@@ -781,9 +781,35 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   background:#FFFFFF!important;border-color:#34435E!important;
 }
 
-/* Stage 10.18 — restore the original nav layout; give Shop and Vault Pass
-   a light surface so their dark labels stay readable without hover. */
-.game[data-scene="home"] .site-header nav #navShop,
+/* Stage 10.19 — Shop is an icon-only nav control, matching the
+   account and calendar buttons; Vault Pass keeps its readable text pill. */
+.game[data-scene="home"] .site-header nav #navShop{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:16px;
+  min-width:16px;
+  padding:var(--s1) 0;
+  color:var(--ink-secondary);
+  background:transparent;
+  border:0;
+  border-bottom:1px solid transparent;
+  border-radius:0;
+}
+.game[data-scene="home"] .site-header nav #navShop:hover,
+.game[data-scene="home"] .site-header nav #navShop:focus-visible{
+  color:var(--ink);
+  background:transparent;
+  border-bottom-color:var(--vault-gold);
+}
+.game[data-scene="home"] .site-header nav #navShop svg{
+  display:block;
+  width:16px;
+  height:16px;
+}
+.game[data-scene="home"] .site-header nav #navShop .nav-button-label{
+  display:none;
+}
 .game[data-scene="home"] .site-header nav #navPass{
   color:#101D38;
   background:#F3EFDF;
@@ -791,14 +817,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   border-radius:4px;
   opacity:1;
 }
-.game[data-scene="home"] .site-header nav #navShop:hover,
 .game[data-scene="home"] .site-header nav #navPass:hover,
-.game[data-scene="home"] .site-header nav #navShop:focus-visible,
 .game[data-scene="home"] .site-header nav #navPass:focus-visible{
   color:#101D38;
   background:#D9FF43;
   border-color:#101D38;
-}
-.game[data-scene="home"] .site-header nav #navShop svg{
-  color:#101D38;
 }
