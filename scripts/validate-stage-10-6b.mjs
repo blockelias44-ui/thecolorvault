@@ -6,7 +6,7 @@ const htmlPaths = ['index (2) (1).html', 'index.html'];
 const htmlSources = htmlPaths.map(path => [path, readFileSync(path, 'utf8')]);
 const html = htmlSources[0][1];
 for (const [path, source] of htmlSources) {
-  for (const required of ['function paintShopResults(host)', 'const shopAvailable =', 'function unlockLines(it)', 'Search this collection', 'Not owned', 'UNLOCK REQUIREMENTS']) {
+  for (const required of ['function paintShopResults(host)', 'const shopAvailable =', 'const unlockLines = it =>' , 'Search this collection', 'Not owned', 'UNLOCK REQUIREMENTS']) {
     assert.ok(source.includes(required), `${path} is missing Stage 10.6C shop feature: ${required}`);
   }
   assert.ok(source.includes('!it.archived'), `${path} must hide archived listings from the player shop`);
