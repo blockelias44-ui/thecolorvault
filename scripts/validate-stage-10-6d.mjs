@@ -63,7 +63,7 @@ for (const required of [
   "pp.status = 'won'"
 ]) assert.ok(migration.includes(required), 'Vault Pass migration is missing safeguard: ' + required);
 
-assert.ok(migration.includes('This migration does NOT make puzzle outcomes tamper-proof'),
+assert.ok(migration.toLowerCase().includes('this migration does not make puzzle outcomes tamper-proof'),
   'Migration must document the existing client-editable progress limitation');
 assert.ok(!/stripe|paypal|checkout\.com/i.test(migration), 'Vault Pass must not introduce real-money payment integration');
 const dollarPairs = (migration.match(/\$\$/g) || []).length;
