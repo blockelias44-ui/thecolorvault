@@ -350,6 +350,31 @@ dialog.item{width:min(560px,96vw)}
 @media (max-width:420px){.pgrid{grid-template-columns:1fr}}
 
 /* ===== Stage 10.6C — player-facing Vault Shop ===== */
+.pgrid{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 18px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.pgrid .card{flex:0 0 clamp(230px,27vw,280px);scroll-snap-align:start}
+.card .pv{min-height:174px}
+.card .cb{flex:1}
+.pack-pv{background:radial-gradient(ellipse at 50% 20%,color-mix(in srgb,var(--accent) 16%,var(--surface)),var(--bg) 72%)}
+.icon-pack-preview{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.pack-preview-title{font:500 9px/1 var(--font-mono);letter-spacing:.18em;color:var(--ink-secondary)}
+.pack-symbol-grid{display:grid;grid-template-columns:repeat(3,44px);gap:9px}
+.pack-symbol-tile{width:44px;height:44px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--accent) 36%,var(--border));background:color-mix(in srgb,var(--surface) 82%,transparent);border-radius:8px;padding:8px}
+.pack-symbol-tile img{width:100%;height:100%;object-fit:contain}
+.pack-symbol-tile .dot{width:100%;height:100%}
+.pack-preview-caption{font:500 8px/1 var(--font-sans);letter-spacing:.2em;color:var(--accent)}
+.icon-pack-preview.large .pack-symbol-grid{grid-template-columns:repeat(3,58px);gap:12px}
+.icon-pack-preview.large .pack-symbol-tile{width:58px;height:58px;padding:10px}
+.shop-feature-kicker{display:inline-flex;align-self:flex-start;background:var(--accent);color:var(--on-accent,#17140C);padding:7px 10px;font:700 8px/1 var(--font-sans);letter-spacing:.2em}
+.offer-until{font:500 9px/1.4 var(--font-mono);letter-spacing:.12em;color:var(--accent)}
+.feat.vault-featured{position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 48%,var(--border));background:radial-gradient(ellipse at 15% 50%,color-mix(in srgb,var(--accent) 17%,transparent),transparent 58%),linear-gradient(115deg,var(--surface-raised),var(--surface) 70%);min-height:250px}
+.feat.vault-featured:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 55%,color-mix(in srgb,var(--accent) 6%,transparent))}
+.feat.vault-featured .pv{background:transparent}
+.feat.vault-featured .fb2{position:relative;z-index:1}
+.shop-tabs{display:flex;overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding-bottom:4px}
+.shop-tabs::-webkit-scrollbar{display:none}
+@media(max-width:640px){.pgrid .card{flex-basis:78vw}.feat.vault-featured{min-height:0}.feat.vault-featured .fb2{padding:16px}}
+@media(max-width:420px){.pgrid .card{flex-basis:84vw}}
+
 .shop-head{align-items:center;padding:var(--s2) 0 var(--s4);border-bottom:var(--hair)}
 .shop-head .eyebrow{display:block;color:var(--accent);font:500 9px/1.5 var(--font-sans);letter-spacing:.24em;margin-bottom:8px}
 .shop-head h3{font-size:clamp(28px,4vw,38px);letter-spacing:.01em}
@@ -2187,7 +2212,34 @@ const VaultCloud = (function () {
     else if (it.slot === 'symbols' && it.is_default) delete m.iconset;
     return m;
   }
+  function iconPackPreview(it, big) {
+    const registry = window.VaultAssets && typeof window.VaultAssets.getAll === 'function' ? window.VaultAssets.getAll() : null;
+    const sets = registry && Array.isArray(registry.icon_sets) ? registry.icon_sets : [];
+    const setObj = sets.find(set => set.shop_item_id === it.id);
+    if (!setObj || !setObj.items) return null;
+    const assets = registry.assets || [];
+    const colors = ['crimson','amber','emerald','azure','violet','ivory'];
+    const panel = el('div', 'icon-pack-preview' + (big ? ' large' : ''));
+    const title = el('span', 'pack-preview-title', setObj.name || it.name);
+    panel.appendChild(title);
+    const grid = el('div', 'pack-symbol-grid');
+    colors.forEach(color => {
+      const slot = 'sym_' + color, assetId = setObj.items[slot];
+      const asset = assetId && assets.find(a => a.id === assetId);
+      const tile = el('span', 'pack-symbol-tile');
+      if (asset && asset.public_url) {
+        const img = document.createElement('img'); img.src = asset.public_url; img.alt = color + ' symbol'; img.loading = 'lazy'; tile.appendChild(img);
+      } else {
+        const dot = el('i', 'dot c-' + color); tile.appendChild(dot);
+      }
+      grid.appendChild(tile);
+    });
+    panel.appendChild(grid);
+    panel.appendChild(el('span', 'pack-preview-caption', '6 SYMBOLS INCLUDED'));
+    return panel;
+  }
   function preview(it, big) {
+    if (it.slot === 'symbols' && !it.is_default) { const pack = iconPackPreview(it, big); if (pack) { const shell = el('div', 'pv' + (big ? ' lg' : '') + ' pack-pv'); shell.setAttribute('role', 'img'); shell.setAttribute('aria-label', 'Preview of the symbols included in ' + it.name); shell.appendChild(pack); return shell; } }
     const w = el('div', 'pv' + (big ? ' lg' : '')); w.setAttribute('role', 'img'); w.setAttribute('aria-label', 'Preview of ' + it.name); const pva = pvAttrs(it); setAttrs(w, pva); if (window.VaultAssets && pva.theme) { const ct = window.VaultAssets.resolveTheme(pva.theme); if (ct) window.VaultAssets.applyThemeVariables(w, ct); }
     if (it.category === 'profile') {
       const p = el('div', 'pvp'), who = el('div', 'who'), nm = el('div');
@@ -2278,8 +2330,8 @@ const VaultCloud = (function () {
     if (u) { const hi = el('details', 'terms txl'), hs2 = el('summary', null, 'Credit history'); hi.appendChild(hs2); if (!shop.tx.length) hi.appendChild(el('p', null, 'No credits earned yet. Complete today’s vault to start.')); shop.tx.forEach(x => { const r = el('div', 'rec'); const nm = x.transaction_type === 'purchase' ? 'Purchased ' + ((itemOf(String(x.reason).slice(9)) || {}).name || 'item') : (REASON[x.reason] || 'Credits'); r.appendChild(el('span', null, fmtDate(String(x.created_at).slice(0, 10)).replace(' UTC', '') + ' · ' + nm)); r.appendChild(el('b', null, (x.amount > 0 ? '+' : '') + x.amount)); hi.appendChild(r); }); b.appendChild(hi); }
     const available = shop.items.filter(shopAvailable);
     const feat = available.filter(i => !isOwned(i) && i.preview_configuration && i.preview_configuration.featured)[0] || available.filter(i => !isOwned(i)).sort((x, y) => Number(x.price)-Number(y.price))[0];
-    if (feat) { const f = el('section', 'feat'); f.setAttribute('aria-label', 'Featured cosmetic'); const pvb = el('div'); pvb.appendChild(preview(feat, true)); pvb.firstChild.style.height = '100%'; f.appendChild(pvb);
-      const r = el('div', 'fb2'); r.appendChild(el('span', 'cat', 'SELECTED · ' + catOf(feat))); r.appendChild(el('h4', null, feat.name)); r.appendChild(el('p', null, feat.description)); r.appendChild(el('span', 'price', Number(feat.price).toLocaleString() + ' credits')); const a = el('div', 'actions'); a.style.justifyContent = 'flex-start'; a.style.margin = '0'; a.appendChild(btn('Explore item', 'primary sm', () => openItem(feat.id))); r.appendChild(a); f.appendChild(r); b.appendChild(f); }
+    if (feat) { const f = el('section', 'feat'); f.setAttribute('aria-label', 'Featured cosmetic'); f.classList.add('vault-featured'); const pvb = el('div'); pvb.appendChild(preview(feat, true)); pvb.firstChild.style.height = '100%'; f.appendChild(pvb);
+      const r = el('div', 'fb2'); const offerEnd = feat.available_until ? Date.parse(feat.available_until) : NaN; const hasOfferWindow = Number.isFinite(offerEnd) && offerEnd >= Date.now(); r.appendChild(el('span', 'shop-feature-kicker', hasOfferWindow ? 'LIMITED-TIME DROP' : 'FEATURED DROP')); r.appendChild(el('span', 'cat', 'SELECTED · ' + catOf(feat))); r.appendChild(el('h4', null, feat.name)); r.appendChild(el('p', null, feat.description)); r.appendChild(el('span', 'price', Number(feat.price).toLocaleString() + ' credits')); if (hasOfferWindow) r.appendChild(el('span', 'offer-until', 'AVAILABLE UNTIL ' + new Date(offerEnd).toLocaleDateString(undefined, {day:'numeric',month:'short',year:'numeric'}))); const a = el('div', 'actions'); a.style.justifyContent = 'flex-start'; a.style.margin = '0'; a.appendChild(btn('Explore item', 'primary sm', () => openItem(feat.id))); r.appendChild(a); f.appendChild(r); b.appendChild(f); }
     const tabs = el('div', 'tabs shop-tabs'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Shop categories');
     CATS.forEach(c => { const count = available.filter(i => i.category === c[0]).length; const x = el('button', null, c[1] + '  ' + count); x.type = 'button'; x.setAttribute('role', 'tab'); x.setAttribute('aria-selected', String(shop.tab === c[0])); x.addEventListener('click', () => { shop.tab = c[0]; paintShop(); }); tabs.appendChild(x); }); b.appendChild(tabs);
     const controls = el('div', 'shop-controls');
