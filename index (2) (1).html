@@ -1190,42 +1190,60 @@ body:before{
       <div class="vault-home-foot"><span><i></i> DAILY CHALLENGE</span><span><i></i> GLOBAL RESET</span><span><i></i> ONE SHARED CODE</span></div>
     </div>
     <div class="vault-scene" aria-hidden="true">
-      <svg viewBox="0 0 460 330" role="presentation">
-        <defs>
-          <radialGradient id="vaultCore" cx="50%" cy="45%" r="58%">
-            <stop offset="0" stop-color="#d8b879" stop-opacity=".28"/>
-            <stop offset=".48" stop-color="#b58b4b" stop-opacity=".09"/>
-            <stop offset="1" stop-color="#b58b4b" stop-opacity="0"/>
-          </radialGradient>
-          <linearGradient id="vaultSteel" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#f1dfb8" stop-opacity=".8"/>
-            <stop offset=".35" stop-color="#9c835c" stop-opacity=".38"/>
-            <stop offset="1" stop-color="#d8c49d" stop-opacity=".12"/>
-          </linearGradient>
-          <filter id="vaultGlow"><feGaussianBlur stdDeviation="8"/></filter>
-        </defs>
-        <circle cx="248" cy="158" r="151" fill="url(#vaultCore)"/>
-        <circle cx="248" cy="158" r="139" fill="none" stroke="url(#vaultSteel)" stroke-width="1.2" opacity=".72"/>
-        <circle cx="248" cy="158" r="126" fill="none" stroke="#d8b879" stroke-opacity=".23" stroke-width="13" stroke-dasharray="1 5"/>
-        <circle cx="248" cy="158" r="111" fill="none" stroke="url(#vaultSteel)" stroke-width="2"/>
-        <circle cx="248" cy="158" r="99" fill="none" stroke="#d8b879" stroke-opacity=".22" stroke-width="1"/>
-        <circle cx="248" cy="158" r="79" fill="none" stroke="url(#vaultSteel)" stroke-width="8" stroke-dasharray="34 9" opacity=".68"/>
-        <circle cx="248" cy="158" r="61" fill="#12171b" fill-opacity=".92" stroke="#d8b879" stroke-opacity=".5" stroke-width="1.5"/>
-        <circle cx="248" cy="158" r="43" fill="none" stroke="#d8b879" stroke-opacity=".42" stroke-width="1"/>
-        <circle cx="248" cy="158" r="18" fill="#d8b879" fill-opacity=".12" filter="url(#vaultGlow)"/>
-        <circle cx="248" cy="158" r="9" fill="#d8b879" fill-opacity=".72"/>
-        <path d="M248 18V58M248 258V298M108 158H148M348 158H388M149 59L177 87M319 229L347 257M347 59L319 87M177 229L149 257" stroke="#d8b879" stroke-opacity=".48" stroke-width="1.5"/>
-        <path d="M248 78L266 112L303 116L276 142L283 180L248 162L213 180L220 142L193 116L230 112Z" fill="none" stroke="url(#vaultSteel)" stroke-width="1.2" opacity=".8"/>
-        <path d="M248 116V200M206 158H290M218 128L278 188M278 128L218 188" stroke="#d8b879" stroke-opacity=".25" stroke-width="1"/>
-        <g fill="#d8b879" opacity=".72">
-          <circle cx="248" cy="30" r="2.5"/><circle cx="248" cy="286" r="2.5"/>
-          <circle cx="120" cy="158" r="2.5"/><circle cx="376" cy="158" r="2.5"/>
-          <circle cx="158" cy="68" r="2"/><circle cx="338" cy="68" r="2"/>
-          <circle cx="158" cy="248" r="2"/><circle cx="338" cy="248" r="2"/>
-        </g>
-        <path d="M30 286H116M30 278V294M116 278V294M380 30H438M380 22V38M438 22V38" stroke="#d8b879" stroke-opacity=".38"/>
-        <path d="M28 42H112M28 42V74M348 286H432M432 254V286" fill="none" stroke="#d8b879" stroke-opacity=".22"/>
-      </svg>
+      <svg viewBox="0 0 900 600" role="presentation" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="chamberWall" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#52616a" stop-opacity=".48"/><stop offset=".48" stop-color="#1b2831" stop-opacity=".2"/><stop offset="1" stop-color="#070b10" stop-opacity=".92"/></linearGradient>
+    <linearGradient id="vaultMetal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0d7a2" stop-opacity=".88"/><stop offset=".24" stop-color="#8f7752" stop-opacity=".52"/><stop offset=".56" stop-color="#29343b" stop-opacity=".96"/><stop offset=".82" stop-color="#a88a5a" stop-opacity=".5"/><stop offset="1" stop-color="#f0d7a2" stop-opacity=".72"/></linearGradient>
+    <radialGradient id="vaultHeart"><stop stop-color="#f4d9a1" stop-opacity=".92"/><stop offset=".18" stop-color="#c59b5d" stop-opacity=".34"/><stop offset=".62" stop-color="#9d7845" stop-opacity=".1"/><stop offset="1" stop-color="#9d7845" stop-opacity="0"/></radialGradient>
+    <linearGradient id="floorGlow" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d8b879" stop-opacity=".24"/><stop offset="1" stop-color="#d8b879" stop-opacity="0"/></linearGradient>
+    <filter id="vaultBloom"><feGaussianBlur stdDeviation="13"/></filter>
+    <filter id="vaultSoft"><feGaussianBlur stdDeviation="3"/></filter>
+    <pattern id="wallGrid" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M38 0H0V38" fill="none" stroke="#d8b879" stroke-opacity=".1" stroke-width="1"/></pattern>
+  </defs>
+  <path d="M54 68L320 18H836L884 76V440L620 566H154L22 450Z" fill="url(#chamberWall)" stroke="#d8b879" stroke-opacity=".17"/>
+  <path d="M54 68L320 18V435L154 566L22 450V150Z" fill="url(#wallGrid)" opacity=".55"/>
+  <path d="M320 18H836L884 76H320Z" fill="#d8b879" fill-opacity=".035"/>
+  <path d="M320 18V435M836 18V440M54 68L22 450M884 76V440" stroke="#d8b879" stroke-opacity=".28" stroke-width="2"/>
+  <path d="M90 105H280V392H90ZM690 94H816V395H690Z" fill="#05090d" fill-opacity=".36" stroke="#d8b879" stroke-opacity=".2"/>
+  <path d="M105 120H265V377H105ZM704 109H802V378H704Z" fill="none" stroke="#8e9ba1" stroke-opacity=".2" stroke-width="7"/>
+  <path d="M22 450L154 566H620L884 440" fill="#080e13" fill-opacity=".88" stroke="#d8b879" stroke-opacity=".2"/>
+  <path d="M154 566L430 340M620 566L580 340M22 450L430 340M884 440L580 340" stroke="#d8b879" stroke-opacity=".12"/>
+  <path d="M180 566L450 340H560L790 566" fill="url(#floorGlow)" opacity=".42"/>
+  <g stroke="#d8b879" stroke-opacity=".18" fill="none">
+    <path d="M220 566L455 350M320 566L480 350M430 566L505 350M540 566L530 350M650 566L555 350M760 566L580 350"/>
+    <path d="M92 482H808M138 520H725M210 548H655"/>
+  </g>
+  <path d="M374 72L530 26L690 72L782 176V350L690 455L530 500L374 455L282 350V176Z" fill="#0b1218" fill-opacity=".52" stroke="#d8b879" stroke-opacity=".24" stroke-width="2"/>
+  <path d="M390 92L530 52L674 92L754 184V344L674 434L530 474L390 434L310 344V184Z" fill="none" stroke="url(#vaultMetal)" stroke-width="12" opacity=".8"/>
+  <path d="M406 108L530 72L658 108L732 192V336L658 418L530 454L406 418L332 336V192Z" fill="none" stroke="#d8b879" stroke-opacity=".23" stroke-width="2" stroke-dasharray="2 9"/>
+  <circle cx="530" cy="263" r="205" fill="url(#vaultHeart)" filter="url(#vaultBloom)"/>
+  <circle cx="530" cy="263" r="176" fill="#111920" fill-opacity=".92" stroke="url(#vaultMetal)" stroke-width="15"/>
+  <circle cx="530" cy="263" r="155" fill="none" stroke="#d8b879" stroke-opacity=".42" stroke-width="2"/>
+  <circle cx="530" cy="263" r="140" fill="none" stroke="#d8b879" stroke-opacity=".32" stroke-width="9" stroke-dasharray="1 7"/>
+  <circle cx="530" cy="263" r="119" fill="none" stroke="url(#vaultMetal)" stroke-width="5"/>
+  <circle cx="530" cy="263" r="98" fill="#0a1117" stroke="#d8b879" stroke-opacity=".48" stroke-width="2"/>
+  <circle cx="530" cy="263" r="77" fill="none" stroke="#d8b879" stroke-opacity=".25" stroke-width="1"/>
+  <path d="M530 166L550 225L612 225L562 264L580 326L530 289L480 326L498 264L448 225L510 225Z" fill="#caa66d" fill-opacity=".06" stroke="url(#vaultMetal)" stroke-width="2"/>
+  <circle cx="530" cy="263" r="39" fill="url(#vaultHeart)"/>
+  <circle cx="530" cy="263" r="17" fill="#d9b979" fill-opacity=".13" stroke="#f1d8a6" stroke-opacity=".76" stroke-width="2"/>
+  <circle cx="530" cy="263" r="6" fill="#f3d9a3" filter="url(#vaultSoft)"/>
+  <g stroke="#d8b879" stroke-width="3" stroke-linecap="round" opacity=".68">
+    <path d="M530 59V104M530 422V467M326 263H371M689 263H734M386 119L418 151M642 375L674 407M674 119L642 151M418 375L386 407"/>
+  </g>
+  <g fill="#e2c58f">
+    <circle cx="530" cy="58" r="4"/><circle cx="530" cy="468" r="4"/><circle cx="325" cy="263" r="4"/><circle cx="735" cy="263" r="4"/>
+    <circle cx="385" cy="118" r="3"/><circle cx="675" cy="118" r="3"/><circle cx="385" cy="408" r="3"/><circle cx="675" cy="408" r="3"/>
+  </g>
+  <g stroke="#d8b879" stroke-opacity=".55" fill="none">
+    <path d="M80 84H215M80 84V114M820 86H860V126M52 416H108V452M790 472H850V430"/>
+    <path d="M118 140H250M118 140V166M718 142H790M790 142V166"/>
+  </g>
+  <g fill="#e1c18a" opacity=".68">
+    <circle cx="170" cy="205" r="2"/><circle cx="220" cy="310" r="1.5"/><circle cx="760" cy="208" r="2"/><circle cx="730" cy="330" r="1.5"/><circle cx="420" cy="40" r="1.5"/><circle cx="650" cy="520" r="2"/>
+  </g>
+  <path d="M320 18L530 72L836 18M22 450L332 336M884 440L732 336" stroke="#d8b879" stroke-opacity=".11" stroke-width="16" filter="url(#vaultSoft)"/>
+</svg>
+      
       <div class="vault-scene-caption"><span>THE VAULT</span><strong>SECURE // DAILY</strong></div>
     </div>
   </section>
