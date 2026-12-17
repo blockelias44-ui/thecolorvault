@@ -2,8 +2,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const htmlPath = 'index (2) (1).html';
-const html = readFileSync(htmlPath, 'utf8');
+const htmlPaths = ['index (2) (1).html', 'index.html'];
+const htmlSources = htmlPaths.map(path => [path, readFileSync(path, 'utf8')]);
+const html = htmlSources[0][1];
+for (const [path, source] of htmlSources) {
+  for (const required of ['function paintShopResults(host)', 'const shopAvailable =', 'function unlockLines(it)', 'Search this collection', 'Not owned', 'UNLOCK REQUIREMENTS']) {
+    assert.ok(source.includes(required), `${path} is missing Stage 10.6C shop feature: ${required}`);
+  }
+  assert.ok(source.includes('!it.archived'), `${path} must hide archived listings from the player shop`);
+  assert.ok(source.includes('if (isOwned(it))'), `${path} must prevent duplicate purchases in the client flow`);
+}
 const studioJs = readFileSync('vault-studio.js', 'utf8');
 const migration = readFileSync('supabase-stage-10-6b-management.sql', 'utf8');
 const stage105 = readFileSync('supabase-stage-10-5 (1).sql', 'utf8');
@@ -27,15 +35,17 @@ assert.ok(migration.includes('si.available_from <= now()') && migration.includes
 
 new vm.Script(studioJs, { filename: 'vault-studio.js' });
 
-const scriptTags = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
 let parsedInlineScripts = 0;
-for (const [index, match] of scriptTags.entries()) {
-  const attrs = match[1] || '';
-  if (/\bsrc\s*=/.test(attrs)) continue;
-  const type = (attrs.match(/\btype\s*=\s*["']([^"']+)["']/i) || [])[1] || '';
-  if (type && !/^(?:text|application)\/javascript(?:;.*)?$/i.test(type)) continue;
-  new vm.Script(match[2], { filename: `index-inline-${index + 1}.js` });
-  parsedInlineScripts++;
+for (const [htmlPath, source] of htmlSources) {
+  const scriptTags = [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  for (const [index, match] of scriptTags.entries()) {
+    const attrs = match[1] || '';
+    if (/\bsrc\s*=/.test(attrs)) continue;
+    const type = (attrs.match(/\btype\s*=\s*["']([^"']+)["']/i) || [])[1] || '';
+    if (type && !/^(?:text|application)\/javascript(?:;.*)?$/i.test(type)) continue;
+    new vm.Script(match[2], { filename: `${htmlPath}-inline-${index + 1}.js` });
+    parsedInlineScripts++;
+  }
 }
 assert.ok(parsedInlineScripts > 0, 'Expected at least one inline JavaScript block');
 
@@ -56,5 +66,5 @@ for (const required of [
   assert.ok(migration.includes(required), `Migration is missing expected safeguard: ${required}`);
 }
 
-console.log(`PASS: vault-studio.js parsed; ${parsedInlineScripts} inline game scripts parsed; migration static safeguards present.`);
+console.log(`PASS: vault-studio.js parsed; ${parsedInlineScripts} inline game scripts parsed across both game entry files; Stage 10.6B migration and Stage 10.6C shop safeguards present.`);
 console.log('NOTE: This is a static smoke test, not a PostgreSQL migration or browser integration test.');
