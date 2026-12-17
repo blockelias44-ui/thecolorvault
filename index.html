@@ -2457,7 +2457,7 @@ const VaultCloud = (function () {
 
 
   /* ---- Stage 10.6D: seasonal Vault Pass ---- */
-  const vaultPass = { data:null, loading:false, error:'', claiming:null, unlocking:false };
+
   async function loadVaultPass() {
     if (!sUser() || !cloud) { vaultPass.data = null; vaultPass.error = ''; vaultPass.loading = false; return; }
     if (vaultPass.loading) return;
