@@ -1032,3 +1032,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .shop-bundle-item>.btn{grid-column:1/-1;width:100%}
 }
 @media(prefers-reduced-motion:reduce){#dShop #shopB.shop-game-store .shop-featured-slide{animation:none}}
+
+/* Stage 10.21 — item-detail rarity and section navigation finishing */
+#dItem .item-meta{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+#dItem .item-meta .shop-rarity{display:inline-flex;padding:5px 8px;border:1px solid currentColor;border-radius:4px;font:900 7px/1 var(--font-sans);letter-spacing:.14em}
+#dItem .item-meta .shop-rarity.common{color:#D0DAE7}
+#dItem .item-meta .shop-rarity.rare{color:#71C5FF}
+#dItem .item-meta .shop-rarity.epic{color:#C7A0FF}
+#dItem .item-meta .shop-rarity.legendary{color:#FFD078}
+#dItem .item-meta .shop-rarity.mythic{color:#FF91B7}
+#dShop #shopB.shop-game-store .shop-empty{padding:24px;color:#E1EAF5;background:#14243A;border:1px solid #405773;border-radius:8px}
