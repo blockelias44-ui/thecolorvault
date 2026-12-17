@@ -125,3 +125,127 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .vault-mascot,.cv-reward-moment,.cv-reward-card{animation:none!important}
  .cv-reward-dismiss:hover{transform:none}
 }
+
+
+/* Stage 10.12 hotfix — restore the playable home hub and prevent hero clipping. */
+.game[data-scene="home"]{
+  height:auto!important;
+  min-height:100svh;
+  grid-template-rows:auto 1fr auto;
+  overflow:visible;
+}
+.game[data-scene="home"] main{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"hero" "hub";
+  grid-template-rows:auto auto;
+  align-content:start;
+  align-items:stretch;
+  gap:clamp(18px,3vh,30px);
+  height:auto;
+  min-height:0;
+  overflow:visible;
+  padding-bottom:clamp(24px,5vh,52px);
+}
+.game[data-scene="home"] main>section[aria-label="Today"]{
+  grid-area:hero;
+  display:flex!important;
+  height:auto!important;
+  min-height:clamp(500px,68svh,700px)!important;
+  max-height:none!important;
+  overflow:hidden;
+}
+.game[data-scene="home"] main>section.game-hub{
+  grid-area:hub;
+  display:grid!important;
+  position:relative;
+  width:100%;
+  min-width:0;
+  max-width:none;
+  visibility:visible!important;
+  opacity:1!important;
+}
+.game[data-scene="home"] .vault-hero-copy{
+  width:min(64%,760px);
+  max-width:760px!important;
+  flex:0 1 760px;
+  padding-block:clamp(12px,2vh,24px);
+}
+.game[data-scene="home"] .vault-hero h1{
+  max-width:100%!important;
+  line-height:1.04;
+  overflow:visible;
+  text-wrap:balance;
+}
+.game[data-scene="home"] .vault-hero .tagline,
+.game[data-scene="home"] .vault-hero .rules{
+  max-width:58ch;
+  overflow-wrap:anywhere;
+}
+.game[data-scene="home"] .vault-enter{
+  display:inline-flex!important;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  position:relative;
+  z-index:8;
+  width:auto;
+  min-width:min(280px,100%);
+  min-height:60px;
+  margin-top:clamp(18px,3vh,30px);
+  padding:0 30px;
+  border:3px solid #101d38;
+  border-radius:9px;
+  background:#d9ff43;
+  color:#101d38;
+  box-shadow:5px 5px 0 #101d38;
+  font:1000 14px/1 ui-sans-serif,system-ui,sans-serif;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.game[data-scene="home"] .vault-enter:after{content:"→";font-size:22px}
+.game[data-scene="home"] .vault-enter:hover{
+  transform:translate(2px,2px);
+  box-shadow:3px 3px 0 #101d38;
+  filter:none;
+}
+.game[data-scene="home"] .vault-home-foot{
+  display:flex!important;
+  flex-wrap:wrap;
+  gap:8px 14px;
+  margin-top:18px;
+}
+.game[data-scene="home"] .hub-heading{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:end;
+  justify-content:space-between;
+  gap:12px;
+}
+.game[data-scene="home"] .hub-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+.game[data-scene="home"] .hub-tile{
+  min-height:clamp(190px,24vw,250px);
+}
+@media(max-width:900px){
+  .game[data-scene="home"] .vault-hero-copy{width:68%;max-width:68%!important}
+  .game[data-scene="home"] .hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+  .game[data-scene="home"] main{gap:16px;padding-top:14px}
+  .game[data-scene="home"] main>section[aria-label="Today"]{
+    min-height:0!important;
+    padding:24px 18px 190px!important;
+  }
+  .game[data-scene="home"] .vault-hero-copy{
+    width:100%;max-width:100%!important;padding:0!important;
+  }
+  .game[data-scene="home"] .vault-hero h1{max-width:100%!important;font-size:clamp(34px,10vw,50px)}
+  .game[data-scene="home"] .vault-enter{width:100%;min-width:0;min-height:58px}
+  .game[data-scene="home"] .vault-mascot{width:104px;right:12px;bottom:10px}
+  .game[data-scene="home"] .vault-world-stamp{left:12px;bottom:12px;max-width:calc(100% - 130px);font-size:7px}
+  .game[data-scene="home"] .hub-grid{grid-template-columns:1fr}
+  .game[data-scene="home"] .hub-tile{min-height:190px}
+}
