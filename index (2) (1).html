@@ -3097,7 +3097,7 @@ const VaultCloud = (function () {
     if (!pool.length) return [];
     const monday=shopWeekStart(), seed=Math.floor(monday.getTime()/604800000);
     const start=((seed%pool.length)+pool.length)%pool.length;
-    return Array.from({length:Math.min(count,pool.length)},(_,n)=>pool[(start+n*3)%pool.length]);
+    return Array.from({length:Math.min(count,pool.length)},(_,n)=>pool[(start+n)%pool.length]);
   }
   function shopItemRow(title, kicker, items, id) {
     if (!items.length) return null;
@@ -3214,6 +3214,9 @@ const VaultCloud = (function () {
       const dots=el('div','shop-carousel-dots');featuredItems.forEach((it,n)=>{const dot=btn(String(n+1),'shop-carousel-dot',()=>{index=n;shop.featuredIndex=index;renderSlide()});dot.setAttribute('aria-label','Show featured item '+(n+1));dots.appendChild(dot)});
       controls.appendChild(dots);section.appendChild(controls);b.appendChild(section);renderSlide();
     }
+    const jumpNav=el('nav','shop-jump-nav');jumpNav.setAttribute('aria-label','Shop sections');
+    CATS.forEach(c=>{const x=btn(c[1],'shop-jump-link',()=>{const target=document.getElementById('shop-cat-'+c[0]);if(target)target.scrollIntoView({behavior:'smooth',block:'start'})});jumpNav.appendChild(x)});
+    b.appendChild(jumpNav);
     const weekly=weeklyShopItems(available,4);
     if(weekly.length){const section=shopItemRow('WEEKLY OFFERS','A FRESH ROTATION EVERY MONDAY',weekly,'shop-weekly');
       if(section){const note=el('p','shop-rotation-note','ROTATES WEEKLY  ·  NEXT ROTATION '+new Date(shopWeekStart().getTime()+604800000).toLocaleDateString(undefined,{day:'numeric',month:'short',timeZone:'UTC'}).toUpperCase());section.appendChild(note);b.appendChild(section);}}
@@ -3241,6 +3244,10 @@ const VaultCloud = (function () {
       });
       section.appendChild(rail);b.appendChild(section);
     }
+    CATS.forEach(c=>{
+      const row=shopItemRow(c[1],'EXPLORE THE CATEGORY',available.filter(i=>i.category===c[0]).slice(0,8),'shop-cat-'+c[0]);
+      if(row)b.appendChild(row);
+    });
     const allHead=el('div','shop-section-heading'),allCopy=el('div');allCopy.appendChild(el('span','shop-overline','BROWSE EVERYTHING'));
     allCopy.appendChild(el('h4',null,'THE COLLECTION'));allHead.appendChild(allCopy);
     allHead.appendChild(el('span','shop-item-total',available.length+' ITEMS'));b.appendChild(allHead);
