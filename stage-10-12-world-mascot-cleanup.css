@@ -598,3 +598,185 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .dlg,.vcs-shell{forced-color-adjust:auto}
   .dlg button,.vcs-shell button{border:1px solid ButtonText}
 }
+
+
+/* Stage 10.15 — enforce contrast by surface, not by element name.
+   Light surfaces always get dark copy. Dark surfaces always get light copy. */
+
+/* Restore dark copy throughout the light gameplay scene and the light hub chrome. */
+.game[data-scene="play"],
+.game[data-scene="play"] main,
+.game[data-scene="play"] main :where(h1,h2,h3,h4,h5,h6,p,span,label,small,li,b,strong,em,output),
+.game[data-scene="play"] .status,
+.game[data-scene="play"] .meta,
+.game[data-scene="play"] .rules,
+.game[data-scene="play"] .counter-row,
+.game[data-scene="play"] .key,
+.game[data-scene="play"] .hist-empty {
+  color:#101D38!important;
+}
+.game[data-scene="play"] .label,
+.game[data-scene="play"] .swatch .nm,
+.game[data-scene="play"] .row .n,
+.game[data-scene="play"] .fb,
+.game[data-scene="play"] .pg th,
+.game[data-scene="play"] .pg td {
+  color:#34435E!important;
+}
+.game[data-scene="play"] .btn,
+.game[data-scene="play"] .btn:not(.primary),
+.game[data-scene="play"] nav button,
+.game[data-scene="play"] .linkb {
+  color:#101D38!important;
+}
+.game[data-scene="play"] input,
+.game[data-scene="play"] select,
+.game[data-scene="play"] textarea {
+  background:#FFFFFF!important;color:#101D38!important;border:2px solid #34435E!important;
+}
+.game[data-scene="play"] input::placeholder,
+.game[data-scene="play"] textarea::placeholder {color:#53617A!important;opacity:1!important}
+
+/* Home screen: blue hero is dark; surrounding hub and navigation are light. */
+.game[data-scene="home"] .vault-hero :where(h1,h2,h3,p,span,small,label,li,b,strong,em) {
+  color:#FFFFFF!important;
+}
+.game[data-scene="home"] .vault-hero :where(.vault-hero-eyebrow,.rules b,.vault-mascot-tag) {
+  color:#101D38!important;
+}
+.game[data-scene="home"] .hub-heading :where(h1,h2,h3,p,span,small,strong,b),
+.game[data-scene="home"] .hub-live,
+.game[data-scene="home"] .hub-footer,
+.game[data-scene="home"] .site-header :where(a,button,span,strong),
+.game[data-scene="home"] .site-footer :where(a,span,strong) {
+  color:#101D38!important;
+}
+.game[data-scene="home"] .hub-tile-copy {
+  background:linear-gradient(180deg,rgba(8,14,24,.92),#080E18)!important;
+}
+.game[data-scene="home"] .hub-tile-copy :where(small,strong,em,b,span) {
+  color:#FFFFFF!important;
+}
+.game[data-scene="home"] .hub-tile-copy b,
+.game[data-scene="home"] .hub-tile-copy .accent {
+  color:#D9FF43!important;
+}
+.game[data-scene="home"] .vault-enter {
+  color:#101D38!important;background:#D9FF43!important;
+}
+
+/* All dialogs use a dark surface system. Nested cards are dark too, so no
+   white text is ever left sitting on the old pale-paper card backgrounds. */
+.dlg,
+.dlg .dlg-b,
+.dlg .tool,
+.dlg .opt,
+.dlg .grid,
+.dlg .grid>div,
+.dlg .shop-note,
+.dlg .pass-note,
+.dlg .pass-mission,
+.dlg .pass-track,
+.dlg .pass-track.premium,
+.dlg .pass-lock,
+.dlg .pass-reward,
+.dlg .feat,
+.dlg .card,
+.dlg .shop-section,
+.dlg .shop-panel,
+.dlg .shop-results,
+.dlg .shop-results .card,
+.dlg .shop-feature,
+.dlg .shop-feature .fb2,
+.dlg .vcs-panel {
+  background-color:#14243A!important;
+  color:#F7F9FC!important;
+  border-color:#526984!important;
+}
+.dlg :where(h1,h2,h3,h4,h5,h6,strong,b,legend,summary,.num,.res,.item-name,.price,.cost,.cat) {
+  color:#FFFFFF!important;
+}
+.dlg :where(p,li,label,small,span,em,output,dt,dd,.meta,.muted,.hint,.desc,.caption,.sub,.note,.help,.secondary,.pass-meta,.pass-reward-state) {
+  color:#D8E1ED!important;
+  opacity:1!important;
+}
+.dlg .dlg-h {
+  background:#0B1423!important;color:#FFFFFF!important;border-color:#526984!important;
+}
+.dlg .dlg-h :where(h1,h2,h3,span,b,strong) {color:#FFFFFF!important}
+.dlg .dlg-b {background:#111F33!important}
+.dlg .pass-hero,
+.dlg .pass-preview-hero {
+  background:linear-gradient(120deg,#203B61,#0B1423)!important;
+  color:#FFFFFF!important;border-color:#7188A7!important;
+}
+.dlg .pass-hero :where(h1,h2,h3,h4,p,span,small,strong,b,label) {color:#FFFFFF!important}
+.dlg .pass-hero .pass-kicker,
+.dlg .pass-hero .pass-level strong {color:#D9FF43!important}
+.dlg .shop-feature-kicker,
+.dlg .badge,.dlg .tag,.dlg [class*="pill"],
+.dlg .pass-badge {
+  background:#D9FF43!important;color:#101D38!important;border-color:#101D38!important;
+}
+.dlg .btn.primary,.dlg button.primary,.dlg [data-primary="true"],
+.dlg .vault-enter {
+  background:#D9FF43!important;color:#101D38!important;border-color:#D9FF43!important;
+}
+.dlg button:not(.primary):not(.btn.primary),
+.dlg .btn:not(.primary) {
+  background:#263B58!important;color:#FFFFFF!important;border-color:#7188A7!important;
+}
+.dlg button:disabled,.dlg .btn:disabled {
+  background:#35445A!important;color:#E1E7EF!important;border-color:#718096!important;opacity:1!important;
+}
+
+/* Shop and pass can include nested legacy classes with their own pale backgrounds. */
+#dShop :where(.feat,.fb2,.card,.cb,.pv,.shop-note,.shop-section,.shop-panel,.shop-results,.shop-results .card) {
+  color:#F7F9FC!important;
+}
+#dShop :where(.feat,.card,.shop-note,.shop-section,.shop-panel,.shop-results,.shop-results .card) {
+  background-color:#172A43!important;border-color:#526984!important;
+}
+#dShop .pv {background:#0D192B!important}
+#dShop :where(.feat h1,.feat h2,.feat h3,.feat h4,.card h1,.card h2,.card h3,.card h4,.item-name,.price,.cat) {
+  color:#FFFFFF!important;
+}
+#dShop :where(.feat p,.card p,.card small,.cb p,.cb small,.feat small,.feat label) {
+  color:#D8E1ED!important;opacity:1!important;
+}
+#dPass :where(.pass-mission,.pass-track,.pass-track.premium,.pass-reward,.pass-note) {
+  background:#172A43!important;color:#F7F9FC!important;border-color:#526984!important;
+}
+#dPass :where(.pass-mission strong,.pass-track h5,.pass-reward strong,.pass-rlevel) {color:#FFFFFF!important}
+#dPass :where(.pass-mission p,.pass-mission small,.pass-reward small,.pass-meta,.pass-note) {color:#D8E1ED!important}
+
+/* Creative Studio: dark shell, dark nested cards, light copy and inputs. */
+.vcs-shell,
+.vcs-shell :where(.vcs-main,.vcs-side,.vcs-topbar,.vcs-panel,.vcs-inspector,.vcs-kpi,.vcs-asset-card,.vcs-map-card,.vcs-list-btn,.vcs-theme-stage,.vcs-pv-frame,.vcs-dropzone,.vcs-thumb,.vcs-insp-preview) {
+  background-color:#111F33!important;color:#F7F9FC!important;border-color:#526984!important;
+}
+.vcs-shell :where(h1,h2,h3,h4,h5,h6,strong,b,legend,summary,.vcs-logo,.vcs-page-title,.vcs-kpi-val) {
+  color:#FFFFFF!important;
+}
+.vcs-shell :where(p,li,label,small,span,dt,dd,.vcs-desc,.vcs-muted,.vcs-meta,.vcs-sub-h,.vcs-card-meta,.vcs-mono-id,.meta,.muted,.hint,.help,.caption) {
+  color:#D8E1ED!important;opacity:1!important;
+}
+.vcs-shell :where(.vcs-role,.vcs-sec-h,.vcs-shop-group-title) {color:#D9FF43!important}
+.vcs-shell :where(input,select,textarea) {
+  background:#091525!important;color:#FFFFFF!important;border:1px solid #8193AA!important;
+}
+.vcs-shell :where(input,textarea)::placeholder {color:#C1CCDA!important;opacity:1!important}
+.vcs-shell :where(button.primary,.btn.primary,[data-primary="true"]) {
+  background:#D9FF43!important;color:#101D38!important;border-color:#D9FF43!important;
+}
+.vcs-shell :where(.badge,.tag,[class*="pill"]) {
+  background:#D9FF43!important;color:#101D38!important;
+}
+
+/* Keep high contrast on the standard light cards and controls outside dark dialogs. */
+.game[data-scene="play"] :where(.tool,.opt,.grid>div,.history,.game-panel) {
+  color:#101D38!important;
+}
+.game[data-scene="play"] :where(.tool,.opt,.grid>div) {
+  background:#FFFFFF!important;border-color:#34435E!important;
+}
