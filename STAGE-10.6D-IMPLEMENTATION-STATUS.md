@@ -42,7 +42,7 @@ The existing game allows an account owner to insert/update their own player_prog
 
 - Added scripts/validate-stage-10-6d.mjs to parse both game HTML files and the Creative Studio script, and to check expected schema/RLS/RPC/claim safeguards.
 - Added .github/workflows/stage-10-6d-validation.yml.
-- Static validation initially caught a case-sensitive assertion mismatch in the test itself; that assertion was corrected. Awaiting the rerun.
+- Static validation initially caught a case-sensitive assertion mismatch in the test itself; that assertion was corrected. The Vault Pass validation workflow now passes on the latest implementation, including both game entry files and Creative Studio code.
 - No PostgreSQL execution, Supabase migration, browser test, signed-in player test or Studio-admin end-to-end test has been performed.
 
 ## Release gates
