@@ -781,3 +781,69 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   background:#FFFFFF!important;border-color:#34435E!important;
 }
 
+
+
+/* Stage 10.17 — keep the Shop and Vault Pass navigation visible at every width. */
+.site-header nav{
+  flex:0 1 auto;
+  min-width:0;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  overflow:visible;
+  row-gap:6px;
+}
+.site-header nav button{
+  flex:0 0 auto;
+  min-height:38px;
+  white-space:nowrap;
+}
+.site-header nav #navShop,
+.site-header nav #navPass{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:9px 11px;
+  border:1px solid var(--vault-edge);
+  border-radius:4px;
+  color:#F3F5F7;
+  background:#17232D;
+}
+.site-header nav #navShop:hover,
+.site-header nav #navPass:hover,
+.site-header nav #navShop.on,
+.site-header nav #navPass.on{
+  color:#101D38;
+  background:#D9FF43;
+  border-color:#D9FF43;
+}
+.site-header nav #navShop svg{flex:0 0 16px}
+.site-header nav #navShop .nav-button-label{display:inline}
+@media(max-width:980px){
+  .site-header{align-items:flex-start}
+  .site-header nav{
+    flex:1 1 100%;
+    width:100%;
+    justify-content:flex-start;
+    overflow:visible;
+    gap:7px;
+  }
+}
+@media(max-width:700px){
+  .site-header nav{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    padding:4px 0 8px;
+  }
+  .site-header nav button{
+    min-height:40px;
+    padding:9px 10px;
+    font-size:10px;
+    letter-spacing:.06em;
+  }
+  .site-header nav #navShop,
+  .site-header nav #navPass{
+    padding:9px 11px;
+  }
+}
