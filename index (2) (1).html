@@ -1246,6 +1246,7 @@ body:before{
 
 </style>
 <script>try{var c=JSON.parse(localStorage.getItem('vault.cosmetics.v1')||'null'),a=JSON.parse(localStorage.getItem('vault.auth.v1')||sessionStorage.getItem('vault.auth.v1')||'null');if(c&&a&&a.user&&a.user.id===c.uid)for(var k in c.eq)document.documentElement.dataset[k]=c.eq[k]}catch(e){}</script>
+<link rel="stylesheet" href="stage-10-11-art-direction.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1255,8 +1256,8 @@ body:before{
 <noscript><p style="padding:48px 20px;text-align:center">THE VAULT needs JavaScript to run.</p></noscript>
 <div class="game" data-scene="home">
 <header class="site-header col">
-  <div class="brand" role="img" aria-label="The Vault"><svg aria-hidden="true"><use href="#logo"/></svg><span class="wordmark">THE VAULT</span></div>
-  <span class="descriptor">DAILY LOGIC PUZZLE</span>
+  <div class="brand" role="img" aria-label="The Vault"><svg aria-hidden="true"><use href="#logo"/></svg><span class="wordmark">THE COLOR VAULT</span></div>
+  <span class="descriptor">DAILY COLOR-CODE GAME</span>
   <nav aria-label="Primary"><button type="button" id="navHome" title="Return to game home">Base</button><button type="button" id="navAcct" aria-label="Sign in"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><circle cx="8" cy="5.5" r="2.75"/><path d="M2.5 14.5c.5-3 2.7-4.5 5.5-4.5s5 1.5 5.5 4.5"/></svg></button><button type="button" id="navCal" aria-label="Calendar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" rx="1"/><path d="M1.5 6.5h13M5 1v3M11 1v3"/></svg></button><button type="button" id="navShop" aria-label="Vault Shop" title="Vault Shop"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M2.5 5.25h11l-.75 8.75H3.25z"/><path d="M5.5 5.25V4a2.5 2.5 0 0 1 5 0v1.25"/></svg></button><button type="button" id="navPass" title="Vault Pass">Vault Pass</button><button type="button" id="navStat">Statistics</button><button type="button" id="navHow">How to Play</button><button type="button" id="navSet">Settings</button></nav>
 </header>
 
@@ -1273,58 +1274,35 @@ body:before{
       <div class="vault-home-foot"><span><i></i> DAILY CHALLENGE</span><span><i></i> GLOBAL RESET</span><span><i></i> ONE SHARED CODE</span></div>
     </div>
     <div class="vault-scene" aria-hidden="true">
-      <svg viewBox="0 0 900 600" role="presentation" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="chamberWall" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#52616a" stop-opacity=".48"/><stop offset=".48" stop-color="#1b2831" stop-opacity=".2"/><stop offset="1" stop-color="#070b10" stop-opacity=".92"/></linearGradient>
-    <linearGradient id="vaultMetal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0d7a2" stop-opacity=".88"/><stop offset=".24" stop-color="#8f7752" stop-opacity=".52"/><stop offset=".56" stop-color="#29343b" stop-opacity=".96"/><stop offset=".82" stop-color="#a88a5a" stop-opacity=".5"/><stop offset="1" stop-color="#f0d7a2" stop-opacity=".72"/></linearGradient>
-    <radialGradient id="vaultHeart"><stop stop-color="#f4d9a1" stop-opacity=".92"/><stop offset=".18" stop-color="#c59b5d" stop-opacity=".34"/><stop offset=".62" stop-color="#9d7845" stop-opacity=".1"/><stop offset="1" stop-color="#9d7845" stop-opacity="0"/></radialGradient>
-    <linearGradient id="floorGlow" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d8b879" stop-opacity=".24"/><stop offset="1" stop-color="#d8b879" stop-opacity="0"/></linearGradient>
-    <filter id="vaultBloom"><feGaussianBlur stdDeviation="13"/></filter>
-    <filter id="vaultSoft"><feGaussianBlur stdDeviation="3"/></filter>
-    <pattern id="wallGrid" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M38 0H0V38" fill="none" stroke="#d8b879" stroke-opacity=".1" stroke-width="1"/></pattern>
-  </defs>
-  <path d="M54 68L320 18H836L884 76V440L620 566H154L22 450Z" fill="url(#chamberWall)" stroke="#d8b879" stroke-opacity=".17"/>
-  <path d="M54 68L320 18V435L154 566L22 450V150Z" fill="url(#wallGrid)" opacity=".55"/>
-  <path d="M320 18H836L884 76H320Z" fill="#d8b879" fill-opacity=".035"/>
-  <path d="M320 18V435M836 18V440M54 68L22 450M884 76V440" stroke="#d8b879" stroke-opacity=".28" stroke-width="2"/>
-  <path d="M90 105H280V392H90ZM690 94H816V395H690Z" fill="#05090d" fill-opacity=".36" stroke="#d8b879" stroke-opacity=".2"/>
-  <path d="M105 120H265V377H105ZM704 109H802V378H704Z" fill="none" stroke="#8e9ba1" stroke-opacity=".2" stroke-width="7"/>
-  <path d="M22 450L154 566H620L884 440" fill="#080e13" fill-opacity=".88" stroke="#d8b879" stroke-opacity=".2"/>
-  <path d="M154 566L430 340M620 566L580 340M22 450L430 340M884 440L580 340" stroke="#d8b879" stroke-opacity=".12"/>
-  <path d="M180 566L450 340H560L790 566" fill="url(#floorGlow)" opacity=".42"/>
-  <g stroke="#d8b879" stroke-opacity=".18" fill="none">
-    <path d="M220 566L455 350M320 566L480 350M430 566L505 350M540 566L530 350M650 566L555 350M760 566L580 350"/>
-    <path d="M92 482H808M138 520H725M210 548H655"/>
-  </g>
-  <path d="M374 72L530 26L690 72L782 176V350L690 455L530 500L374 455L282 350V176Z" fill="#0b1218" fill-opacity=".52" stroke="#d8b879" stroke-opacity=".24" stroke-width="2"/>
-  <path d="M390 92L530 52L674 92L754 184V344L674 434L530 474L390 434L310 344V184Z" fill="none" stroke="url(#vaultMetal)" stroke-width="12" opacity=".8"/>
-  <path d="M406 108L530 72L658 108L732 192V336L658 418L530 454L406 418L332 336V192Z" fill="none" stroke="#d8b879" stroke-opacity=".23" stroke-width="2" stroke-dasharray="2 9"/>
-  <circle cx="530" cy="263" r="205" fill="url(#vaultHeart)" filter="url(#vaultBloom)"/>
-  <circle cx="530" cy="263" r="176" fill="#111920" fill-opacity=".92" stroke="url(#vaultMetal)" stroke-width="15"/>
-  <circle cx="530" cy="263" r="155" fill="none" stroke="#d8b879" stroke-opacity=".42" stroke-width="2"/>
-  <circle cx="530" cy="263" r="140" fill="none" stroke="#d8b879" stroke-opacity=".32" stroke-width="9" stroke-dasharray="1 7"/>
-  <circle cx="530" cy="263" r="119" fill="none" stroke="url(#vaultMetal)" stroke-width="5"/>
-  <circle cx="530" cy="263" r="98" fill="#0a1117" stroke="#d8b879" stroke-opacity=".48" stroke-width="2"/>
-  <circle cx="530" cy="263" r="77" fill="none" stroke="#d8b879" stroke-opacity=".25" stroke-width="1"/>
-  <path d="M530 166L550 225L612 225L562 264L580 326L530 289L480 326L498 264L448 225L510 225Z" fill="#caa66d" fill-opacity=".06" stroke="url(#vaultMetal)" stroke-width="2"/>
-  <circle cx="530" cy="263" r="39" fill="url(#vaultHeart)"/>
-  <circle cx="530" cy="263" r="17" fill="#d9b979" fill-opacity=".13" stroke="#f1d8a6" stroke-opacity=".76" stroke-width="2"/>
-  <circle cx="530" cy="263" r="6" fill="#f3d9a3" filter="url(#vaultSoft)"/>
-  <g stroke="#d8b879" stroke-width="3" stroke-linecap="round" opacity=".68">
-    <path d="M530 59V104M530 422V467M326 263H371M689 263H734M386 119L418 151M642 375L674 407M674 119L642 151M418 375L386 407"/>
-  </g>
-  <g fill="#e2c58f">
-    <circle cx="530" cy="58" r="4"/><circle cx="530" cy="468" r="4"/><circle cx="325" cy="263" r="4"/><circle cx="735" cy="263" r="4"/>
-    <circle cx="385" cy="118" r="3"/><circle cx="675" cy="118" r="3"/><circle cx="385" cy="408" r="3"/><circle cx="675" cy="408" r="3"/>
-  </g>
-  <g stroke="#d8b879" stroke-opacity=".55" fill="none">
-    <path d="M80 84H215M80 84V114M820 86H860V126M52 416H108V452M790 472H850V430"/>
-    <path d="M118 140H250M118 140V166M718 142H790M790 142V166"/>
-  </g>
-  <g fill="#e1c18a" opacity=".68">
-    <circle cx="170" cy="205" r="2"/><circle cx="220" cy="310" r="1.5"/><circle cx="760" cy="208" r="2"/><circle cx="730" cy="330" r="1.5"/><circle cx="420" cy="40" r="1.5"/><circle cx="650" cy="520" r="2"/>
-  </g>
-  <path d="M320 18L530 72L836 18M22 450L332 336M884 440L732 336" stroke="#d8b879" stroke-opacity=".11" stroke-width="16" filter="url(#vaultSoft)"/>
+      <svg viewBox="0 0 760 560" role="presentation" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <filter id="cvShadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="12" dy="15" stdDeviation="0" flood-color="#101d38" flood-opacity="1"/></filter>
+ <pattern id="cvDots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#101d38" opacity=".22"/></pattern>
+</defs>
+<g transform="translate(82 18)" filter="url(#cvShadow)">
+ <path d="M92 44 292 8 492 44 612 164 612 386 492 506 292 542 92 506 -28 386 -28 164Z" fill="#ff765c" stroke="#101d38" stroke-width="16" stroke-linejoin="round"/>
+ <path d="M112 70 292 38 472 70 580 178 580 372 472 480 292 512 112 480 4 372 4 178Z" fill="#2856e8" stroke="#101d38" stroke-width="12" stroke-linejoin="round"/>
+ <path d="M112 70 292 38 472 70 580 178 580 372 472 480 292 512 112 480 4 372 4 178Z" fill="url(#cvDots)"/>
+ <path d="M145 105 292 78 439 105 545 211 545 339 439 445 292 472 145 445 39 339 39 211Z" fill="#f3efdf" stroke="#101d38" stroke-width="12" stroke-linejoin="round"/>
+ <circle cx="292" cy="275" r="156" fill="#d9ff43" stroke="#101d38" stroke-width="14"/>
+ <circle cx="292" cy="275" r="126" fill="#ff765c" stroke="#101d38" stroke-width="10"/>
+ <circle cx="292" cy="275" r="99" fill="#2856e8" stroke="#101d38" stroke-width="10"/>
+ <circle cx="292" cy="275" r="73" fill="#d9ff43" stroke="#101d38" stroke-width="9"/>
+ <path d="M292 214 311 255 356 261 323 292 331 337 292 316 253 337 261 292 228 261 273 255Z" fill="#101d38" stroke="#101d38" stroke-width="5" stroke-linejoin="round"/>
+ <circle cx="292" cy="275" r="15" fill="#fffaf0" stroke="#101d38" stroke-width="6"/>
+ <g fill="#fffaf0" stroke="#101d38" stroke-width="7">
+  <circle cx="292" cy="104" r="13"/><circle cx="292" cy="446" r="13"/>
+  <circle cx="119" cy="275" r="13"/><circle cx="465" cy="275" r="13"/>
+  <circle cx="170" cy="153" r="10"/><circle cx="414" cy="153" r="10"/>
+  <circle cx="170" cy="397" r="10"/><circle cx="414" cy="397" r="10"/>
+ </g>
+ <path d="M22 184 58 148M526 402l36-36" stroke="#d9ff43" stroke-width="17" stroke-linecap="round"/>
+</g>
+<g stroke="#101d38" stroke-width="8" stroke-linejoin="round">
+ <path d="M610 54 650 14 694 58 654 98Z" fill="#d9ff43"/>
+ <path d="M34 410 75 369 117 411 76 452Z" fill="#ff765c"/>
+ <path d="M617 464h94v26h-94z" fill="#d9ff43"/>
+</g>
 </svg>
       
       <div class="vault-scene-caption"><span>THE VAULT</span><strong>SECURE // DAILY</strong></div>
@@ -1338,19 +1316,19 @@ body:before{
     </div>
     <div class="hub-grid">
       <button class="hub-tile hub-play" type="button" data-hub-action="play">
-        <span class="hub-tile-art" aria-hidden="true"><span class="play-orb"></span><span class="play-ring"></span><span class="play-floor"></span></span>
+        <span class="hub-tile-art" aria-hidden="true"><svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#101d38" stroke-width="7" stroke-linejoin="round"><path d="M54 26 110 8l56 18v70l-56 34-56-34Z" fill="#fffaf0"/><circle cx="110" cy="66" r="43" fill="#2856e8"/><circle cx="110" cy="66" r="28" fill="#d9ff43"/><path d="M110 46v40m-14-20h28" stroke="#101d38" stroke-width="9" stroke-linecap="round"/><path d="m27 28 18-18 18 18-18 18Z" fill="#ff765c"/><path d="m162 112 19-19 19 19-19 19Z" fill="#ff765c"/></g></svg></span><span class="play-ring"></span><span class="play-floor"></span></span>
         <span class="hub-tile-copy"><small>THE DAILY VAULT</small><strong>PLAY NOW</strong><em>Crack today's code. Earn progress.</em><b>ENTER THE VAULT <i>↗</i></b></span>
       </button>
       <button class="hub-tile hub-shop" type="button" data-hub-action="shop">
-        <span class="hub-tile-art" aria-hidden="true"><span class="shop-cube"></span><span class="shop-spark">✦</span></span>
+        <span class="hub-tile-art" aria-hidden="true"><svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#101d38" stroke-width="7" stroke-linejoin="round"><path d="m46 42 46-22 46 22v57l-46 25-46-25Z" fill="#2856e8"/><path d="m92 20 46 22-46 25-46-25Z" fill="#fffaf0"/><path d="m92 67 46-25v57l-46 25Z" fill="#ff765c"/><path d="m153 28 9 23 25 1-19 16 6 24-21-13-21 13 6-24-19-16 25-1Z" fill="#d9ff43"/><circle cx="39" cy="117" r="13" fill="#ff765c"/></g></svg></span><span class="shop-spark">✦</span></span>
         <span class="hub-tile-copy"><small>ROTATING COSMETICS</small><strong>THE SHOP</strong><em>Make your vault yours.</em><b>EXPLORE ITEMS <i>↗</i></b></span>
       </button>
       <button class="hub-tile hub-pass" type="button" data-hub-action="pass">
-        <span class="hub-tile-art" aria-hidden="true"><span class="pass-prism"></span><span class="pass-star">✦</span></span>
+        <span class="hub-tile-art" aria-hidden="true"><svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#101d38" stroke-width="7" stroke-linejoin="round"><path d="M67 12h86l17 18v91H50V30Z" fill="#2856e8"/><path d="M67 12v23H50" fill="none"/><path d="M80 48h60M80 67h42M80 86h60" stroke="#fffaf0" stroke-width="8" stroke-linecap="round"/><path d="m151 88 8 16 18 3-13 13 3 18-16-9-16 9 3-18-13-13 18-3Z" fill="#d9ff43"/><path d="M36 22 48 9l12 13-12 13Z" fill="#ff765c"/></g></svg></span><span class="pass-star">✦</span></span>
         <span class="hub-tile-copy"><small>SEASONAL REWARDS</small><strong>VAULT PASS</strong><em>Unlock a new reward at every tier.</em><b>VIEW REWARDS <i>↗</i></b></span>
       </button>
       <button class="hub-tile hub-progress" type="button" data-hub-action="progress">
-        <span class="hub-tile-art" aria-hidden="true"><span class="progress-rings"></span><span class="progress-core"></span></span>
+        <span class="hub-tile-art" aria-hidden="true"><svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#101d38" stroke-width="7" stroke-linejoin="round"><path d="M34 113h151" stroke-linecap="round"/><path d="M54 110V75h28v35M96 110V49h28v61M138 110V25h28v85" fill="#2856e8"/><path d="m46 39 22-18 21 9 24-20 22 8 27-12" fill="none" stroke="#ff765c" stroke-width="9" stroke-linecap="round"/><circle cx="162" cy="18" r="11" fill="#d9ff43"/></g></svg></span><span class="progress-core"></span></span>
         <span class="hub-tile-copy"><small>YOUR RECORD</small><strong>PROGRESS</strong><em>Track your runs and milestones.</em><b>VIEW STATS <i>↗</i></b></span>
       </button>
     </div>
