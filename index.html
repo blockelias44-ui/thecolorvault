@@ -1273,6 +1273,7 @@ body:before{
 </style>
 <script>try{var c=JSON.parse(localStorage.getItem('vault.cosmetics.v1')||'null'),a=JSON.parse(localStorage.getItem('vault.auth.v1')||sessionStorage.getItem('vault.auth.v1')||'null');if(c&&a&&a.user&&a.user.id===c.uid)for(var k in c.eq)document.documentElement.dataset[k]=c.eq[k]}catch(e){}</script>
 <link rel="stylesheet" href="stage-10-11-art-direction.css">
+<link rel="stylesheet" href="stage-10-12-world-mascot-cleanup.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1333,6 +1334,25 @@ body:before{
       
       <div class="vault-scene-caption"><span>THE VAULT</span><strong>SECURE // DAILY</strong></div>
     </div>
+    <div class="vault-mascot" aria-label="Pip, the Vault's little lockkeeper">
+<svg viewBox="0 0 220 220" role="img" aria-label="Pip, a cheerful little vault robot">
+ <g stroke="#101d38" stroke-width="8" stroke-linejoin="round">
+  <path d="M56 77 69 37 96 53 124 53 151 37 164 77 181 98 181 160 157 185 63 185 39 160 39 98Z" fill="#2856e8"/>
+  <path d="M67 87 80 63 105 74 115 74 140 63 153 87" fill="#ff765c"/>
+  <rect x="61" y="91" width="98" height="66" rx="23" fill="#fffaf0"/>
+  <ellipse cx="91" cy="119" rx="8" ry="12" fill="#101d38" stroke="none"/>
+  <ellipse cx="129" cy="119" rx="8" ry="12" fill="#101d38" stroke="none"/>
+  <path d="M96 140q14 12 28 0" fill="none" stroke="#101d38" stroke-width="6" stroke-linecap="round"/>
+  <path d="M81 91 91 81M139 91l-10-10" fill="none" stroke="#d9ff43" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="110" cy="48" r="13" fill="#d9ff43"/>
+  <path d="M110 35V19" stroke-linecap="round"/>
+  <path d="M37 118 18 105M183 118l19-13" fill="none" stroke="#101d38" stroke-width="9" stroke-linecap="round"/>
+  <path d="M61 177 54 199h37l7-14M159 177l7 22h-37l-7-14" fill="#ff765c"/>
+  <path d="M73 157q37 17 74 0" fill="none" stroke="#d9ff43" stroke-width="7"/>
+ </g>
+ <path d="M181 42 193 18l9 23 18 8-18 8-9 23-12-23-18-8Z" fill="#d9ff43" stroke="#101d38" stroke-width="6" stroke-linejoin="round"/>
+</svg><span class="vault-mascot-tag">PIP // LOCKKEEPER</span></div>
+<div class="vault-world-stamp"><i></i> WELCOME TO THE COLOR VAULT // EST. DAILY</div>
   </section>
 
   <section class="game-hub" aria-label="Game hub">
@@ -3035,6 +3055,26 @@ const VaultCloud = (function () {
     return w;
   }
 
+
+  function vaultMoment(title, subtitle, symbol) {
+    const layer = el('div', 'cv-reward-moment');
+    layer.setAttribute('role','dialog'); layer.setAttribute('aria-modal','true');
+    layer.setAttribute('aria-label', title + '. ' + subtitle);
+    const card = el('div','cv-reward-card');
+    card.appendChild(el('div','cv-reward-mark',symbol || '✦'));
+    card.appendChild(el('span','cv-reward-kicker','THE COLOR VAULT // UNLOCKED'));
+    card.appendChild(el('h2',null,title));
+    card.appendChild(el('p',null,subtitle));
+    const close = el('button','cv-reward-dismiss','LET’S GO');
+    close.type='button'; close.addEventListener('click',()=>layer.remove());
+    card.appendChild(close); layer.appendChild(card);
+    layer.addEventListener('click',e=>{if(e.target===layer)layer.remove();});
+    document.body.appendChild(layer); close.focus();
+    const onKey=e=>{if(e.key==='Escape'&&layer.isConnected){layer.remove();document.removeEventListener('keydown',onKey);}};
+    document.addEventListener('keydown',onKey);
+    close.addEventListener('click',()=>document.removeEventListener('keydown',onKey),{once:true});
+  }
+
   /* ---- actions ---- */
   async function doBuy(it) {
     if (shop.buying) return;
@@ -3046,7 +3086,7 @@ const VaultCloud = (function () {
     if (shop.buying || isOwned(it)) return; shop.buying = true; shop.msg = ''; paintAll();
     try {
       const r = await cloud.rpc('purchase_item', { p_item:it.id }); shop.warn = !(r && r.ok);
-      if (r && r.ok) { shop.msg = it.name + ' has been added to your inventory.'; announce(shop.msg); }
+      if (r && r.ok) { shop.msg = it.name + ' has been added to your inventory.'; announce(shop.msg); vaultMoment('NEW ITEM!', it.name + ' is now in your collection.', '✦'); }
       else if (r && r.code === 'insufficient') shop.msg = 'You need ' + r.needed + ' more credits. Available: ' + r.balance + '.';
       else if (r && r.code === 'owned') shop.msg = 'You already own this item.';
       else if (r && r.code === 'locked') shop.msg = 'This item is locked. Complete its listed unlock requirement before purchasing.';
@@ -3191,7 +3231,7 @@ const VaultCloud = (function () {
       try {
         const result = await cloud.rpc('claim_vault_pass_reward', { p_reward_id:reward.id });
         if (!result || !result.ok) throw new Error(result && result.code === 'already_claimed' ? 'This reward has already been claimed.' : result && result.code === 'level_locked' ? 'Reach the required level first.' : result && result.code === 'premium_locked' ? 'Unlock the Vault+ track first.' : 'The reward could not be claimed.');
-        await Promise.all([loadVaultPass(), shopLoad(true)]);
+        await Promise.all([loadVaultPass(), shopLoad(true)]); vaultMoment('REWARD UNLOCKED!', reward.title || reward.name || 'Your seasonal reward is ready.', '★');
       } catch (e) { vaultPass.error = e.message; }
       finally { vaultPass.claiming = null; paintPass(); }
     });
