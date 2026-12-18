@@ -183,7 +183,9 @@
     }
 
     function applyPublishedIconOverrides() {
-      const activeSetId = document.documentElement.dataset.iconset || (data.icon_sets[0] && data.icon_sets[0].id);
+      // A published icon set is a cosmetic choice, not a site-wide default.
+      // Only apply it when the current player explicitly has an icon set equipped.
+      const activeSetId = document.documentElement.dataset.iconset || '';
       const setObj = activeSetId ? data.icon_sets.find(s => s.id === activeSetId) : null;
       const navSlots = {
         nav_account: '#navAcct',
@@ -194,7 +196,7 @@
         const btn = document.querySelector(navSlots[slotKey]);
         if (!btn) return;
         const assetId = setObj && setObj.items ? setObj.items[slotKey] : null;
-        const asset = assetId ? resolveAsset(assetId) : resolveAsset('icon:' + slotKey);
+        const asset = assetId ? resolveAsset(assetId) : null;
         if (asset && asset.public_url) {
           if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
           btn.innerHTML = '<img src="' + asset.public_url.replace(/"/g, '%22') + '" alt="" width="15" height="15" style="vertical-align:-2px;object-fit:contain" aria-hidden="true">';
